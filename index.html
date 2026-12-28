@@ -1153,7 +1153,7 @@
         <nav class="collections-nav" aria-label="Navegação principal"><button type="button" class="active" data-home-action="home">Coleções</button><button type="button" data-home-action="campaigns">Campanhas</button><button type="button" data-home-action="open-sheet">Abrir ficha atual</button></nav>
         <div class="collections-account"><span id="collectionsAccountName">Dados neste aparelho</span><button class="collections-login" type="button" data-home-action="login">Entrar com Google</button><button class="collections-avatar" type="button" data-home-action="profile" aria-label="Perfil">◉</button></div>
       </header>
-      <div class="collections-title-row"><div><p class="collections-eyebrow">ARQUIVO PESSOAL</p><h1>Coleções</h1><p class="collections-subtitle">Seus personagens e campanhas em um só lugar.</p></div><button class="collections-primary" type="button" data-home-action="new-character">＋ Criar novo personagem</button></div>
+      <div class="collections-title-row"><div><p class="collections-eyebrow">ARQUIVO PESSOAL</p><h1>Coleções</h1><p class="collections-subtitle">Seus personagens e campanhas em um só lugar.</p></div></div>
       <section class="collections-section" aria-labelledby="collectionCharactersTitle">
         <div class="collections-section-head"><div><h2 id="collectionCharactersTitle">Meus Personagens</h2><p>Escolha uma ficha para continuar sua jornada.</p></div><div class="collections-section-actions"><button type="button" data-home-action="all-characters">Ver todos os personagens</button><button type="button" class="collections-secondary" data-home-action="new-character">＋ Criar novo personagem</button></div></div>
         <div id="collectionsCharacterCards" class="collections-cards character-cards" aria-live="polite"></div>
@@ -1193,7 +1193,7 @@
           <button class="tab-button" type="button" data-tab="habilidades-tab"><svg class="icon"><use href="#i-spark"/></svg><span>Habilidades</span></button>
           <button class="tab-button" type="button" data-tab="investigacao-tab"><svg class="icon"><use href="#i-search"/></svg><span>Investigação</span></button>
           <button class="tab-button" type="button" data-tab="inventario-tab"><svg class="icon"><use href="#i-bag"/></svg><span>Inventário</span></button>
-          <button class="tab-button" type="button" data-tab="historia-tab"><svg class="icon"><use href="#i-book"/></svg><span>História e notas</span></button>
+          <button class="tab-button" type="button" data-tab="historia-tab"><svg class="icon"><use href="#i-book"/></svg><span>História</span></button>
         </nav>
       </section>
 
@@ -1257,14 +1257,6 @@
           <label class="color-field"><input id="corTemaBorda" type="color" value="#494840"><span>Bordas</span></label>
           <button class="btn btn-small" type="button" data-action="reset-custom-theme">Restaurar cores</button>
           <div class="divider"></div>
-          <div class="background-customizer">
-            <strong>Imagem de fundo pela internet</strong>
-            <p class="form-hint">Cole um endereço direto de imagem (HTTPS ou HTTP). A imagem ficará salva nesta ficha.</p>
-            <label class="field"><span>URL da imagem</span><input id="dsacBackgroundUrl" type="url" inputmode="url" placeholder="https://exemplo.com/imagem.jpg"></label>
-            <label class="field"><span>Escurecimento do fundo <output id="dsacBackgroundOverlayValue">58%</output></span><input id="dsacBackgroundOverlay" type="range" min="0" max="90" step="1" value="58"></label>
-            <div class="button-row"><button id="applyDsacBackground" class="btn btn-small btn-primary" type="button">Aplicar imagem</button><button id="clearDsacBackground" class="btn btn-small" type="button">Remover imagem</button></div>
-            <span id="dsacBackgroundStatus" class="form-hint" aria-live="polite">Nenhuma imagem personalizada aplicada.</span>
-          </div>
         </div>
         <div class="divider"></div>
         <label class="field"><span>Som de crítico deste slot</span>
@@ -1353,17 +1345,17 @@
           <article class="resource-card vida">
             <div class="resource-head"><span class="resource-name"><svg class="icon icon-sm"><use href="#i-heart"/></svg>Pontos de Vida (PV)</span><span class="resource-values"><input id="vida" type="number" inputmode="numeric" aria-label="Vida atual"><small id="vidaMaxTxt">Máx: 0</small></span></div>
             <div class="status-bar"><div id="vida-bar" class="status-fill"></div></div><span id="vidaTempTxt" class="temp-txt vida" hidden></span>
-            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusVidaMax" type="number" value="0" inputmode="numeric"></label><button class="resource-max-button" type="button" data-action="fill-resource" data-status="vida" aria-label="Encher Vida ao máximo">Máx.</button></span><span class="quick-adjust"><input id="vidaQuick" type="number" placeholder="+/−" aria-label="Alterar vida"><button type="button" data-action="adjust-status" data-status="vida">Aplicar</button></span></div>
+            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusVidaMax" type="number" value="0" inputmode="numeric"></label><small class="resource-auto-bonus" id="vidaAutoBonusTxt">Automático: +0</small><button class="resource-max-button" type="button" data-action="fill-resource" data-status="vida" aria-label="Encher Vida ao máximo">Máx.</button></span><span class="quick-adjust"><input id="vidaQuick" type="number" placeholder="+/−" aria-label="Alterar vida"><button type="button" data-action="adjust-status" data-status="vida">Aplicar</button></span></div>
           </article>
           <article class="resource-card sanidade">
             <div class="resource-head"><span class="resource-name"><svg class="icon icon-sm"><use href="#i-mind"/></svg>Pontos de Sanidade (PS)</span><span class="resource-values"><input id="sanidade" type="number" inputmode="numeric" aria-label="Sanidade atual"><small id="sanidadeMaxTxt">Máx: 0</small></span></div>
             <div class="status-bar"><div id="sanidade-bar" class="status-fill"></div></div><span id="sanidadeTempTxt" class="temp-txt sanidade" hidden></span>
-            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusSanidadeMax" type="number" value="0" inputmode="numeric"></label><button class="resource-max-button" type="button" data-action="fill-resource" data-status="sanidade" aria-label="Encher Sanidade ao máximo">Máx.</button></span><span class="quick-adjust"><input id="sanidadeQuick" type="number" placeholder="+/−" aria-label="Alterar sanidade"><button type="button" data-action="adjust-status" data-status="sanidade">Aplicar</button></span></div>
+            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusSanidadeMax" type="number" value="0" inputmode="numeric"></label><small class="resource-auto-bonus" id="sanidadeAutoBonusTxt">Automático: +0</small><button class="resource-max-button" type="button" data-action="fill-resource" data-status="sanidade" aria-label="Encher Sanidade ao máximo">Máx.</button></span><span class="quick-adjust"><input id="sanidadeQuick" type="number" placeholder="+/−" aria-label="Alterar sanidade"><button type="button" data-action="adjust-status" data-status="sanidade">Aplicar</button></span></div>
           </article>
           <article class="resource-card aura">
             <div class="resource-head"><span class="resource-name"><svg class="icon icon-sm"><use href="#i-spark"/></svg>Pontos de Aura (PA)</span><span class="resource-values"><input id="aura" type="number" inputmode="numeric" aria-label="Aura atual"><small id="auraMaxTxt">Máx: 0</small></span></div>
             <div class="status-bar"><div id="aura-bar" class="status-fill"></div></div><span id="auraTempTxt" class="temp-txt aura" hidden></span>
-            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusAuraMax" type="number" value="0" inputmode="numeric"></label><button class="resource-max-button" type="button" data-action="fill-resource" data-status="aura" aria-label="Encher Aura ao máximo">Máx.</button></span><span class="quick-adjust"><input id="auraQuick" type="number" placeholder="+/−" aria-label="Alterar aura"><button type="button" data-action="adjust-status" data-status="aura">Aplicar</button></span></div>
+            <div class="resource-tools"><span class="resource-settings"><label class="bonus-maximum">Bônus máx. <input id="bonusAuraMax" type="number" value="0" inputmode="numeric"></label><small class="resource-auto-bonus" id="auraAutoBonusTxt">Automático: +0</small><button class="resource-max-button" type="button" data-action="fill-resource" data-status="aura" aria-label="Encher Aura ao máximo">Máx.</button></span><span class="quick-adjust"><input id="auraQuick" type="number" placeholder="+/−" aria-label="Alterar aura"><button type="button" data-action="adjust-status" data-status="aura">Aplicar</button></span></div>
           </article>
         </div>
       </header>
@@ -1429,7 +1421,11 @@
       </section>
 
       <section id="atributos-pericias" class="tab-content" aria-labelledby="attributesTitle">
-        <article class="surface section-card"><div class="section-heading"><div><p class="eyebrow">Capacidades essenciais</p><h2 id="attributesTitle">Atributos</h2><p>Edite o valor ou use o dado para realizar um teste direto.</p></div></div><div id="atributos"></div><div id="dsacProgressAttributes" class="dsac-rules-panel"></div></article>
+        <article class="surface section-card"><div class="section-heading"><div><p class="eyebrow">Capacidades essenciais</p><h2 id="attributesTitle">Atributos</h2><p>Edite seus atributos ou configure as afinidades elementais da sua alma.</p></div></div>
+          <div class="dsac-inner-tabs" role="tablist" aria-label="Atributos e afinidades"><button type="button" class="active" role="tab" aria-selected="true" data-attribute-tab="attributes">Atributos</button><button type="button" role="tab" aria-selected="false" data-attribute-tab="affinities">Afinidades</button></div>
+          <div id="dsacAttributesPanel"><div id="atributos"></div><div id="dsacProgressAttributes" class="dsac-rules-panel"></div></div>
+          <div id="dsacAffinitiesPanel" hidden><div class="affinity-intro"><h3>Afinidades elementais</h3><p>Defina quais elementos sua alma consegue manipular e o grau de afinidade com cada um. Você pode alterar essas escolhas a qualquer momento.</p></div><div id="dsacAffinityList" class="affinity-list" aria-live="polite"></div><div class="affinity-add-row"><label class="field"><span>Elemento</span><select id="dsacAffinityElement"><option value="">Selecione um elemento</option><option>Fogo</option><option>Raio</option><option>Água</option><option>Terra</option><option>Vento</option><option>Gelo</option><option>Sagrado</option><option>Profano</option></select></label><label class="field"><span>Grau de afinidade</span><select id="dsacAffinityLevel"><option value="Alta">Afinidade alta</option><option value="Média" selected>Afinidade média</option><option value="Baixa">Afinidade baixa</option></select></label><button class="btn btn-primary" type="button" id="dsacAddAffinity">＋ Adicionar afinidade</button></div></div>
+        </article>
       </section>
 
       <section id="pericias-tab" class="tab-content" aria-labelledby="skillsTitle">
@@ -1450,7 +1446,7 @@
       </section>
 
       <section id="habilidades-tab" class="tab-content" aria-labelledby="abilitiesTitle">
-        <article class="surface section-card"><div class="section-heading"><div><p class="eyebrow">Técnicas e poderes</p><h2 id="abilitiesTitle">Habilidades</h2><p>Copie técnicas, traços e bênçãos do repertório ou crie uma habilidade personalizada.</p></div><div class="heading-actions"><label class="search-box"><svg class="icon"><use href="#i-search"/></svg><span class="sr-only">Pesquisar habilidade</span><input id="buscaHabilidades" type="search" placeholder="Pesquisar habilidade…" autocomplete="off"></label><button class="btn" type="button" data-ds="book" data-id=""><svg class="icon icon-sm"><use href="#i-book"/></svg>Repertório</button><button class="btn" type="button" data-action="import-ability"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Importar</button><button class="btn btn-primary" type="button" data-action="add-ability"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Nova habilidade</button><div class="ability-filter-bar"><select id="dsHabGrupo" aria-label="Filtrar pelo tipo de entrada"><option value="">Todos os tipos</option></select><select id="filtroCategoriaHabilidade" aria-label="Filtrar habilidades por categoria"><option value="">Todas as categorias</option></select><select id="filtroEstadoHabilidade" aria-label="Filtrar habilidades por estado"><option value="">Todos os estados</option><option value="favoritas">Favoritas</option><option value="ativas">Ativas</option><option value="passivas">Passivas</option><option value="disponiveis">Disponíveis</option><option value="recarga">Em recarga</option></select></div></div></div><input id="inputHabilidade" class="sr-only" type="file" accept="application/json,.json"><div id="habilidades"></div><div id="habilidadesSemResultado" class="empty-state" hidden>Nenhuma habilidade encontrada.</div></article>
+        <article class="surface section-card"><div class="section-heading"><div><p class="eyebrow">Técnicas e poderes</p><h2 id="abilitiesTitle">Habilidades</h2><p>Adicione habilidades, traços de alma, talentos e bênçãos do repertório ou crie uma habilidade personalizada.</p></div><div class="heading-actions"><label class="search-box"><svg class="icon"><use href="#i-search"/></svg><span class="sr-only">Pesquisar habilidade</span><input id="buscaHabilidades" type="search" placeholder="Pesquisar habilidade…" autocomplete="off"></label><button class="btn" type="button" data-ds="book" data-id=""><svg class="icon icon-sm"><use href="#i-book"/></svg>Repertório</button><button class="btn" type="button" data-action="import-ability"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Importar</button><button class="btn btn-primary" type="button" data-action="add-ability"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Nova habilidade</button><div class="ability-filter-bar"><select id="dsHabGrupo" aria-label="Filtrar pelo tipo de entrada"><option value="">Todos os tipos</option></select><select id="filtroCategoriaHabilidade" aria-label="Filtrar habilidades por categoria"><option value="">Todas as categorias</option></select><select id="filtroEstadoHabilidade" aria-label="Filtrar habilidades por estado"><option value="">Todos os estados</option><option value="favoritas">Favoritas</option><option value="ativas">Ativas</option><option value="passivas">Passivas</option><option value="disponiveis">Disponíveis</option><option value="recarga">Em recarga</option></select></div></div></div><input id="inputHabilidade" class="sr-only" type="file" accept="application/json,.json"><div id="habilidades"></div><div id="habilidadesSemResultado" class="empty-state" hidden>Nenhuma habilidade encontrada.</div></article>
       </section>
 
       <section id="inventario-tab" class="tab-content" aria-labelledby="inventoryTitle">
@@ -1482,19 +1478,18 @@
             </div>
             <div id="dsacBalanceResult" class="dsac-balance-result" aria-live="polite">Nenhum teste realizado.</div>
           </article>
-          
-          
+          <aside class="surface notes-card investigation-notes-card" aria-labelledby="notesPreviewTitle"><p class="eyebrow">Registro da investigação</p><h3 id="notesPreviewTitle">Caderno de sessão</h3><p>Separe missões, pistas, NPCs e observações em anotações independentes.</p><div id="notesPreview" class="notes-preview">Nenhuma anotação registrada.</div><button class="btn full-width" type="button" data-action="open-notes"><svg class="icon icon-sm"><use href="#i-book"/></svg>Abrir caderno</button></aside>
         </div>
       </section>
 
 <section id="historia-tab" class="tab-content" aria-labelledby="storyTitle">
-        <div class="section-heading"><div><p class="eyebrow">Registro narrativo</p><h2 id="storyTitle">História e anotações</h2><p>Uma área de leitura confortável para descrição, trajetória e informações da sessão.</p></div></div>
+        <div class="section-heading"><div><p class="eyebrow">Registro narrativo</p><h2 id="storyTitle">História</h2><p>Uma área de leitura confortável para descrição, trajetória e informações da sessão.</p></div></div>
         <div class="story-layout">
           <div class="summary-column">
             <article class="surface story-card description"><div class="story-card-head"><span class="eyebrow">Descrição do personagem</span><button class="btn btn-small btn-ghost" type="button" data-action="toggle-story-edit" data-story="descricao"><svg class="icon icon-sm"><use href="#i-edit"/></svg>Editar</button></div><div id="descricaoRead" class="story-read empty">Nenhuma descrição registrada.</div><label class="sr-only" for="descricao">Descrição do personagem</label><textarea id="descricao" placeholder="Aparência, personalidade e detalhes importantes..." hidden></textarea></article>
             <article class="surface story-card"><div class="story-card-head"><span class="eyebrow">História</span><button class="btn btn-small btn-ghost" type="button" data-action="toggle-story-edit" data-story="historia"><svg class="icon icon-sm"><use href="#i-edit"/></svg>Editar</button></div><div id="historiaRead" class="story-read empty">Nenhuma história registrada.</div><label class="sr-only" for="historia">História</label><textarea id="historia" placeholder="Registre a trajetória do personagem..." hidden></textarea></article>
           </div>
-          <aside class="surface notes-card" aria-labelledby="notesPreviewTitle"><p class="eyebrow">Caderno de sessão</p><h2 id="notesPreviewTitle">Anotações</h2><p>Missões, pistas, NPCs e observações ficam em um painel próprio para não interromper a consulta da ficha.</p><div id="notesPreview" class="notes-preview">Nenhuma anotação registrada.</div><button class="btn full-width" type="button" data-action="open-notes"><svg class="icon icon-sm"><use href="#i-book"/></svg>Abrir caderno</button></aside>
+
         </div>
       </section>
     </div>
@@ -1525,8 +1520,8 @@
   <div id="modalNotas" class="modal" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle" hidden>
     <div class="modal-content wide">
       <div class="modal-header"><div><h2 id="notesModalTitle">Caderno de sessão</h2><p>Organize missões, pistas, lore e contatos.</p></div><button class="modal-close-button" type="button" data-action="close-notes" aria-label="Fechar caderno"><svg class="icon"><use href="#i-close"/></svg></button></div>
-      <div class="modal-body"><div class="notas-toolbar"><select id="categoriaNota" aria-label="Categoria da anotação"><option value="geral">Geral</option><option value="missoes">Missões/Quests</option><option value="pistas">Pistas e Lore</option><option value="npcs">NPCs/Contatos</option></select><input type="text" id="tituloNota" placeholder="Título da anotação" aria-label="Título da anotação"><select id="temaNota" aria-label="Cor do bloco de notas"><option value="dark">Escuro</option><option value="grey">Cinza</option><option value="white">Claro</option></select></div><textarea id="textoAnotacao" class="notas-tema-dark" placeholder="Escreva suas anotações aqui..."></textarea></div>
-      <div class="modal-footer"><button class="btn" type="button" data-action="close-notes">Cancelar</button><button class="btn btn-primary" type="button" data-action="save-notes">Salvar e fechar</button></div>
+      <div class="modal-body notes-manager-body"><div class="notes-manager-bar"><label class="field"><span>Anotação aberta</span><select id="dsacNoteSelect" aria-label="Selecionar anotação"></select></label><div class="notes-manager-actions"><button class="btn btn-small" id="dsacNewNote" type="button">＋ Nova anotação</button><button class="btn btn-small btn-ghost" id="dsacDeleteNote" type="button">Excluir anotação</button></div></div><div id="dsacNotesEmpty" class="empty-state" hidden>Seu caderno está vazio. Crie uma anotação para começar.</div><div id="dsacNoteEditor"><div class="notas-toolbar"><select id="categoriaNota" aria-label="Categoria da anotação"><option value="geral">Geral</option><option value="missoes">Missões/Quests</option><option value="pistas">Pistas e Lore</option><option value="npcs">NPCs/Contatos</option></select><input type="text" id="tituloNota" placeholder="Título da anotação" aria-label="Título da anotação"><select id="temaNota" aria-label="Cor do bloco de notas"><option value="dark">Escuro</option><option value="grey">Cinza</option><option value="white">Claro</option></select></div><textarea id="textoAnotacao" class="notas-tema-dark" placeholder="Escreva suas anotações aqui..."></textarea></div></div>
+      <div class="modal-footer"><button class="btn" type="button" data-action="close-notes">Fechar</button><button class="btn btn-primary" type="button" data-action="save-notes">Salvar e fechar</button></div>
     </div>
   </div>
 
@@ -1730,113 +1725,139 @@
 
     const CATEGORIAS_HABILIDADE = ["Ataque", "Defesa", "Suporte", "Cura", "Movimento", "Reação", "Passiva", "Especial", "Utilidade"];
     const LIVRO_DSAC = [
-      {"id": "dsac-traco-de-alma-destruidor", "grupo": "Traço de alma", "nome": "Destruidor", "desc": "Há um instinto destrutivo cravado em sua alma. Sempre que obtém um crítico em Energia, seu próximo ataque é um crítico garantido.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-protetor", "grupo": "Traço de alma", "nome": "Protetor", "desc": "Seu espírito é nobre e deseja proteger os indefesos. Ao proteger um aliado com Resgatar, você pode gastar 1 PA para ignorar a desvantagem na defesa.", "fonte": "Traços de Alma", "categoria": "Defesa", "pa": 1},
-      {"id": "dsac-traco-de-alma-transformador", "grupo": "Traço de alma", "nome": "Transformador", "desc": "Seu estado espiritual é fluido e muda constantemente. Você aprende a habilidade Transformação de Energia. Se já a possuir, pode usá-la uma vez por rodada como ação livre.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-adaptador", "grupo": "Traço de alma", "nome": "Adaptador", "desc": "Sua essência se adapta às influências do ambiente. Antes de um teste de resistência, você pode gastar 1 PA para receber +1d4 no teste. Se for Veterano em Energia, pode gastar 2 PA para receber +1d6. Se for Expert, pode gastar 3 PA para receber +1d8.", "fonte": "Traços de Alma", "categoria": "Defesa"},
-      {"id": "dsac-traco-de-alma-cinetico", "grupo": "Traço de alma", "nome": "Cinético", "desc": "Você encontra conforto no movimento. Some seu bônus de Energia ao deslocamento em quadrados.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-ancora", "grupo": "Traço de alma", "nome": "Âncora", "desc": "Sua alma limita o movimento de quem está ao redor. Como ação bônus, gaste 2 PA para criar uma pressão espiritual que reduz à metade o deslocamento de seres escolhidos em alcance curto até o fim do próximo turno deles. Você pode gastar 3 PA no lugar de 2 para aumentar o alcance para médio.", "fonte": "Traços de Alma", "categoria": "Especial"},
-      {"id": "dsac-traco-de-alma-restaurador", "grupo": "Traço de alma", "nome": "Restaurador", "desc": "Uma essência restauradora reside em você. Como ação bônus, toque outro ser para transferir seus Pontos de Aura na proporção de 1 PA recebido para cada 1 PA transferido. A cada rodada, o máximo que você pode transferir em PA é igual ao seu nível.", "fonte": "Traços de Alma", "categoria": "Suporte"},
-      {"id": "dsac-traco-de-alma-refletor", "grupo": "Traço de alma", "nome": "Refletor", "desc": "Por natureza, você não leva desaforo para casa. Uma vez por rodada, ao sofrer um ou mais efeitos negativos, pode gastar 2 PA para devolver uma das condições a quem a causou.", "fonte": "Traços de Alma", "categoria": "Reação", "pa": 2},
-      {"id": "dsac-traco-de-alma-ocultador", "grupo": "Traço de alma", "nome": "Ocultador", "desc": "Sua alma se esconde, tornando difícil perceber sua presença. Você ganha a habilidade Hide. Se já a possuir, o custo para usá-la diminui em 1 PA. Além disso, você pode gastar 1 PA para aumentar seu nível de treinamento em Furtividade. Se já for Expert, recebe +1 na rolagem.", "fonte": "Traços de Alma", "categoria": "Utilidade"},
-      {"id": "dsac-traco-de-alma-rastreador", "grupo": "Traço de alma", "nome": "Rastreador", "desc": "Sua essência busca presenças ao redor. Você ganha a técnica Seek. Se já a possuir, seu custo diminui em 1 PA e você pode usá-la como ação livre uma vez por rodada.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-emissor", "grupo": "Traço de alma", "nome": "Emissor", "desc": "Seu espírito se projeta para fora do corpo com facilidade. Você recebe +3 nos testes de Energia que correspondam a uma técnica de disparo.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-colaborador", "grupo": "Traço de alma", "nome": "Colaborador", "desc": "Você sente uma vontade incessante de apoiar os aliados. Ao usar uma habilidade que concede modificadores em testes de perícia de aliados, pode gastar 1 PA adicional para somar +1 ao efeito. Quando um aliado em alcance curto falha em um teste de Energia, você também pode gastar uma ação bônus e 1 PA para fazer um teste de Energia por ele.", "fonte": "Traços de Alma", "categoria": "Suporte", "pa": 1},
-      {"id": "dsac-traco-de-alma-sabotador", "grupo": "Traço de alma", "nome": "Sabotador", "desc": "Sua essência favorece a sabotagem. Ao usar uma habilidade que provoca condições negativas, você pode gastar 1 PA para aumentar o número de alvos em 1 ou o alcance em um passo.", "fonte": "Traços de Alma", "categoria": "Especial", "pa": 1},
-      {"id": "dsac-traco-de-alma-criador", "grupo": "Traço de alma", "nome": "Criador", "desc": "Seu espírito é o de um criador. Você aprende a habilidade Criação. Se já a possuir, o custo das criações diminui em 1 PA e elas podem agir duas vezes no seu turno em vez de uma.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-mentalista", "grupo": "Traço de alma", "nome": "Mentalista", "desc": "Seu espírito sabe influenciar a mente de outros seres. Ao usar uma habilidade para afetar a Mente de outro indivíduo, como ilusões, hipnose ou sugestões, você pode gastar 1 PA para somar +1d4 à rolagem de Energia. Como Veterano em Energia, pode gastar 2 PA para somar +1d6. Como Expert, pode gastar 3 PA para somar +1d8.", "fonte": "Traços de Alma", "categoria": "Especial"},
-      {"id": "dsac-traco-de-alma-manipulador", "grupo": "Traço de alma", "nome": "Manipulador", "desc": "Você manipula o ambiente a seu favor e ganha a habilidade Manipulação. Se já a possuir, seu alcance aumenta de curto para médio. Nesse caso, também ganha vantagem no teste de Energia ao tentar controlar um ser vivo com Manipulação.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-canalizador", "grupo": "Traço de alma", "nome": "Canalizador", "desc": "Canalizar sua energia interna é quase como respirar. Uma vez por rodada, antes de um teste de Energia, você pode gastar 1 PA para rolar com vantagem. Se já tiver vantagem de outra fonte, recebe +2 no resultado final do teste em vez disso.", "fonte": "Traços de Alma", "categoria": "Utilidade", "pa": 1},
-      {"id": "dsac-traco-de-alma-artifice", "grupo": "Traço de alma", "nome": "Artífice", "desc": "Sua essência se deleita em criar e moldar formas. Você aprende a habilidade Materialização. Se já a possuir, o custo para utilizá-la diminui em 1 PA e a DT dos tipos de criação diminui em 2.", "fonte": "Traços de Alma", "categoria": "Passiva"},
-      {"id": "dsac-traco-de-alma-ampliador", "grupo": "Traço de alma", "nome": "Ampliador", "desc": "Você potencializa manifestações de energia. Ao usar uma habilidade que cause dano, recupere PV, PS ou PA ou conceda esses pontos temporariamente, pode gastar 1 PA adicional para somar +1d4 ao valor correspondente. Como Veterano em Energia, pode gastar 2 PA para somar +1d6. Como Expert, pode gastar 3 PA para somar +1d8. O bônus vale para uma única rolagem por uso da habilidade, independentemente do número de alvos.", "fonte": "Traços de Alma", "categoria": "Especial"},
-      {"id": "dsac-traco-de-alma-anulador", "grupo": "Traço de alma", "nome": "Anulador", "desc": "Sua essência se opõe a outras manifestações de energia. Uma vez por rodada, quando você ou um aliado em alcance curto falhar em um teste de resistência contra uma habilidade, pode gastar 2 PA e uma reação para realizar imediatamente um novo teste de resistência. O novo resultado substitui o anterior.", "fonte": "Traços de Alma", "categoria": "Reação", "pa": 2},
-      {"id": "dsac-traco-de-alma-vinculo", "grupo": "Traço de alma", "nome": "Vínculo", "desc": "Você estabelece conexões energéticas com facilidade. Como ação bônus, gaste 2 PA para se vincular a um aliado em alcance curto até o fim da cena ou até desfazer o vínculo. Uma vez por rodada, ao usar uma habilidade benéfica pessoal, pode gastar mais 1 PA para estendê-la ao aliado. Se a duração for sustentada, você consome 2 PA por rodada. O vínculo não se aplica a habilidades ofensivas, instantâneas, de invocação ou de transferência de recursos.", "fonte": "Traços de Alma", "categoria": "Suporte"},
-      {"id": "dsac-traco-de-alma-modulador", "grupo": "Traço de alma", "nome": "Modulador", "desc": "Sua alma altera a frequência e a intensidade de manifestações de energia. Uma vez por rodada, ao usar uma habilidade que exige um teste de resistência, você pode gastar 1 PA para aumentar a DT de resistência em +2 nesse uso. Se houver vários alvos, escolha apenas um para receber o aumento.", "fonte": "Traços de Alma", "categoria": "Especial", "pa": 1},
-      {"id": "dsac-traco-de-alma-convergente", "grupo": "Traço de alma", "nome": "Convergente", "desc": "Sua essência entra em harmonia com outras manifestações de energia. Ao usar uma habilidade de Energia contra um alvo sob o efeito de uma habilidade ativa criada por um aliado, você pode gastar 1 PA para obter um crítico na rolagem de ataque com 18, 19 ou 20 natural.", "fonte": "Traços de Alma", "categoria": "Ataque", "pa": 1},
-      {"id": "dsac-habilidade-transformacao-de-energia", "grupo": "Habilidade", "nome": "Transformação de Energia", "desc": "Habilidade concedida pelo traço Transformador. Se já conhecer a habilidade ao receber o traço, pode usá-la como ação livre uma vez por rodada. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Transformador", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-habilidade-hide", "grupo": "Habilidade", "nome": "Hide", "desc": "Habilidade concedida pelo traço Ocultador. Se já conhecer a habilidade ao receber o traço, seu custo diminui em 1 PA. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Ocultador", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-tecnica-seek", "grupo": "Técnica", "nome": "Seek", "desc": "Técnica concedida pelo traço Rastreador. Se já conhecer a técnica ao receber o traço, seu custo diminui em 1 PA e você pode usá-la como ação livre uma vez por rodada. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Rastreador", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-habilidade-criacao", "grupo": "Habilidade", "nome": "Criação", "desc": "Habilidade concedida pelo traço Criador. Se já conhecer a habilidade ao receber o traço, o custo das criações diminui em 1 PA e elas podem agir duas vezes no seu turno em vez de uma. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Criador", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-habilidade-manipulacao", "grupo": "Habilidade", "nome": "Manipulação", "desc": "Habilidade concedida pelo traço Manipulador. Se já conhecer a habilidade ao receber o traço, o alcance aumenta de curto para médio e você recebe vantagem no teste de Energia para controlar um ser vivo com ela. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Manipulador", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-habilidade-materializacao", "grupo": "Habilidade", "nome": "Materialização", "desc": "Habilidade concedida pelo traço Artífice. Se já conhecer a habilidade ao receber o traço, o custo diminui em 1 PA e a DT dos tipos de criação diminui em 2. O documento não detalha o efeito básico nem o custo original.", "fonte": "Traços de Alma · Artífice", "categoria": "Especial", "incompleta": true},
-      {"id": "dsac-energia-chi", "grupo": "Energia", "nome": "Chi", "desc": "Energia densa e intuitiva, moldada pela imaginação e limitada pela Natureza de Chi. Costuma afetar mais o corpo. Oferece alto poder bruto e uso simples, mas consome mais PA. As técnicas de Chi se classificam em quatro tipos — Ofensivo, Defensivo, Locomotivo e Adaptativo.", "fonte": "Energia de Transição", "categoria": "Passiva"},
-      {"id": "dsac-energia-mana", "grupo": "Energia", "nome": "Mana", "desc": "Energia leve e complexa, moldada pela técnica e pelo conhecimento. Costuma afetar mais os objetos e o ambiente. É versátil e consome menos PA, mas é mais difícil de controlar e conjurar. A magia se divide em Bruta (Feitiçaria), Refinada (Bruxaria), Alquimia e Magia Proibida.", "fonte": "Energia de Transição", "categoria": "Passiva"},
-      {"id": "dsac-energia-natureza-de-chi", "grupo": "Energia", "nome": "Natureza de Chi", "desc": "Cada usuário de Chi manifesta o espírito de uma forma única. As habilidades variam conforme a natureza de cada pessoa. O mestre cria essas habilidades ou regula as que os jogadores criarem.", "fonte": "Energia de Transição", "categoria": "Passiva"},
-      {"id": "dsac-energia-rubrica-arcana", "grupo": "Energia", "nome": "Rúbrica Arcana", "desc": "Cada usuário de Mana possui um código que responde apenas à assinatura mágica de sua própria Mana. A Rúbrica reúne os feitiços de uma magia temática e exclusiva. O mestre cria essas habilidades ou regula as que os jogadores criarem.", "fonte": "Energia de Transição", "categoria": "Passiva"},
-      {"id": "dsac-energia-execucao-e-custo-de-tecnicas", "grupo": "Energia", "nome": "Execução e custo de técnicas", "desc": "Defina se a técnica usa Chi ou Mana, seu custo em PA e a ação exigida. Antes de executá-la, faça um teste de Energia contra a DT da técnica. A execução pode usar uma ação livre (uma vez por rodada), bônus, padrão, completa ou de interlúdio (casos especiais). Para técnicas, Ação Completa corresponde à Ação Primária (Padrão) + Ação Secundária (Bônus). O Deslocamento é um recurso separado, não uma ação.", "fonte": "Definindo Técnicas", "categoria": "Utilidade"},
-      {"id": "dsac-energia-alvo-area-e-alcance", "grupo": "Energia", "nome": "Alvo, área e alcance", "desc": "A técnica pode afetar você ou uma quantidade definida de objetos, animais, pessoas ou seres. Quando não tem alvo específico, costuma afetar todos dentro de uma área de raio definido em metros. Cada quadrado equivale a 1,5 m.\nPessoal afeta você ou o que carrega, ou gera uma área a partir de você que pode ou não incluí-lo. Toque exige contato, sem teste para tocar, a até 1,5 m (1 quadrado). Os demais alcances são curto (9 m), médio (18 m), longo (24 m) e extremo (90 m).", "fonte": "Definindo Técnicas", "categoria": "Utilidade"},
-      {"id": "dsac-energia-duracao-de-tecnicas", "grupo": "Energia", "nome": "Duração de técnicas", "desc": "Uma técnica instantânea ocorre de imediato, embora as condições provocadas possam durar mais tempo. A duração de cena vai até o fim da cena. Uma técnica sustentada exige 1 PA como ação livre no início de cada turno para manter o efeito. Sem esse gasto, o efeito termina.", "fonte": "Definindo Técnicas", "categoria": "Utilidade"},
-      {"id": "dsac-energia-resistencia-a-tecnicas", "grupo": "Energia", "nome": "Resistência a técnicas", "desc": "A maioria das técnicas prejudiciais permite um teste de Vigor, Vontade ou Agilidade. A DT de Habilidades é 12 + Alma + atributo bônus, se houver, + bônus adicionais.\nAnula impede o efeito em caso de sucesso. Desacredita permite perceber que uma ilusão é falsa e reagir ou alertar aliados, embora o efeito continue. Parcial reduz o efeito conforme a descrição. Reduz à metade corta o efeito pela metade, em geral quando há dano mental.", "fonte": "Definindo Técnicas", "categoria": "Defesa"},
-      {"id": "dsac-acao-iniciativa", "grupo": "Ação", "nome": "Iniciativa", "desc": "Faça um teste de Agilidade. O resultado determina a iniciativa. Em caso de empate, age primeiro quem tiver o maior modificador de Agilidade. Persistindo o empate, decida no par ou ímpar com 1d2.", "fonte": "Cenas de Combate", "categoria": "Utilidade"},
-      {"id": "dsac-acao-acoes-do-turno", "grupo": "Ação", "nome": "Ações do turno", "desc": "Normalmente você dispõe de uma ação principal (padrão) e uma secundária (bônus). A principal abrange ações de maior impacto, como atacar ou curar. A secundária permite, por exemplo, usar itens, obter informações com perícias ou ativar certas habilidades. Em combate, uma ação completa reúne a principal e a bônus.", "fonte": "Cenas de Combate", "categoria": "Utilidade"},
-      {"id": "dsac-acao-agredir", "grupo": "Ação", "nome": "Agredir", "desc": "Use uma ação principal para fazer um ataque corpo a corpo ou à distância contra um ou mais inimigos com as mãos, armas ou técnicas de energia. Um ataque crítico acerta mesmo se a reação for maior e multiplica a quantidade de dados de dano por 2 ou pelo multiplicador superior da arma. Se ataque e reação forem críticos, compare apenas os resultados finais.", "fonte": "Cenas de Combate", "categoria": "Ataque"},
-      {"id": "dsac-acao-usar-habilidades", "grupo": "Ação", "nome": "Usar habilidades", "desc": "Algumas habilidades exigem uma ação principal para serem conjuradas. Outras, como certas fortificações, podem usar uma ação bônus. Confira a execução na descrição da habilidade.", "fonte": "Cenas de Combate", "categoria": "Utilidade"},
-      {"id": "dsac-acao-usar-item", "grupo": "Ação", "nome": "Usar item", "desc": "Alguns itens e as habilidades que concedem podem ser usados com uma ação bônus.", "fonte": "Cenas de Combate", "categoria": "Utilidade"},
-      {"id": "dsac-acao-desequilibrar", "grupo": "Ação", "nome": "Desequilibrar", "desc": "Quando um inimigo adjacente atacar outra pessoa, você pode gastar a ação bônus que ainda tiver na rodada para tentar atrapalhá-lo com uma trombada, mesmo fora do seu turno. Faça um teste de Atletismo contra o Atletismo dele, com vantagem se ele estiver agarrado. Se você vencer, o inimigo ataca com desvantagem.", "fonte": "Cenas de Combate", "categoria": "Suporte"},
-      {"id": "dsac-acao-resgatar", "grupo": "Ação", "nome": "Resgatar", "desc": "Como ação bônus, coloque-se à frente de um aliado em um quadrado adjacente e receba o dano no lugar dele. Você não pode esquivar e precisa defender com desvantagem.", "fonte": "Cenas de Combate", "categoria": "Defesa"},
-      {"id": "dsac-acao-emprestar-item", "grupo": "Ação", "nome": "Emprestar item", "desc": "Como ação bônus, faça um teste de Pontaria (DT 10) para arremessar um item a um aliado. Ele pode pegá-lo como ação livre. Se você falhar, o item cai no chão ao lado dele.", "fonte": "Cenas de Combate", "categoria": "Suporte"},
-      {"id": "dsac-acao-mirar", "grupo": "Ação", "nome": "Mirar", "desc": "Algumas armas exigem que você gaste uma ação de movimento para mirar no alvo antes de atirar.", "fonte": "Cenas de Combate", "categoria": "Utilidade"},
-      {"id": "dsac-acao-deslocamento", "grupo": "Ação", "nome": "Deslocamento", "desc": "O deslocamento padrão de cada personagem é de 9 m, o equivalente a 6 quadrados.", "fonte": "Cenas de Combate", "categoria": "Movimento"},
-      {"id": "dsac-acao-levantar-se", "grupo": "Ação", "nome": "Levantar-se", "desc": "Se estiver caído, gaste metade do seu deslocamento total para se levantar. Você precisa estar livre de agarrões e imobilizações.", "fonte": "Cenas de Combate", "categoria": "Movimento"},
-      {"id": "dsac-acao-pegar-item", "grupo": "Ação", "nome": "Pegar item", "desc": "Para pegar um item no chão, gaste 3 m de deslocamento (2 quadrados).", "fonte": "Cenas de Combate", "categoria": "Movimento"},
-      {"id": "dsac-acao-sprint", "grupo": "Ação", "nome": "Sprint", "desc": "Se ainda não usou nenhum metro de deslocamento na rodada, gaste uma ação bônus para dar uma arrancada. Some seu bônus de Atletismo ao deslocamento em quadrados.", "fonte": "Cenas de Combate", "categoria": "Movimento"},
-      {"id": "dsac-acao-correr", "grupo": "Ação", "nome": "Correr", "desc": "Gaste uma ação completa e some o resultado de um teste de Atletismo ao deslocamento em quadrados. A partir da segunda rodada de corrida, faça também um teste de Vigor com DT 10 + 4 por rodada adicional. Uma falha impede que você continue correndo e o deixa cansado.", "fonte": "Cenas de Combate", "categoria": "Movimento"},
-      {"id": "dsac-acao-ataque-surpresa", "grupo": "Ação", "nome": "Ataque surpresa", "desc": "Se o inimigo ainda não viu você na cena, crie uma distração narrativa que o mestre considere viável e faça um teste de Furtividade com vantagem. Se superar a Percepção do inimigo, o alvo não pode bloquear nem esquivar.", "fonte": "Cenas de Combate", "categoria": "Ataque"},
-      {"id": "dsac-manobra-agarrar", "grupo": "Manobra", "nome": "Agarrar", "desc": "Ação principal. Exige pelo menos o grau Treinado e as duas mãos. Faça um teste de Luta contra Luta ou Agilidade do inimigo. Se vencer, ele fica agarrado e torna-se mais fácil imobilizá-lo ou derrubá-lo.", "fonte": "Manobras de combate", "categoria": "Ataque"},
-      {"id": "dsac-manobra-derrubar", "grupo": "Manobra", "nome": "Derrubar", "desc": "Ação principal. Exige pelo menos o grau Treinado. Faça um teste de Luta contra Luta ou Agilidade do inimigo para deixá-lo caído. Se você já estiver agarrando o alvo, recebe vantagem no teste.", "fonte": "Manobras de combate", "categoria": "Ataque"},
-      {"id": "dsac-manobra-imobilizar", "grupo": "Manobra", "nome": "Imobilizar", "desc": "Ação principal. Exige o grau Veterano em Luta. Contenha completamente o inimigo, deixando-o imobilizado. Se você ou um aliado já o estiver agarrando, você recebe vantagem no teste.", "fonte": "Manobras de combate", "categoria": "Ataque"},
-      {"id": "dsac-manobra-empurrar", "grupo": "Manobra", "nome": "Empurrar", "desc": "Ação principal. Exige pelo menos o grau Treinado. Faça um teste de Luta contra Luta ou Agilidade do alvo. Se vencer, empurre o alvo 1 quadrado para trás, mais 1 quadrado por 5 pontos de diferença entre os resultados.", "fonte": "Manobras de combate", "categoria": "Ataque"},
-      {"id": "dsac-reacao-esquivar-se", "grupo": "Reação", "nome": "Esquivar-se", "desc": "Reação comum, sem limite de usos. Faça um teste de Agilidade. Supere o ataque para evitar o dano. Se falhar, receba o dano total, descontando apenas a RD. Cada esquiva bem-sucedida reduz seu modificador de Agilidade em 2, até zerar e restar apenas o d20.\nUma esquiva crítica evita o ataque mesmo com resultado inferior e permite contra-atacar com as mãos ou com a arma empunhada. Aplique apenas o dano normal, sem outras habilidades. Se ambos obtiverem crítico, compare apenas os resultados finais.", "fonte": "Reações e críticos", "categoria": "Reação"},
-      {"id": "dsac-reacao-bloquear", "grupo": "Reação", "nome": "Bloquear", "desc": "Reação comum, sem limite de usos. Exige treinamento em Vigor. Faça um teste de Fortitude contra o ataque. Se superar o ataque, o bloqueio maior reduz o dano pelo dobro do Vigor. Caso contrário, o bloqueio menor reduz o dano pelo Vigor. Mesmo que a redução cubra o dano, você sofre pelo menos 1 ponto. Após cada bloqueio bem-sucedido, o próximo da mesma rodada reduz 1 ponto de dano a menos, até o bloqueio maior chegar a 0.\nUm bloqueio crítico garante o bloqueio maior e permite zerar o dano sem sofrer o ponto obrigatório. Se ambos obtiverem crítico, compare apenas os resultados finais.", "fonte": "Reações e críticos", "categoria": "Reação"},
-      {"id": "dsac-reacao-reacao-especial", "grupo": "Reação", "nome": "Reação especial", "desc": "Você pode usar uma reação especial por rodada. Em geral, um equipamento, item ou habilidade concede essa reação.", "fonte": "Reações e críticos", "categoria": "Reação"},
-      {"id": "dsac-condicao-caido", "grupo": "Condição", "nome": "Caído", "desc": "Você não pode se deslocar e ataca com desvantagem ao usar armas. Se não estiver agarrado ou imobilizado, gaste metade do deslocamento para se levantar e encerrar a condição.", "fonte": "Condições"},
-      {"id": "dsac-condicao-sangrando", "grupo": "Condição", "nome": "Sangrando", "desc": "No início de cada rodada, você sofre 1d4 de dano. Faça um teste de Vigor para evitar o dano e encerrar a condição. A DT padrão é 15 e pode variar conforme a origem do sangramento.", "fonte": "Condições"},
-      {"id": "dsac-condicao-envenenado", "grupo": "Condição", "nome": "Envenenado", "desc": "O efeito depende do veneno. Em geral, a intoxicação só termina com cura ou antídoto. Os testes de Vigor abaixo têm DT variável e apenas suspendem certos efeitos.\nNeurotoxina — Reduz Mente em 1 e causa 1d2 de dano mental por rodada. Um sucesso evita o dano por 2 rodadas.\nCitotoxina — Provoca necrose e causa 1d2 de dano por rodada. Um sucesso evita o dano por 1 rodada.\nToxinas orgânicas — Provocam disfunções respiratórias e sistêmicas. Você perde 1d2 PA por rodada. Um sucesso anula o efeito por 1 rodada.\nCarcinogênicos — Reduzem à metade a recuperação de PV e deixam você fraco. Um sucesso evita a condição Fraco por 1 rodada.", "fonte": "Condições"},
-      {"id": "dsac-condicao-confuso", "grupo": "Condição", "nome": "Confuso", "desc": "Role 1d6 no início de cada turno.\n1 — Mova-se em uma direção determinada por 1d8.\n2 ou 3 — Você balbucia de forma incoerente e não pode fazer ações.\n4 ou 5 — Use a arma empunhada para atacar o ser mais próximo. Se estiver sozinho, ataque a si mesmo e role apenas o dano.\n6 — A condição termina e você pode agir normalmente.", "fonte": "Condições"},
-      {"id": "dsac-condicao-desprevenido", "grupo": "Condição", "nome": "Desprevenido", "desc": "Você sofre −2 nas reações de esquiva e bloqueio até receber o próximo ataque. A condição termina quando você é atingido.", "fonte": "Condições"},
-      {"id": "dsac-condicao-lento", "grupo": "Condição", "nome": "Lento", "desc": "Todas as formas de deslocamento são reduzidas à metade. Você não pode correr nem fazer investidas.", "fonte": "Condições"},
-      {"id": "dsac-condicao-paralisado", "grupo": "Condição", "nome": "Paralisado", "desc": "Por 1 rodada, você fica imóvel e não pode esquivar nem usar seu deslocamento. Pode bloquear com −3 no teste. Após sofrer um ataque, a paralisia termina imediatamente, salvo se uma habilidade disser o contrário.", "fonte": "Condições"},
-      {"id": "dsac-condicao-inconsciente", "grupo": "Condição", "nome": "Inconsciente", "desc": "Você desmaia e não pode fazer ações.", "fonte": "Condições"},
-      {"id": "dsac-condicao-fraco", "grupo": "Condição", "nome": "Fraco", "desc": "Você sofre desvantagem em testes de perícias ligadas ao atributo Corpo.", "fonte": "Condições"},
-      {"id": "dsac-condicao-hipotermia", "grupo": "Condição", "nome": "Hipotermia", "desc": "A temperatura corporal cai a um nível extremo. O ambiente ou uma habilidade precisa manter essa condição. Se passar 3 turnos sem regular a temperatura enquanto a hipotermia for mantida, você fica congelado.", "fonte": "Condições"},
-      {"id": "dsac-condicao-congelado", "grupo": "Condição", "nome": "Congelado", "desc": "Você fica paralisado e fraco.", "fonte": "Condições"},
-      {"id": "dsac-condicao-hipertermia", "grupo": "Condição", "nome": "Hipertermia", "desc": "A temperatura corporal sobe a um nível extremo. O ambiente ou uma habilidade precisa manter essa condição. Se passar 3 turnos sem regular a temperatura enquanto a hipertermia for mantida, você fica confuso e fraco.", "fonte": "Condições"},
-      {"id": "dsac-condicao-vulneravel", "grupo": "Condição", "nome": "Vulnerável", "desc": "Você sofre −2 nos testes de Vigor e Agilidade feitos como reação.", "fonte": "Condições"},
-      {"id": "dsac-condicao-fatigado", "grupo": "Condição", "nome": "Fatigado", "desc": "Você fica fraco e vulnerável. Se ficar fatigado novamente, fica exausto.", "fonte": "Condições"},
-      {"id": "dsac-condicao-exausto", "grupo": "Condição", "nome": "Exausto", "desc": "Você fica fatigado (fraco e vulnerável) e lento. Se ficar exausto novamente, fica inconsciente.", "fonte": "Condições"},
-      {"id": "dsac-condicao-ofuscado", "grupo": "Condição", "nome": "Ofuscado", "desc": "Você não enxerga com clareza e sofre −2 nos testes de Luta, Pontaria e Percepção.", "fonte": "Condições"},
-      {"id": "dsac-condicao-cego", "grupo": "Condição", "nome": "Cego", "desc": "Você fica desprevenido. Sempre que for se defender, faça um teste de Percepção contra a Furtividade do inimigo. Se falhar, não pode esquivar nem bloquear o próximo ataque.", "fonte": "Condições"},
-      {"id": "dsac-condicao-assustado", "grupo": "Condição", "nome": "Assustado", "desc": "Você sofre −2 nos testes de Vontade.", "fonte": "Condições"},
-      {"id": "dsac-condicao-abalado", "grupo": "Condição", "nome": "Abalado", "desc": "Você sofre −2 nos testes de resistência.", "fonte": "Condições"},
-      {"id": "dsac-condicao-atordoado", "grupo": "Condição", "nome": "Atordoado", "desc": "Você fica desprevenido e não pode fazer ações nem reações de qualquer natureza. A condição termina quando você sofre dano.", "fonte": "Condições"},
-      {"id": "dsac-condicao-energizado", "grupo": "Condição", "nome": "Energizado", "desc": "Você recebe 10 PA temporários. Só é possível ficar energizado uma vez por cena.", "fonte": "Condições"},
-      {"id": "dsac-condicao-enjoado", "grupo": "Condição", "nome": "Enjoado", "desc": "Em cada rodada, você pode fazer apenas uma ação padrão ou uma ação bônus. Escolha uma delas.", "fonte": "Condições"},
-      {"id": "dsac-condicao-imovel", "grupo": "Condição", "nome": "Imóvel", "desc": "Você não pode se deslocar pelo mapa. As demais ações não sofrem penalidade.", "fonte": "Condições"},
-      {"id": "dsac-condicao-agarrado", "grupo": "Condição", "nome": "Agarrado", "desc": "Você fica imóvel e pode bloquear, mas não esquivar. Quando você ataca, o oponente que o mantém agarrado pode tentar desequilibrá-lo como ação livre uma vez por rodada.", "fonte": "Condições"},
-      {"id": "dsac-condicao-imobilizado", "grupo": "Condição", "nome": "Imobilizado", "desc": "Você fica imóvel e vulnerável e não pode usar Agredir como ação padrão.", "fonte": "Condições"},
-      {"id": "dsac-condicao-morrendo", "grupo": "Condição", "nome": "Morrendo", "desc": "Ao chegar a 0 PV, você não pode agir nem se deslocar. O grupo tem 3 rodadas para reanimá-lo com Medicina (DT 15). Apenas uma pessoa por rodada pode tentar a reanimação. Se ninguém conseguir a tempo, você morre definitivamente. A cada nova ocorrência de Morrendo na mesma cena, a DT aumenta em 5. A DT volta ao valor inicial na cena seguinte.", "fonte": "Condições"},
-      {"id": "dsac-condicao-enlouquecendo", "grupo": "Condição", "nome": "Enlouquecendo", "desc": "Ao chegar a 0 PS, você perde o controle do personagem. O grupo tem 3 rodadas para acalmá-lo com Persuasão (DT 15). Apenas uma pessoa por rodada pode tentar. A cada nova ocorrência de Enlouquecendo na mesma cena, a DT aumenta em 5. A DT volta ao valor inicial na cena seguinte.\nSe ninguém conseguir a tempo, role 1d6 para determinar a penalidade de delírio.\n1 — Colapso Total. Você permanece vivo, mas perde de forma irreversível a capacidade de agir com lógica e de entender conversas. Crie um novo personagem.\n2 — Transtorno de Estresse Pós-Traumático. Você passa a sofrer o dobro de dano mental permanentemente.\n3 — Mácula Espiritual. Escolha uma perda permanente de 1 ponto em Mente ou Alma.\n4 — Retração Defensiva. Você sofre −1 permanente em Persuasão e Intuição.\n5 — Estupor Catatônico. Você perde sua ação na próxima rodada.\n6 — Injeção de Ânimo. O trauma não deixa sequelas e você recupera imediatamente 2 PD.", "fonte": "Condições"},
-      {"id": "dsac-condicao-exaurido", "grupo": "Condição", "nome": "Exaurido", "desc": "Ao chegar a 0 PA, você fica enjoado e abalado até o fim da cena.", "fonte": "Condições"},
-      {"id": "dsac-investigacao-destrancar", "grupo": "Investigação", "nome": "Destrancar", "desc": "Exige treinamento em Crime. O mestre rola em segredo uma quantidade de dados definida pela complexidade da fechadura. Os resultados, na ordem em que saíram, formam a sequência da tranca. Posicione o mesmo número de dados com os valores da sua tentativa. Para cada posição, o mestre diz se o número está alto, baixo ou exato. Se não acertar de primeira, o número de tentativas por rodada é igual à metade do seu modificador de Crime. Esgotar o limite total de tentativas previsto na missão danifica a fechadura. A partir daí, só é possível arrombar ou usar a chave correta.", "fonte": "Testes de acesso", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-arrombar", "grupo": "Investigação", "nome": "Arrombar", "desc": "Gaste 1 PV e faça um teste de Atletismo ou Luta contra a DT do objeto. A cada sucesso, acumule o resultado do teste até atingir o valor-alvo (VA) da fechadura. Objetos mais resistentes exigem um VA maior. O barulho pode atrair guardas ou criaturas e o conteúdo pode sofrer danos.", "fonte": "Testes de acesso", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-equilibrio", "grupo": "Investigação", "nome": "Equilíbrio", "desc": "Role dois dados de acordo com o treinamento em Agilidade. Use 2d10 para +0, 2d8 para +2, 2d6 para +4 ou 2d4 para +6. Compare os resultados sem somá-los. Uma diferença de até 1 mantém o equilíbrio. Com 2 ou mais, você começa a cair.\nNo início da travessia, reserve tantos d4 quanto sua Agilidade, com mínimo de um dado. Ao começar a cair, você pode rolar um ou mais desses d4 e somar cada resultado ao dado de sua escolha. É possível ultrapassar o valor do outro dado e cair para o lado oposto. Os d4 gastos só retornam ao fim da travessia.", "fonte": "Testes de acesso", "categoria": "Movimento"},
-      {"id": "dsac-investigacao-escalar", "grupo": "Investigação", "nome": "Escalar", "desc": "Faça testes de Atletismo, normalmente com Corpo, contra DT 13. A cada sucesso, some seu bônus de Atletismo aos pontos acumulados. A escalada termina quando você alcança a meta, que por padrão é de 10 pontos.", "fonte": "Testes de acesso", "categoria": "Movimento"},
-      {"id": "dsac-investigacao-sustentar", "grupo": "Investigação", "nome": "Sustentar", "desc": "Para erguer ou empurrar um objeto pesado, gaste 1 PV e faça um teste de Atletismo. Se quiser continuar sustentando o objeto, repita o teste ao fim de cada rodada contra uma DT variável. Reduza seu bônus de Atletismo em 2 por rodada até zerar o modificador.", "fonte": "Testes de acesso", "categoria": "Suporte"},
-      {"id": "dsac-investigacao-hackear-dispositivos", "grupo": "Investigação", "nome": "Hackear dispositivos", "desc": "Na cena, escolha um dos dois testes para acessar um dispositivo. Após uma falha, é possível tentar de novo na rodada seguinte, mas o dispositivo pode bloquear ou disparar um alarme ou armadilha.\nHack técnico — Faça um teste de Tecnologia e resolva um problema matemático em 10 segundos. Quanto maior o resultado do teste, mais fácil o problema.\nHack social — Passe em um teste de Intuição e responda às perguntas do mestre sobre o dono do dispositivo. A história define quantos acertos são necessários. A cada 3 pontos acima da DT, você pode errar mais uma resposta sem falhar.", "fonte": "Testes de acesso", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-descriptografar-selo", "grupo": "Investigação", "nome": "Descriptografar selo", "desc": "Para dissipar um selo espiritual, sintonize sua alma com ele. Use a mesma mecânica de Destrancar, calculando as tentativas com Ocultismo. A remoção do selo pode liberar um item, revelar o conteúdo de um livro ou abrir uma passagem.", "fonte": "Testes de acesso", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-sobrepujar", "grupo": "Investigação", "nome": "Sobrepujar", "desc": "Para atravessar um selo pela força espiritual, faça um teste de Energia contra a DT do selo. Mesmo com um crítico, você precisa alcançar a DT.", "fonte": "Testes de acesso", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-pontos-de-interesse", "grupo": "Investigação", "nome": "Pontos de interesse", "desc": "No início da cena, o mestre apresenta lugares, objetos ou pessoas que podem oferecer pistas. Ele escolhe a ordem dos turnos, podendo pedir Agilidade, ouvir voluntários ou seguir a preferência do grupo. Cada jogador tem uma ação de investigação por turno. Em caso de urgência, o mestre pode limitar o número de rodadas antes de um evento que atrapalhe a investigação.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-investigar", "grupo": "Investigação", "nome": "Investigar", "desc": "Escolha entre Averiguar e Interagir com um ponto de interesse. Após Averiguar, escolha Observar ou Examinar para encerrar o turno. Interagir encerra o turno por si só.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-averiguar", "grupo": "Investigação", "nome": "Averiguar", "desc": "Escolha uma das perícias que o mestre listar para o ponto de interesse e informe seu bônus. O mestre revela automaticamente todas as informações dessa perícia com DT igual ou inferior ao bônus, sem rolagem. Em seguida, escolha Observar ou Examinar.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-observar", "grupo": "Investigação", "nome": "Observar", "desc": "Depois de Averiguar, escolha outra perícia da lista e informe seu valor. Sem rolagem, o mestre revela todas as informações dessa perícia com DT igual ou inferior a esse valor. Seu turno termina.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-examinar", "grupo": "Investigação", "nome": "Examinar", "desc": "Faça um teste da perícia escolhida em Averiguar. O mestre revela todas as informações dessa perícia com DT igual ou inferior ao resultado do teste. Seu turno termina.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-interagir", "grupo": "Investigação", "nome": "Interagir", "desc": "Descreva uma interação simples com o ponto de interesse, como abrir uma gaveta ou olhar o verso de uma foto. Conforme a ação, o mestre pode revelar informações ou pedir um teste. Seu turno termina após a interação.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-recapitular", "grupo": "Investigação", "nome": "Recapitular", "desc": "Interprete seu personagem recapitulando todas as informações que o grupo reuniu. Se o mestre considerar o relato coerente, faça um teste de Intuição (DT 15). Em caso de sucesso, o mestre revela uma nova pista e ninguém pode repetir a ação nessa cena.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-compartilhar", "grupo": "Investigação", "nome": "Compartilhar", "desc": "Explique a um aliado uma pista que descobriu nesta cena, interpretando seu personagem. O aliado faz um teste de Investigação (DT 10) sem gastar ação. Em caso de sucesso, ele deduz uma nova pista a critério do mestre e ninguém pode repetir a ação nessa cena.", "fonte": "Cenas de Investigação", "categoria": "Suporte"},
-      {"id": "dsac-investigacao-usar-habilidades-e-itens", "grupo": "Investigação", "nome": "Usar habilidades e itens", "desc": "Consulte a descrição do item ou habilidade para verificar seus efeitos em investigações. O mestre também pode aceitar um uso criativo e determinar seu efeito, normalmente um aumento de passo no teste em questão.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-interrogar", "grupo": "Investigação", "nome": "Interrogar", "desc": "Converse com um grupo ou interrogue um indivíduo em particular. Você pode usar Intimidação, Diplomacia ou Charme para reduzir a DT do teste oposto. Um teste de Intuição (Pressentimento) contra um NPC permite descobrir seu perfil. Quando as condições do perfil forem atendidas, a perícia adequada recebe +3 no modificador.\nIntimidação funciona bem contra quem teme ameaças. Diplomacia favorece a abordagem elegante de alguém influenciável. Charme favorece a abordagem de quem se apaixona facilmente por alguém por quem sente atração.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"},
-      {"id": "dsac-investigacao-distrair", "grupo": "Investigação", "nome": "Distrair", "desc": "Faça um teste de Persuasão ou Aptidão (Artes) para distrair o alvo e dar tempo a um aliado para procurar provas sem ser flagrado.", "fonte": "Cenas de Investigação", "categoria": "Suporte"},
-      {"id": "dsac-investigacao-deduzir", "grupo": "Investigação", "nome": "Deduzir", "desc": "Exige o grau Veterano em Investigação. Depois de reunir arquivos, depoimentos ou outras pistas, formule uma teoria e faça um teste de Investigação. A ação é opcional e o mestre pode sugeri-la se o jogador estiver com dificuldade.\nA critério do mestre, de 1 a 9 não há dica. De 10 a 14, ele indica se o rumo está correto. De 15 a 19, indica o rumo certo e dá uma dica. Com 20 ou mais, indica o rumo e dá dicas importantes.", "fonte": "Cenas de Investigação", "categoria": "Utilidade"}
+      {"id":"dsac-energia-chi","grupo":"Energia","nome":"Chi","desc":"Energia densa e intuitiva, moldada pela imaginação e limitada pela Natureza de Chi. Costuma afetar mais o corpo. Oferece alto poder bruto e uso simples, mas consome mais PA. As técnicas de Chi se classificam em quatro tipos — Ofensivo, Defensivo, Locomotivo e Adaptativo.","fonte":"Energia de Transição","categoria":"Passiva"},
+      {"id":"dsac-energia-mana","grupo":"Energia","nome":"Mana","desc":"Energia leve e complexa, moldada pela técnica e pelo conhecimento. Costuma afetar mais os objetos e o ambiente. É versátil e consome menos PA, mas é mais difícil de controlar e conjurar. A magia se divide em Bruta (Feitiçaria), Refinada (Bruxaria), Alquimia e Magia Proibida.","fonte":"Energia de Transição","categoria":"Passiva"},
+      {"id":"dsac-energia-natureza-de-chi","grupo":"Energia","nome":"Natureza de Chi","desc":"Cada usuário de Chi manifesta o espírito de uma forma única. As habilidades variam conforme a natureza de cada pessoa. O mestre cria essas habilidades ou regula as que os jogadores criarem.","fonte":"Energia de Transição","categoria":"Passiva"},
+      {"id":"dsac-energia-rubrica-arcana","grupo":"Energia","nome":"Rúbrica Arcana","desc":"Cada usuário de Mana possui um código que responde apenas à assinatura mágica de sua própria Mana. A Rúbrica reúne os feitiços de uma magia temática e exclusiva. O mestre cria essas habilidades ou regula as que os jogadores criarem.","fonte":"Energia de Transição","categoria":"Passiva"},
+      {"id":"dsac-energia-execucao-e-custo-de-tecnicas","grupo":"Energia","nome":"Execução e custo de técnicas","desc":"Defina se a técnica usa Chi ou Mana, seu custo em PA e a ação exigida. Antes de executá-la, faça um teste de Energia contra a DT da técnica. A execução pode usar uma ação livre (uma vez por rodada), bônus, padrão, completa ou de interlúdio (casos especiais). Para técnicas, Ação Completa corresponde à Ação Primária (Padrão) + Ação Secundária (Bônus). O Deslocamento é um recurso separado, não uma ação.","fonte":"Definindo Técnicas","categoria":"Utilidade"},
+      {"id":"dsac-energia-alvo-area-e-alcance","grupo":"Energia","nome":"Alvo, área e alcance","desc":"A técnica pode afetar você ou uma quantidade definida de objetos, animais, pessoas ou seres. Quando não tem alvo específico, costuma afetar todos dentro de uma área de raio definido em metros. Cada quadrado equivale a 1,5 m.\nPessoal afeta você ou o que carrega, ou gera uma área a partir de você que pode ou não incluí-lo. Toque exige contato, sem teste para tocar, a até 1,5 m (1 quadrado). Os demais alcances são curto (9 m), médio (18 m), longo (24 m) e extremo (90 m).","fonte":"Definindo Técnicas","categoria":"Utilidade"},
+      {"id":"dsac-energia-duracao-de-tecnicas","grupo":"Energia","nome":"Duração de técnicas","desc":"Uma técnica instantânea ocorre de imediato, embora as condições provocadas possam durar mais tempo. A duração de cena vai até o fim da cena. Uma técnica sustentada exige 1 PA como ação livre no início de cada turno para manter o efeito. Sem esse gasto, o efeito termina.","fonte":"Definindo Técnicas","categoria":"Utilidade"},
+      {"id":"dsac-energia-resistencia-a-tecnicas","grupo":"Energia","nome":"Resistência a técnicas","desc":"A maioria das técnicas prejudiciais permite um teste de Vigor, Vontade ou Agilidade. A DT de Habilidades é 12 + Alma + atributo bônus, se houver, + bônus adicionais.\nAnula impede o efeito em caso de sucesso. Desacredita permite perceber que uma ilusão é falsa e reagir ou alertar aliados, embora o efeito continue. Parcial reduz o efeito conforme a descrição. Reduz à metade corta o efeito pela metade, em geral quando há dano mental.","fonte":"Definindo Técnicas","categoria":"Defesa"},
+      {"id":"dsac-acao-iniciativa","grupo":"Ação","nome":"Iniciativa","desc":"Faça um teste de Agilidade. O resultado determina a iniciativa. Em caso de empate, age primeiro quem tiver o maior modificador de Agilidade. Persistindo o empate, decida no par ou ímpar com 1d2.","fonte":"Cenas de Combate","categoria":"Utilidade"},
+      {"id":"dsac-acao-acoes-do-turno","grupo":"Ação","nome":"Ações do turno","desc":"Normalmente você dispõe de uma ação principal (padrão) e uma secundária (bônus). A principal abrange ações de maior impacto, como atacar ou curar. A secundária permite, por exemplo, usar itens, obter informações com perícias ou ativar certas habilidades. Em combate, uma ação completa reúne a principal e a bônus.","fonte":"Cenas de Combate","categoria":"Utilidade"},
+      {"id":"dsac-acao-agredir","grupo":"Ação","nome":"Agredir","desc":"Use uma ação principal para fazer um ataque corpo a corpo ou à distância contra um ou mais inimigos com as mãos, armas ou técnicas de energia. Um ataque crítico acerta mesmo se a reação for maior e multiplica a quantidade de dados de dano por 2 ou pelo multiplicador superior da arma. Se ataque e reação forem críticos, compare apenas os resultados finais.","fonte":"Cenas de Combate","categoria":"Ataque"},
+      {"id":"dsac-acao-usar-habilidades","grupo":"Ação","nome":"Usar habilidades","desc":"Algumas habilidades exigem uma ação principal para serem conjuradas. Outras, como certas fortificações, podem usar uma ação bônus. Confira a execução na descrição da habilidade.","fonte":"Cenas de Combate","categoria":"Utilidade"},
+      {"id":"dsac-acao-usar-item","grupo":"Ação","nome":"Usar item","desc":"Alguns itens e as habilidades que concedem podem ser usados com uma ação bônus.","fonte":"Cenas de Combate","categoria":"Utilidade"},
+      {"id":"dsac-acao-desequilibrar","grupo":"Ação","nome":"Desequilibrar","desc":"Quando um inimigo adjacente atacar outra pessoa, você pode gastar a ação bônus que ainda tiver na rodada para tentar atrapalhá-lo com uma trombada, mesmo fora do seu turno. Faça um teste de Atletismo contra o Atletismo dele, com vantagem se ele estiver agarrado. Se você vencer, o inimigo ataca com desvantagem.","fonte":"Cenas de Combate","categoria":"Suporte"},
+      {"id":"dsac-acao-resgatar","grupo":"Ação","nome":"Resgatar","desc":"Como ação bônus, coloque-se à frente de um aliado em um quadrado adjacente e receba o dano no lugar dele. Você não pode esquivar e precisa defender com desvantagem.","fonte":"Cenas de Combate","categoria":"Defesa"},
+      {"id":"dsac-acao-emprestar-item","grupo":"Ação","nome":"Emprestar item","desc":"Como ação bônus, faça um teste de Pontaria (DT 10) para arremessar um item a um aliado. Ele pode pegá-lo como ação livre. Se você falhar, o item cai no chão ao lado dele.","fonte":"Cenas de Combate","categoria":"Suporte"},
+      {"id":"dsac-acao-mirar","grupo":"Ação","nome":"Mirar","desc":"Algumas armas exigem que você gaste uma ação de movimento para mirar no alvo antes de atirar.","fonte":"Cenas de Combate","categoria":"Utilidade"},
+      {"id":"dsac-acao-deslocamento","grupo":"Ação","nome":"Deslocamento","desc":"O deslocamento padrão de cada personagem é de 9 m, o equivalente a 6 quadrados.","fonte":"Cenas de Combate","categoria":"Movimento"},
+      {"id":"dsac-acao-levantar-se","grupo":"Ação","nome":"Levantar-se","desc":"Se estiver caído, gaste metade do seu deslocamento total para se levantar. Você precisa estar livre de agarrões e imobilizações.","fonte":"Cenas de Combate","categoria":"Movimento"},
+      {"id":"dsac-acao-pegar-item","grupo":"Ação","nome":"Pegar item","desc":"Para pegar um item no chão, gaste 3 m de deslocamento (2 quadrados).","fonte":"Cenas de Combate","categoria":"Movimento"},
+      {"id":"dsac-acao-sprint","grupo":"Ação","nome":"Sprint","desc":"Se ainda não usou nenhum metro de deslocamento na rodada, gaste uma ação bônus para dar uma arrancada. Some seu bônus de Atletismo ao deslocamento em quadrados.","fonte":"Cenas de Combate","categoria":"Movimento"},
+      {"id":"dsac-acao-correr","grupo":"Ação","nome":"Correr","desc":"Gaste uma ação completa e some o resultado de um teste de Atletismo ao deslocamento em quadrados. A partir da segunda rodada de corrida, faça também um teste de Vigor com DT 10 + 4 por rodada adicional. Uma falha impede que você continue correndo e o deixa cansado.","fonte":"Cenas de Combate","categoria":"Movimento"},
+      {"id":"dsac-acao-ataque-surpresa","grupo":"Ação","nome":"Ataque surpresa","desc":"Se o inimigo ainda não viu você na cena, crie uma distração narrativa que o mestre considere viável e faça um teste de Furtividade com vantagem. Se superar a Percepção do inimigo, o alvo não pode bloquear nem esquivar.","fonte":"Cenas de Combate","categoria":"Ataque"},
+      {"id":"dsac-manobra-agarrar","grupo":"Manobra","nome":"Agarrar","desc":"Ação principal. Exige pelo menos o grau Treinado e as duas mãos. Faça um teste de Luta contra Luta ou Agilidade do inimigo. Se vencer, ele fica agarrado e torna-se mais fácil imobilizá-lo ou derrubá-lo.","fonte":"Manobras de combate","categoria":"Ataque"},
+      {"id":"dsac-manobra-derrubar","grupo":"Manobra","nome":"Derrubar","desc":"Ação principal. Exige pelo menos o grau Treinado. Faça um teste de Luta contra Luta ou Agilidade do inimigo para deixá-lo caído. Se você já estiver agarrando o alvo, recebe vantagem no teste.","fonte":"Manobras de combate","categoria":"Ataque"},
+      {"id":"dsac-manobra-imobilizar","grupo":"Manobra","nome":"Imobilizar","desc":"Ação principal. Exige o grau Veterano em Luta. Contenha completamente o inimigo, deixando-o imobilizado. Se você ou um aliado já o estiver agarrando, você recebe vantagem no teste.","fonte":"Manobras de combate","categoria":"Ataque"},
+      {"id":"dsac-manobra-empurrar","grupo":"Manobra","nome":"Empurrar","desc":"Ação principal. Exige pelo menos o grau Treinado. Faça um teste de Luta contra Luta ou Agilidade do alvo. Se vencer, empurre o alvo 1 quadrado para trás, mais 1 quadrado por 5 pontos de diferença entre os resultados.","fonte":"Manobras de combate","categoria":"Ataque"},
+      {"id":"dsac-reacao-esquivar-se","grupo":"Reação","nome":"Esquivar-se","desc":"Reação comum, sem limite de usos. Faça um teste de Agilidade. Supere o ataque para evitar o dano. Se falhar, receba o dano total, descontando apenas a RD. Cada esquiva bem-sucedida reduz seu modificador de Agilidade em 2, até zerar e restar apenas o d20.\nUma esquiva crítica evita o ataque mesmo com resultado inferior e permite contra-atacar com as mãos ou com a arma empunhada. Aplique apenas o dano normal, sem outras habilidades. Se ambos obtiverem crítico, compare apenas os resultados finais.","fonte":"Reações e críticos","categoria":"Reação"},
+      {"id":"dsac-reacao-bloquear","grupo":"Reação","nome":"Bloquear","desc":"Reação comum, sem limite de usos. Exige treinamento em Vigor. Faça um teste de Fortitude contra o ataque. Se superar o ataque, o bloqueio maior reduz o dano pelo dobro do Vigor. Caso contrário, o bloqueio menor reduz o dano pelo Vigor. Mesmo que a redução cubra o dano, você sofre pelo menos 1 ponto. Após cada bloqueio bem-sucedido, o próximo da mesma rodada reduz 1 ponto de dano a menos, até o bloqueio maior chegar a 0.\nUm bloqueio crítico garante o bloqueio maior e permite zerar o dano sem sofrer o ponto obrigatório. Se ambos obtiverem crítico, compare apenas os resultados finais.","fonte":"Reações e críticos","categoria":"Reação"},
+      {"id":"dsac-reacao-reacao-especial","grupo":"Reação","nome":"Reação especial","desc":"Você pode usar uma reação especial por rodada. Em geral, um equipamento, item ou habilidade concede essa reação.","fonte":"Reações e críticos","categoria":"Reação"},
+      {"id":"dsac-condicao-caido","grupo":"Condição","nome":"Caído","desc":"Você não pode se deslocar e ataca com desvantagem ao usar armas. Se não estiver agarrado ou imobilizado, gaste metade do deslocamento para se levantar e encerrar a condição.","fonte":"Condições"},
+      {"id":"dsac-condicao-sangrando","grupo":"Condição","nome":"Sangrando","desc":"No início de cada rodada, você sofre 1d4 de dano. Faça um teste de Vigor para evitar o dano e encerrar a condição. A DT padrão é 15 e pode variar conforme a origem do sangramento.","fonte":"Condições"},
+      {"id":"dsac-condicao-envenenado","grupo":"Condição","nome":"Envenenado","desc":"O efeito depende do veneno. Em geral, a intoxicação só termina com cura ou antídoto. Os testes de Vigor abaixo têm DT variável e apenas suspendem certos efeitos.\nNeurotoxina — Reduz Mente em 1 e causa 1d2 de dano mental por rodada. Um sucesso evita o dano por 2 rodadas.\nCitotoxina — Provoca necrose e causa 1d2 de dano por rodada. Um sucesso evita o dano por 1 rodada.\nToxinas orgânicas — Provocam disfunções respiratórias e sistêmicas. Você perde 1d2 PA por rodada. Um sucesso anula o efeito por 1 rodada.\nCarcinogênicos — Reduzem à metade a recuperação de PV e deixam você fraco. Um sucesso evita a condição Fraco por 1 rodada.","fonte":"Condições"},
+      {"id":"dsac-condicao-confuso","grupo":"Condição","nome":"Confuso","desc":"Role 1d6 no início de cada turno.\n1 — Mova-se em uma direção determinada por 1d8.\n2 ou 3 — Você balbucia de forma incoerente e não pode fazer ações.\n4 ou 5 — Use a arma empunhada para atacar o ser mais próximo. Se estiver sozinho, ataque a si mesmo e role apenas o dano.\n6 — A condição termina e você pode agir normalmente.","fonte":"Condições"},
+      {"id":"dsac-condicao-desprevenido","grupo":"Condição","nome":"Desprevenido","desc":"Você sofre −2 nas reações de esquiva e bloqueio até receber o próximo ataque. A condição termina quando você é atingido.","fonte":"Condições"},
+      {"id":"dsac-condicao-lento","grupo":"Condição","nome":"Lento","desc":"Todas as formas de deslocamento são reduzidas à metade. Você não pode correr nem fazer investidas.","fonte":"Condições"},
+      {"id":"dsac-condicao-paralisado","grupo":"Condição","nome":"Paralisado","desc":"Por 1 rodada, você fica imóvel e não pode esquivar nem usar seu deslocamento. Pode bloquear com −3 no teste. Após sofrer um ataque, a paralisia termina imediatamente, salvo se uma habilidade disser o contrário.","fonte":"Condições"},
+      {"id":"dsac-condicao-inconsciente","grupo":"Condição","nome":"Inconsciente","desc":"Você desmaia e não pode fazer ações.","fonte":"Condições"},
+      {"id":"dsac-condicao-fraco","grupo":"Condição","nome":"Fraco","desc":"Você sofre desvantagem em testes de perícias ligadas ao atributo Corpo.","fonte":"Condições"},
+      {"id":"dsac-condicao-hipotermia","grupo":"Condição","nome":"Hipotermia","desc":"A temperatura corporal cai a um nível extremo. O ambiente ou uma habilidade precisa manter essa condição. Se passar 3 turnos sem regular a temperatura enquanto a hipotermia for mantida, você fica congelado.","fonte":"Condições"},
+      {"id":"dsac-condicao-congelado","grupo":"Condição","nome":"Congelado","desc":"Você fica paralisado e fraco.","fonte":"Condições"},
+      {"id":"dsac-condicao-hipertermia","grupo":"Condição","nome":"Hipertermia","desc":"A temperatura corporal sobe a um nível extremo. O ambiente ou uma habilidade precisa manter essa condição. Se passar 3 turnos sem regular a temperatura enquanto a hipertermia for mantida, você fica confuso e fraco.","fonte":"Condições"},
+      {"id":"dsac-condicao-vulneravel","grupo":"Condição","nome":"Vulnerável","desc":"Você sofre −2 nos testes de Vigor e Agilidade feitos como reação.","fonte":"Condições"},
+      {"id":"dsac-condicao-fatigado","grupo":"Condição","nome":"Fatigado","desc":"Você fica fraco e vulnerável. Se ficar fatigado novamente, fica exausto.","fonte":"Condições"},
+      {"id":"dsac-condicao-exausto","grupo":"Condição","nome":"Exausto","desc":"Você fica fatigado (fraco e vulnerável) e lento. Se ficar exausto novamente, fica inconsciente.","fonte":"Condições"},
+      {"id":"dsac-condicao-ofuscado","grupo":"Condição","nome":"Ofuscado","desc":"Você não enxerga com clareza e sofre −2 nos testes de Luta, Pontaria e Percepção.","fonte":"Condições"},
+      {"id":"dsac-condicao-cego","grupo":"Condição","nome":"Cego","desc":"Você fica desprevenido. Sempre que for se defender, faça um teste de Percepção contra a Furtividade do inimigo. Se falhar, não pode esquivar nem bloquear o próximo ataque.","fonte":"Condições"},
+      {"id":"dsac-condicao-assustado","grupo":"Condição","nome":"Assustado","desc":"Você sofre −2 nos testes de Vontade.","fonte":"Condições"},
+      {"id":"dsac-condicao-abalado","grupo":"Condição","nome":"Abalado","desc":"Você sofre −2 nos testes de resistência.","fonte":"Condições"},
+      {"id":"dsac-condicao-atordoado","grupo":"Condição","nome":"Atordoado","desc":"Você fica desprevenido e não pode fazer ações nem reações de qualquer natureza. A condição termina quando você sofre dano.","fonte":"Condições"},
+      {"id":"dsac-condicao-energizado","grupo":"Condição","nome":"Energizado","desc":"Você recebe 10 PA temporários. Só é possível ficar energizado uma vez por cena.","fonte":"Condições"},
+      {"id":"dsac-condicao-enjoado","grupo":"Condição","nome":"Enjoado","desc":"Em cada rodada, você pode fazer apenas uma ação padrão ou uma ação bônus. Escolha uma delas.","fonte":"Condições"},
+      {"id":"dsac-condicao-imovel","grupo":"Condição","nome":"Imóvel","desc":"Você não pode se deslocar pelo mapa. As demais ações não sofrem penalidade.","fonte":"Condições"},
+      {"id":"dsac-condicao-agarrado","grupo":"Condição","nome":"Agarrado","desc":"Você fica imóvel e pode bloquear, mas não esquivar. Quando você ataca, o oponente que o mantém agarrado pode tentar desequilibrá-lo como ação livre uma vez por rodada.","fonte":"Condições"},
+      {"id":"dsac-condicao-imobilizado","grupo":"Condição","nome":"Imobilizado","desc":"Você fica imóvel e vulnerável e não pode usar Agredir como ação padrão.","fonte":"Condições"},
+      {"id":"dsac-condicao-morrendo","grupo":"Condição","nome":"Morrendo","desc":"Ao chegar a 0 PV, você não pode agir nem se deslocar. O grupo tem 3 rodadas para reanimá-lo com Medicina (DT 15). Apenas uma pessoa por rodada pode tentar a reanimação. Se ninguém conseguir a tempo, você morre definitivamente. A cada nova ocorrência de Morrendo na mesma cena, a DT aumenta em 5. A DT volta ao valor inicial na cena seguinte.","fonte":"Condições"},
+      {"id":"dsac-condicao-enlouquecendo","grupo":"Condição","nome":"Enlouquecendo","desc":"Ao chegar a 0 PS, você perde o controle do personagem. O grupo tem 3 rodadas para acalmá-lo com Persuasão (DT 15). Apenas uma pessoa por rodada pode tentar. A cada nova ocorrência de Enlouquecendo na mesma cena, a DT aumenta em 5. A DT volta ao valor inicial na cena seguinte.\nSe ninguém conseguir a tempo, role 1d6 para determinar a penalidade de delírio.\n1 — Colapso Total. Você permanece vivo, mas perde de forma irreversível a capacidade de agir com lógica e de entender conversas. Crie um novo personagem.\n2 — Transtorno de Estresse Pós-Traumático. Você passa a sofrer o dobro de dano mental permanentemente.\n3 — Mácula Espiritual. Escolha uma perda permanente de 1 ponto em Mente ou Alma.\n4 — Retração Defensiva. Você sofre −1 permanente em Persuasão e Intuição.\n5 — Estupor Catatônico. Você perde sua ação na próxima rodada.\n6 — Injeção de Ânimo. O trauma não deixa sequelas e você recupera imediatamente 2 PD.","fonte":"Condições"},
+      {"id":"dsac-condicao-exaurido","grupo":"Condição","nome":"Exaurido","desc":"Ao chegar a 0 PA, você fica enjoado e abalado até o fim da cena.","fonte":"Condições"},
+      {"id":"dsac-investigacao-destrancar","grupo":"Investigação","nome":"Destrancar","desc":"Exige treinamento em Crime. O mestre rola em segredo uma quantidade de dados definida pela complexidade da fechadura. Os resultados, na ordem em que saíram, formam a sequência da tranca. Posicione o mesmo número de dados com os valores da sua tentativa. Para cada posição, o mestre diz se o número está alto, baixo ou exato. Se não acertar de primeira, o número de tentativas por rodada é igual à metade do seu modificador de Crime. Esgotar o limite total de tentativas previsto na missão danifica a fechadura. A partir daí, só é possível arrombar ou usar a chave correta.","fonte":"Testes de acesso","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-arrombar","grupo":"Investigação","nome":"Arrombar","desc":"Gaste 1 PV e faça um teste de Atletismo ou Luta contra a DT do objeto. A cada sucesso, acumule o resultado do teste até atingir o valor-alvo (VA) da fechadura. Objetos mais resistentes exigem um VA maior. O barulho pode atrair guardas ou criaturas e o conteúdo pode sofrer danos.","fonte":"Testes de acesso","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-equilibrio","grupo":"Investigação","nome":"Equilíbrio","desc":"Role dois dados de acordo com o treinamento em Agilidade. Use 2d10 para +0, 2d8 para +2, 2d6 para +4 ou 2d4 para +6. Compare os resultados sem somá-los. Uma diferença de até 1 mantém o equilíbrio. Com 2 ou mais, você começa a cair.\nNo início da travessia, reserve tantos d4 quanto sua Agilidade, com mínimo de um dado. Ao começar a cair, você pode rolar um ou mais desses d4 e somar cada resultado ao dado de sua escolha. É possível ultrapassar o valor do outro dado e cair para o lado oposto. Os d4 gastos só retornam ao fim da travessia.","fonte":"Testes de acesso","categoria":"Movimento"},
+      {"id":"dsac-investigacao-escalar","grupo":"Investigação","nome":"Escalar","desc":"Faça testes de Atletismo, normalmente com Corpo, contra DT 13. A cada sucesso, some seu bônus de Atletismo aos pontos acumulados. A escalada termina quando você alcança a meta, que por padrão é de 10 pontos.","fonte":"Testes de acesso","categoria":"Movimento"},
+      {"id":"dsac-investigacao-sustentar","grupo":"Investigação","nome":"Sustentar","desc":"Para erguer ou empurrar um objeto pesado, gaste 1 PV e faça um teste de Atletismo. Se quiser continuar sustentando o objeto, repita o teste ao fim de cada rodada contra uma DT variável. Reduza seu bônus de Atletismo em 2 por rodada até zerar o modificador.","fonte":"Testes de acesso","categoria":"Suporte"},
+      {"id":"dsac-investigacao-hackear-dispositivos","grupo":"Investigação","nome":"Hackear dispositivos","desc":"Na cena, escolha um dos dois testes para acessar um dispositivo. Após uma falha, é possível tentar de novo na rodada seguinte, mas o dispositivo pode bloquear ou disparar um alarme ou armadilha.\nHack técnico — Faça um teste de Tecnologia e resolva um problema matemático em 10 segundos. Quanto maior o resultado do teste, mais fácil o problema.\nHack social — Passe em um teste de Intuição e responda às perguntas do mestre sobre o dono do dispositivo. A história define quantos acertos são necessários. A cada 3 pontos acima da DT, você pode errar mais uma resposta sem falhar.","fonte":"Testes de acesso","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-descriptografar-selo","grupo":"Investigação","nome":"Descriptografar selo","desc":"Para dissipar um selo espiritual, sintonize sua alma com ele. Use a mesma mecânica de Destrancar, calculando as tentativas com Ocultismo. A remoção do selo pode liberar um item, revelar o conteúdo de um livro ou abrir uma passagem.","fonte":"Testes de acesso","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-sobrepujar","grupo":"Investigação","nome":"Sobrepujar","desc":"Para atravessar um selo pela força espiritual, faça um teste de Energia contra a DT do selo. Mesmo com um crítico, você precisa alcançar a DT.","fonte":"Testes de acesso","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-pontos-de-interesse","grupo":"Investigação","nome":"Pontos de interesse","desc":"No início da cena, o mestre apresenta lugares, objetos ou pessoas que podem oferecer pistas. Ele escolhe a ordem dos turnos, podendo pedir Agilidade, ouvir voluntários ou seguir a preferência do grupo. Cada jogador tem uma ação de investigação por turno. Em caso de urgência, o mestre pode limitar o número de rodadas antes de um evento que atrapalhe a investigação.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-investigar","grupo":"Investigação","nome":"Investigar","desc":"Escolha entre Averiguar e Interagir com um ponto de interesse. Após Averiguar, escolha Observar ou Examinar para encerrar o turno. Interagir encerra o turno por si só.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-averiguar","grupo":"Investigação","nome":"Averiguar","desc":"Escolha uma das perícias que o mestre listar para o ponto de interesse e informe seu bônus. O mestre revela automaticamente todas as informações dessa perícia com DT igual ou inferior ao bônus, sem rolagem. Em seguida, escolha Observar ou Examinar.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-observar","grupo":"Investigação","nome":"Observar","desc":"Depois de Averiguar, escolha outra perícia da lista e informe seu valor. Sem rolagem, o mestre revela todas as informações dessa perícia com DT igual ou inferior a esse valor. Seu turno termina.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-examinar","grupo":"Investigação","nome":"Examinar","desc":"Faça um teste da perícia escolhida em Averiguar. O mestre revela todas as informações dessa perícia com DT igual ou inferior ao resultado do teste. Seu turno termina.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-interagir","grupo":"Investigação","nome":"Interagir","desc":"Descreva uma interação simples com o ponto de interesse, como abrir uma gaveta ou olhar o verso de uma foto. Conforme a ação, o mestre pode revelar informações ou pedir um teste. Seu turno termina após a interação.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-recapitular","grupo":"Investigação","nome":"Recapitular","desc":"Interprete seu personagem recapitulando todas as informações que o grupo reuniu. Se o mestre considerar o relato coerente, faça um teste de Intuição (DT 15). Em caso de sucesso, o mestre revela uma nova pista e ninguém pode repetir a ação nessa cena.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-compartilhar","grupo":"Investigação","nome":"Compartilhar","desc":"Explique a um aliado uma pista que descobriu nesta cena, interpretando seu personagem. O aliado faz um teste de Investigação (DT 10) sem gastar ação. Em caso de sucesso, ele deduz uma nova pista a critério do mestre e ninguém pode repetir a ação nessa cena.","fonte":"Cenas de Investigação","categoria":"Suporte"},
+      {"id":"dsac-investigacao-usar-habilidades-e-itens","grupo":"Investigação","nome":"Usar habilidades e itens","desc":"Consulte a descrição do item ou habilidade para verificar seus efeitos em investigações. O mestre também pode aceitar um uso criativo e determinar seu efeito, normalmente um aumento de passo no teste em questão.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-interrogar","grupo":"Investigação","nome":"Interrogar","desc":"Converse com um grupo ou interrogue um indivíduo em particular. Você pode usar Intimidação, Diplomacia ou Charme para reduzir a DT do teste oposto. Um teste de Intuição (Pressentimento) contra um NPC permite descobrir seu perfil. Quando as condições do perfil forem atendidas, a perícia adequada recebe +3 no modificador.\nIntimidação funciona bem contra quem teme ameaças. Diplomacia favorece a abordagem elegante de alguém influenciável. Charme favorece a abordagem de quem se apaixona facilmente por alguém por quem sente atração.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-investigacao-distrair","grupo":"Investigação","nome":"Distrair","desc":"Faça um teste de Persuasão ou Aptidão (Artes) para distrair o alvo e dar tempo a um aliado para procurar provas sem ser flagrado.","fonte":"Cenas de Investigação","categoria":"Suporte"},
+      {"id":"dsac-investigacao-deduzir","grupo":"Investigação","nome":"Deduzir","desc":"Exige o grau Veterano em Investigação. Depois de reunir arquivos, depoimentos ou outras pistas, formule uma teoria e faça um teste de Investigação. A ação é opcional e o mestre pode sugeri-la se o jogador estiver com dificuldade.\nA critério do mestre, de 1 a 9 não há dica. De 10 a 14, ele indica se o rumo está correto. De 15 a 19, indica o rumo certo e dá uma dica. Com 20 ou mais, indica o rumo e dá dicas importantes.","fonte":"Cenas de Investigação","categoria":"Utilidade"},
+      {"id":"dsac-traco-alma-destruidor","grupo":"Traço de alma","nome":"Destruidor","desc":"Há um instinto destrutivo cravado em sua alma. Sempre que obtém um crítico em Energia, seu próximo ataque é um crítico garantido.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-protetor","grupo":"Traço de alma","nome":"Protetor","desc":"Seu espírito é nobre e deseja proteger os indefesos. Quando você protege um aliado com Resgatar, pode gastar 1 PA e ignorar a desvantagem.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-traco-alma-transformador","grupo":"Traço de alma","nome":"Transformador","desc":"Seu estado espiritual é fluido e gosta de mudar constantemente. Você aprende a habilidade Transformação de Energia. Se já a possuir, pode utilizá-la uma vez por rodada como ação livre.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-adaptador","grupo":"Traço de alma","nome":"Adaptador","desc":"Sua essência acompanha as influências do meio externo e se adequa a elas. Antes de rolar um teste de resistência, você pode gastar 1 PA para receber +1d4 no teste. Se for Veterano em Energia, pode gastar 2 PA para receber +1d6; se for Expert em Energia, pode gastar 3 PA para receber +1d8.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-traco-alma-cin-tico","grupo":"Traço de alma","nome":"Cinético","desc":"Em seu âmago, sobressai a agilidade: você encontra conforto quando está em movimento. Você naturalmente soma seu bônus de Energia ao seu deslocamento em quadrados.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Movimento"},
+      {"id":"dsac-traco-alma-ncora","grupo":"Traço de alma","nome":"Âncora","desc":"Sua alma limita aqueles ao seu redor. Como ação bônus, gaste 2 PA para produzir uma pressão espiritual que reduz pela metade o deslocamento de seres escolhidos em alcance curto até o final do próximo turno deles. Você pode gastar 3 PA em vez disso para aumentar o alcance para médio.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Controle"},
+      {"id":"dsac-traco-alma-restaurador","grupo":"Traço de alma","nome":"Restaurador","desc":"Uma essência restauradora reside em você. Como ação bônus e através do toque, você pode transferir seus Pontos de Aura para outro ser, na proporção de 1 PA transferido para 1 PA recebido. Você pode transferir no máximo seu nível em PA por rodada.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Suporte"},
+      {"id":"dsac-traco-alma-refletor","grupo":"Traço de alma","nome":"Refletor","desc":"Por natureza, você não leva desaforo para casa. Uma vez por rodada, sempre que for afetado por um ou mais efeitos negativos, pode gastar 2 PA para devolver uma das condições a quem lhe afetou.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Reação"},
+      {"id":"dsac-traco-alma-ocultador","grupo":"Traço de alma","nome":"Ocultador","desc":"Sua alma se esconde, tornando difícil perceber sua presença. Você ganha a habilidade Invisibilidade. Se já a possuir, o custo para usá-la diminui em 1 PA. Adicionalmente, pode gastar 1 PA para aumentar seu nível de treinamento em Furtividade. Se já for Expert, recebe +1 na rolagem.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Utilidade"},
+      {"id":"dsac-traco-alma-rastreador","grupo":"Traço de alma","nome":"Rastreador","desc":"Sua essência busca presenças ao seu redor. Você ganha a técnica Olhos Esotéricos. Se já a possuir, o custo para usá-la diminui em 1 PA e você também pode usá-la uma vez por rodada como ação livre.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-emissor","grupo":"Traço de alma","nome":"Emissor","desc":"Seu espírito possui facilidade em ser emitido para fora do corpo. Você recebe +3 em testes de Energia sempre que a rolagem corresponder a uma técnica de disparo.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Ofensiva"},
+      {"id":"dsac-traco-alma-colaborador","grupo":"Traço de alma","nome":"Colaborador","desc":"Você tem uma vontade incessante de fornecer suporte aos aliados. Quando utiliza uma habilidade que concede modificadores em testes de perícias a aliados, pode gastar 1 PA adicional para somar +1 ao efeito. Adicionalmente, quando um aliado em alcance curto falha em um teste de Energia, você pode gastar uma ação bônus e 1 PA para realizar um teste de Energia por ele.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Suporte"},
+      {"id":"dsac-traco-alma-sabotador","grupo":"Traço de alma","nome":"Sabotador","desc":"Em seu âmago floresce uma intenção sabotadora. Quando usa uma habilidade que provoca condições negativas, pode gastar 1 PA para aumentar em 1 o número de alvos ou aumentar o alcance da habilidade em 1 passo.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Controle"},
+      {"id":"dsac-traco-alma-criador","grupo":"Traço de alma","nome":"Criador","desc":"Seu espírito é o de um criador. Você aprende a habilidade Criação. Se já a possuir, o custo das criações diminui em 1 PA e suas criações podem agir duas vezes no seu turno, em vez de uma.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-mentalista","grupo":"Traço de alma","nome":"Mentalista","desc":"Seu espírito sabe como influenciar a mente de outros seres. Sempre que usar uma habilidade cuja finalidade seja afetar a Mente de outro indivíduo, como ilusões, hipnose ou sugestões, pode gastar 1 PA para aumentar em +1d4 sua rolagem de Energia. Como Veterano em Energia, pode gastar 2 PA para +1d6; como Expert, pode gastar 3 PA para +1d8.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Controle"},
+      {"id":"dsac-traco-alma-manipulador","grupo":"Traço de alma","nome":"Manipulador","desc":"Você manipula o ambiente a seu favor. Você ganha a habilidade Manipulação. Se já a possuir, aumenta o alcance de curto para médio e recebe vantagem no teste de Energia quando tentar controlar um ser vivo com Manipulação.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Controle"},
+      {"id":"dsac-traco-alma-canalizador","grupo":"Traço de alma","nome":"Canalizador","desc":"Canalizar sua energia interna é quase como respirar. Uma vez por rodada, antes de realizar um teste de Energia, pode gastar 1 PA para realizar a rolagem com vantagem. Caso já possua vantagem nessa rolagem por outra fonte, em vez disso, recebe +2 no resultado final.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Utilidade"},
+      {"id":"dsac-traco-alma-art-fice","grupo":"Traço de alma","nome":"Artífice","desc":"Sua essência se deleita com a possibilidade de criar e moldar formas. Você aprende a habilidade Materialização. Se já a possuir, o custo para utilizá-la diminui em 1 PA e a DT dos tipos de criação diminui em 2.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-ampliador","grupo":"Traço de alma","nome":"Ampliador","desc":"Sua alma potencializa manifestações de energia. Sempre que utilizar uma habilidade que cause dano, recupere PV/PS/PA ou conceda PV/PS/PA temporários, pode gastar 1 PA adicional para acrescentar +1d4 ao valor correspondente. Se for Veterano em Energia, pode gastar 2 PA para +1d6; se for Expert, pode gastar 3 PA para +1d8. O bônus se aplica somente a uma rolagem por utilização da habilidade, independentemente da quantidade de alvos.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Especial"},
+      {"id":"dsac-traco-alma-anulador","grupo":"Traço de alma","nome":"Anulador","desc":"Sua essência possui natureza antagônica a outras manifestações de energia. Uma vez por rodada, quando você ou um aliado em alcance curto falhar em um teste de resistência contra uma habilidade, pode gastar 2 PA e utilizar uma reação para realizar imediatamente um novo teste de resistência. O novo resultado substitui o anterior.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Reação"},
+      {"id":"dsac-traco-alma-v-nculo","grupo":"Traço de alma","nome":"Vínculo","desc":"Sua alma estabelece conexões energéticas com facilidade. Como ação bônus, gaste 2 PA para vincular-se a um aliado em alcance curto até o fim da cena ou até desfazer o vínculo. Uma vez por rodada, ao usar uma habilidade benéfica pessoal, pode gastar +1 PA para estendê-la ao aliado. Se a duração for sustentada, consome 2 PA por rodada. Não se aplica a habilidades ofensivas, instantâneas, de invocação ou de transferência de recursos.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Suporte"},
+      {"id":"dsac-traco-alma-modulador","grupo":"Traço de alma","nome":"Modulador","desc":"Sua alma consegue alterar a frequência e a intensidade das manifestações de energia. Uma vez por rodada, quando utilizar uma habilidade que exija um teste de resistência de um alvo, pode gastar 1 PA para aumentar em +2 a DT de resistência contra essa utilização. Caso a habilidade afete múltiplos alvos, escolha apenas um para receber o aumento.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Especial"},
+      {"id":"dsac-traco-alma-convergente","grupo":"Traço de alma","nome":"Convergente","desc":"Sua essência entra em harmonia com outras manifestações de energia. Sempre que utilizar uma habilidade de Energia contra um alvo sob o efeito de uma habilidade ativa criada por um aliado, pode gastar 1 PA para que a rolagem de ataque seja crítica caso obtenha 18, 19 ou 20 natural.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Ofensiva"},
+      {"id":"dsac-traco-alma-mutante","grupo":"Traço de alma","nome":"Mutante","desc":"Sua essência possui uma natureza adaptável, permitindo que seu corpo se modifique. Você aprende a habilidade Modificar Corpo. Caso já a conheça, enquanto estiver sob o efeito dessa habilidade, sempre que obtiver um crítico em um teste de ataque ou matar um inimigo, recupera 1d4 PV e 1d4 PS. Se ultrapassar seu máximo, recebe o excesso como PV temporários e PS temporários até o fim da cena.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Passiva"},
+      {"id":"dsac-traco-alma-curandeiro","grupo":"Traço de alma","nome":"Curandeiro","desc":"Sua alma possui afinidade natural com a restauração da vida. Sempre que realizar um teste de Energia para utilizar uma habilidade que recupere PV ou PS, recebe +2 no teste. Além disso, uma vez por rodada, quando utilizar uma habilidade de cura em outro ser, pode gastar 1 PA adicional para acrescentar seu bônus de perícia em Medicina à rolagem de cura.","fonte":"Traços de Alma · Sistema DSAC atualizado","categoria":"Cura"},
+      {"id":"dsac-talento-vigoroso","grupo":"Talento","nome":"Vigoroso","desc":"Você recebe +2 PV máximos adicionais por nível. Ao adquirir este talento, recebe imediatamente +2 PV por cada nível que já possui e ganha mais +2 PV máximos a cada novo nível.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Defesa","bonusRecursosMaximos":{"pvPorNivel":2}},
+      {"id":"dsac-talento-alerta","grupo":"Talento","nome":"Alerta","desc":"Na primeira rodada de uma cena de combate, recebe +4 no teste de iniciativa com Agilidade e +1 ação secundária. Esse benefício de ação adicional vale apenas na primeira rodada.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Utilidade"},
+      {"id":"dsac-talento-mira-precisa","grupo":"Talento","nome":"Mira Precisa","desc":"Sempre que utiliza a ação Mirar, recebe +1d4 no próximo teste de ataque à distância que realizar.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Ataque"},
+      {"id":"dsac-talento-esot-rico","grupo":"Talento","nome":"Esotérico","desc":"Você recebe +2 em testes de [MEN] Ocultismo. Ao utilizar Identificar Técnica pela primeira vez na cena, pode realizar o teste com vantagem.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Utilidade"},
+      {"id":"dsac-talento-t-cnica-assinatura","grupo":"Talento","nome":"Técnica Assinatura","desc":"Escolha uma habilidade que possua. Ela recebe +1 dado adicional em sua rolagem de efeito. Caso não possua uma rolagem de efeito (como dano, cura ou duração), você recebe vantagem no teste para utilizar a habilidade.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Especial"},
+      {"id":"dsac-talento-v-u-arcano","grupo":"Talento","nome":"Véu Arcano","desc":"Ao conjurar uma Magia Bruta/Feitiçaria, pode criar simultaneamente uma proteção mágica ao seu redor. A proteção dura até o fim de uma Cena de Interlúdio e possui PV máximos iguais ao dobro do seu nível + o dobro do seu modificador de Mente. Sempre que sofrer dano, a proteção o absorve em seu lugar, aplicando resistências ou vulnerabilidades antes de reduzir os PV dela; você só recebe o dano restante se ela for reduzida a 0 PV. Mesmo zerada, a magia continua presente. Você pode recuperar PV da proteção (sem ultrapassar o máximo) ao conjurar uma Magia Bruta/Feitiçaria, recuperando o dobro dos PA gastos, ou usando uma Ação Bônus para gastar PA, recuperando 2 PV por PA gasto. Requisitos: usuário de Mana e Treinado em Energia.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-talento-inquebr-vel","grupo":"Talento","nome":"Inquebrável","desc":"Recebe RD mental igual ao seu bônus de treinamento em [ALMA] Vontade. Adicionalmente, se estiver Enlouquecendo, suporta a condição por 4 rodadas em vez de 3.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-talento-afortunado","grupo":"Talento","nome":"Afortunado","desc":"Uma vez por rodada, pode realizar novamente um teste: role 1d20 + o modificador do teste. O novo resultado substitui o resultado anterior, independentemente de ser maior ou menor.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Especial"},
+      {"id":"dsac-talento-enganar-a-morte","grupo":"Talento","nome":"Enganar a Morte","desc":"Uma vez por cena, ao receber dano que reduziria seus PV a 0 ou menos, você sobrevive com 1 PV.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-talento-medicina-sobrenatural","grupo":"Talento","nome":"Medicina Sobrenatural","desc":"Some seu atributo Alma às rolagens de cura e metade desse atributo (arredondada para cima) aos testes de Medicina. Se preferir, também pode utilizar Alma em vez de Mente nos testes de Medicina.","fonte":"Talentos · Sistema DSAC atualizado","categoria":"Cura"},
+      {"id":"dsac-bencao-manifesto-de-golias","grupo":"Bênção","nome":"Manifesto de Golias","desc":"Sacrifique uma Reação Especial para reduzir o dano recebido em 1d12 + seu atributo Corpo. Você pode usar este efeito um número de vezes igual à metade do seu bônus de treinamento em [COR] Vigor (1/2/3 usos para Treinado/Veterano/Expert). Os usos são recuperados na próxima Cena de Interlúdio.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-bencao-esp-rito-de-hebe","grupo":"Bênção","nome":"Espírito de Hebe","desc":"Você recebe +1 PA máximo adicional por nível. Ao adquirir esta bênção, recebe imediatamente +1 PA por cada nível que já possui e ganha mais +1 PA máximo a cada novo nível.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Recurso","bonusRecursosMaximos":{"paPorNivel":1}},
+      {"id":"dsac-bencao-for-a-de-sans-o","grupo":"Bênção","nome":"Força de Sansão","desc":"Seus ataques corpo a corpo causam +1 dado de dano adicional. Além disso, recebe +2 em testes de [COR] Atletismo.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Ataque"},
+      {"id":"dsac-bencao-mpeto-de-odisseu","grupo":"Bênção","nome":"Ímpeto de Odisseu","desc":"Efeitos de exaustão, dor e esforço físico prolongado recebem -2 contra você. Uma vez por cena, quando falhar em um teste de resistência contra uma condição negativa, pode gastar 2 PA para realizar o teste novamente. O segundo resultado substitui o primeiro.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-bencao-destreza-de-merc-rio","grupo":"Bênção","nome":"Destreza de Mercúrio","desc":"Quando for alvo de um ataque, pode gastar 1 Reação Especial para utilizar um valor de defesa em vez de rolar um teste de esquiva. Seu valor de defesa é 16 + seu modificador em Agilidade. Você pode usar este efeito um número de vezes igual à metade do seu bônus de treinamento em [COR] Agilidade (1/2/3 usos para Treinado/Veterano/Expert). Os usos são recuperados na próxima Cena de Interlúdio.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-bencao-sabedoria-de-athena","grupo":"Bênção","nome":"Sabedoria de Athena","desc":"Recebe +2 em testes de [MEN] Investigação e [MEN] Aptidões. Adicionalmente, sempre que receber dano mental, pode gastar 1 Reação Especial para reduzir esse dano à metade. Você pode usar essa redução um número de vezes igual à metade do seu bônus de treinamento em [COR] Vigor (1/2/3 usos para Treinado/Veterano/Expert). Os usos são recuperados na próxima Cena de Interlúdio.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Defesa"},
+      {"id":"dsac-bencao-olhos-de-rtemis","grupo":"Bênção","nome":"Olhos de Ártemis","desc":"Recebe +2 em testes de [MEN] Percepção. Uma vez por rodada, ao identificar um inimigo por meio de Percepção, pode declará-lo como seu alvo e receber +2 no próximo teste de [COR] Pontaria realizado contra ele até o final do seu próximo turno.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Ataque"},
+      {"id":"dsac-bencao-cora-o-de-hip-crates","grupo":"Bênção","nome":"Coração de Hipócrates","desc":"Sempre que utilizar Medicina para reanimar um personagem Morrendo, recebe vantagem no teste. Adicionalmente, uma vez por rodada, quando recuperar PV de outro ser por meio de uma habilidade ou tratamento, pode acrescentar +1d6 à quantidade de PV recuperados.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Cura"},
+      {"id":"dsac-habilidade-explos-o-de-energia","grupo":"Habilidade","nome":"Explosão de Energia","desc":"Execução: Principal · Alvo: 1 ser ou objeto · Alcance: Médio · Duração: Instantânea · Custo base: 1 PA · DT Energia: 10\n\nVocê libera sua energia de maneira bruta, explodindo ao entrar em contato com qualquer coisa sólida ou líquida. Causa 2d6 de dano de energia.\n\n[CHI] Golpe Explosivo — Você golpeia e explode a energia no momento do impacto. O custo passa a 3 PA e o dano a 2d8 de energia + o dano do seu golpe desarmado. Você precisa realizar um teste de [COR] Luta para acertar o alvo.\n\n[MANA] Luminous — Por +2 PA, deixa o alvo Ofuscado por 1 rodada. Um teste de [COR] Agilidade contra a DT de habilidades anula a condição.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Médio","duracao":"Instantânea","dtEnergia":10,"pa":1},
+      {"id":"dsac-habilidade-aprimora-o","grupo":"Habilidade","nome":"Aprimoração","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nO usuário utiliza sua energia para potencializar sua performance física em combate.\n\n[CHI] Aprimorar Corpo — Por 2 PA, recebe +1 fixo em testes de [COR] Luta e [COR] Pontaria até o final da cena.\n\n[MANA] Encantar Armamento — Por 2 PA, recebe +1d6 nas rolagens de dano com o armamento encantado até o final da cena.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Suporte","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10,"pa":2},
+      {"id":"dsac-habilidade-prote-o","grupo":"Habilidade","nome":"Proteção","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê envolve o alvo com energia defensiva, aumentando sua capacidade de resistir a ataques.\n\n[CHI] Reforço Defensivo — Por 2 PA, canalize Chi no corpo de um ser ou objeto. O alvo recebe +1 em testes de [COR] Vigor até o fim da cena.\n\n[MANA] Conjuração de Proteção — Por 1 PA, conjure uma camada mágica protetora sobre um ser ou objeto. Um ser recebe PV temporários iguais ao modificador de [ALMA] Energia do conjurador até o final da cena ou até esses PV se esgotarem.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10},
+      {"id":"dsac-habilidade-acelera-o","grupo":"Habilidade","nome":"Aceleração","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê canaliza energia para aumentar a velocidade e a eficiência dos movimentos do alvo.\n\n[CHI] Impulso — Por 2 PA, canalize Chi diretamente no corpo de um ser, concedendo +2 em testes de [COR] Agilidade até o fim da rodada. Alternativamente, canalize Chi em uma arma de arremesso ou objeto utilizado em ataques à distância, concedendo +2 em testes de [COR] Pontaria realizados com ele.\n\n[MANA] Conjuração de Leveza — Por 2 PA, manipule a energia ao redor de uma criatura ou objeto, reduzindo sua resistência ao movimento. Um ser recebe +1 em testes de [COR] Agilidade até o fim da cena. Um objeto utilizado em ataques à distância recebe +2 em testes de [COR] Pontaria. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Movimento","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","pa":2},
+      {"id":"dsac-habilidade-adapta-o","grupo":"Habilidade","nome":"Adaptação","desc":"Execução: Bônus · Alvo: 1 ser · Alcance: Pessoal ou Toque · Duração: Cena · DT Energia: 12\n\nVocê adapta sua energia para resistir a um efeito que já tenha experimentado anteriormente.\n\n[CHI] Corpo Adaptado — Por 2 PA, canalize Chi no próprio corpo ou no de outro ser, concedendo +2 em testes de [COR] Vigor para resistir ao mesmo tipo de efeito negativo que já o afetou. Esse bônus não se aplica a bloqueios.\n\n[MANA] Adaptação Arcana — Por 1 PA, desenvolva uma proteção mágica específica contra um efeito que já tenha afetado o alvo. Concede +2 em testes de [ALMA] Vontade para resistir novamente ao mesmo tipo de efeito negativo. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena"},
+      {"id":"dsac-habilidade-transforma-o-de-energia","grupo":"Habilidade","nome":"Transformação de Energia","desc":"Execução: Varia · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: Varia\n\nVocê altera a natureza de sua energia para manifestar propriedades elementais. É necessário possuir algum grau de afinidade com o elemento escolhido. Enquanto a transformação estiver ativa, suas habilidades de energia podem manifestar o elemento escolhido, desde que sejam compatíveis com essa conversão.\n\n[CHI] Transmutação de Chi — Afinidade Alta: 0 PA, execução Bônus, DT 8. Afinidade Média: 1 PA, execução Bônus, DT 10. Afinidade Baixa: 2 PA, execução Bônus, DT 14.\n\n[MANA] Transmutação Elemental — A transformação depende também da capacidade de compreender e controlar o elemento. Afinidade Alta: 1 PA, execução Bônus, DT 10. Afinidade Média: 2 PA, execução Bônus, DT 12. Afinidade Baixa: 3 PA, execução Bônus, DT 16 e duração Sustentada.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Especial","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Varia","alcance":"Pessoal","duracao":"Cena"},
+      {"id":"dsac-habilidade-cicatriza-o","grupo":"Habilidade","nome":"Cicatrização","desc":"Execução: Principal · Alvo: 1 ser · Alcance: Toque ou Pessoal · Duração: Instantânea · DT Energia: 14\n\nVocê utiliza sua energia para acelerar a recuperação de ferimentos. Por 2 PA, o alvo recupera 1d6 PV. A cada 3 níveis acima do nível 1, pode aumentar o custo em +1 PA para curar +1d6 PV. Exemplo: no nível 4, pode gastar 3 PA para recuperar 2d6 PV.\n\n[CHI] Regeneração — O custo base passa de 2 para 3 PA, a recuperação passa a 1d8 e o incremento por nível também é +1d8. Se obtiver resultado 8 em algum dado de cura, remove Sangrando do alvo.\n\n[MANA] Restauração Arcana — A cura passa a ser 1d6+2 e o incremento por nível também é +1d6+2. Se obtiver resultado 6 em algum dado de cura, remove Sangrando do alvo.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Cura","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Toque ou Pessoal","duracao":"Instantânea","dtEnergia":14,"pa":2},
+      {"id":"dsac-habilidade-golpe-energizado","grupo":"Habilidade","nome":"Golpe Energizado","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Até o próximo ataque · DT Energia: 14\n\nVocê concentra energia em seu corpo ou arma, preparando um ataque potencializado.\n\n[CHI] Impacto Energizado — Por 2 PA, concentre Chi no próximo ataque corpo a corpo que acertar, acrescentando +1d10 de dano de energia. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d10.\n\n[MANA] Encantamento Ofensivo — Por 1 PA, revista uma arma ou projétil com Mana, acrescentando +1d8 de dano de energia ao próximo ataque que acertar. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d8.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Até o próximo ataque","dtEnergia":14},
+      {"id":"dsac-habilidade-rajada-de-energia","grupo":"Habilidade","nome":"Rajada de Energia","desc":"Execução: Principal · Área: Linha de 6 quadrados · Duração: Instantânea · DT Energia: 14\n\nVocê concentra uma grande quantidade de energia e a libera em um feixe devastador, atingindo todas as criaturas e objetos em seu caminho.\n\n[CHI] Rajada de Chi — Por 4 PA, dispare um feixe concentrado de Chi que causa 4d8 de dano de energia em todos os alvos na linha. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.\n\n[MANA] Feixe Arcano — DT Energia 16, custo 3 PA e alcance de linha de 9 quadrados. Causa 3d8 de dano de energia em todos os alvos. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","duracao":"Instantânea"},
+      {"id":"dsac-habilidade-percep-o-aprimorada","grupo":"Habilidade","nome":"Percepção Aprimorada","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Sustentada · DT Energia: 10\n\nVocê aprimora sua percepção, permitindo observar movimentos e detalhes que normalmente passariam despercebidos.\n\n[CHI] Slow Motion — Por 2 PA, canalize Chi no corpo e nos sentidos. Você recebe +2 em testes de [MEN] Percepção e vantagem nas reações de esquiva.\n\n[MANA] Olhos de Coruja — Por 1 PA, manipule sua percepção visual por meio da Mana. Você recebe +2 em testes de [MEN] Percepção e vantagem em testes de [COR] Agilidade para esquivar.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Sustentada","dtEnergia":10},
+      {"id":"dsac-habilidade-invisibilidade","grupo":"Habilidade","nome":"Invisibilidade","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Cena · Resistência: Percepção parcial · DT Energia: 12\n\nVocê oculta sua presença, dificultando que outros seres percebam sua localização.\n\n[CHI] Hide — Por 2 PA, você recebe +2 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, o alvo rola com desvantagem contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.\n\n[MANA] Véu da Invisibilidade — Por 1 PA, você recebe +4 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, fica Desprevenido contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena","dtEnergia":12},
+      {"id":"dsac-habilidade-olhos-esot-ricos","grupo":"Habilidade","nome":"Olhos Esotéricos","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: 12\n\nVocê aprimora sua visão para identificar presenças ocultas e rastros de energia deixados no ambiente.\n\n[CHI] Seek — Por 3 PA, canalize Chi nos sentidos, recebendo +3 em testes de [MEN] Percepção para identificar seres escondidos ou detectar tentativas de Furtividade. Em cenas de investigação, recebe +3 em testes de [MEN] Investigação para rastrear vestígios de Chi.\n\n[MANA] Detecção Arcana — DT Energia 14. Por 2 PA, conjure uma percepção mágica que identifica alterações na energia ao seu redor. Você recebe +3 em testes de [MEN] Percepção contra seres escondidos e +3 em testes de [MEN] Investigação para rastrear resíduos de Mana.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena"}
     ];
     for(const e of LIVRO_DSAC) if(e.grupo==="Condição") dicionarioCondicoes[e.nome]=e.desc;
 
@@ -6502,7 +6523,7 @@
     const dsLoading = '<div class="empty-state" aria-live="polite">Buscando fichas…</div>';
     let mesaDS = null, npcDS = null;
     const dsGrupos = {
-      "Traço de alma":"Traços de alma","Habilidade":"Habilidades","Bênção":"Bênçãos","Especialidade":"Especialidades",
+      "Traço de alma":"Traços de alma","Talento":"Talentos","Habilidade":"Habilidades","Bênção":"Bênçãos","Especialidade":"Especialidades",
       "Item":"Itens","Investigação":"Investigação"
     };
     function dsAviso(texto="") {
@@ -6625,7 +6646,7 @@
       const all=dsFonte(m);
       m.entradas=all;
       const termo=normalizarPesquisa(m.busca.trim());
-      const opcoes=all.filter(e=>(!m.origem||!!e.custom===(m.origem==="custom")) && (!termo||normalizarPesquisa([e.nome,e.desc,e.grupo,e.fonte,e.categoria,e.classe,e.energia].join(" ")).includes(termo)));
+      const opcoes=all.filter(e=>(!m.origem||!!e.custom===(m.origem==="custom")) && (!termo||normalizarPesquisa([e.nome,e.desc,e.grupo,e.fonte,e.categoria,e.classe,e.energia,(e.energias||[]).join(" ")].join(" ")).includes(termo)));
       const lista=opcoes.filter(e=>!m.grupo||e.grupo===m.grupo);
       const grupos={"":"Todos",...dsGrupos};
       dsEl("dsIndex").innerHTML=Object.entries(grupos).map(([id,t])=>`<button type="button" data-ds="group" data-id="${dsA(id)}" aria-pressed="${id===m.grupo}">${dsH(t)}<span>${id?opcoes.filter(e=>e.grupo===id).length:opcoes.length}</span></button>`).join("");
@@ -6635,7 +6656,7 @@
       const alvo=dsFichaAlvo(m);
       const alvoNome=m.remota?alvo.nome:dsEl("nome").value;
       const podeEditar=m.mestre&&dsGM(m.escopo);
-      dsEl("dsBookHint").textContent=["Bênção","Especialidade","Item"].includes(m.grupo)?"O documento não traz uma lista desta categoria. "+(podeEditar?"Use “Nova entrada” para criar as opções da mesa.":"As opções são definidas pelo mestre."):
+      dsEl("dsBookHint").textContent=["Especialidade","Item"].includes(m.grupo)?"O documento não traz uma lista desta categoria. "+(podeEditar?"Use “Nova entrada” para criar as opções da mesa.":"As opções são definidas pelo mestre."):
        (podeEditar?(m.escopo===DS_LOCAL?"Suas criações ficam neste navegador.":"As criações da campanha ficam disponíveis para os jogadores.")+" ":"")+
        "Destino das cópias: "+(alvoNome||"ficha aberta")+". Custos fixos em PA usam Aura. Resolva os efeitos narrativos na mesa.";
       root.classList.toggle("ds-stack",!lista.length);
@@ -6643,11 +6664,13 @@
       root.innerHTML=lista.map(e=>{
         const tem=dsPossui(alvo,e), item=e.grupo==="Item", cond=e.grupo==="Condição";
         const texto=tem?(cond?"Já ativa":"Na ficha"):cond?"Aplicar condição":item?"Adicionar item":"Adicionar à ficha";
-        const info=[e.pa?Number(e.pa)+" PA":"",e.energia,e.classe,e.execucao,e.alcance,e.alvo,e.area,e.duracao,e.resistencia,e.dtEnergia?"DT Energia "+Number(e.dtEnergia):"",e.dado,Array.isArray(e.efeitos)&&e.efeitos.length?e.efeitos.length+(e.efeitos.length===1?" efeito":" efeitos"):""].filter(Boolean);
+        const info=[e.pa?Number(e.pa)+" PA":"",e.categoria,e.execucao,e.alcance,e.alvo,e.area,e.duracao,e.resistencia,e.dtEnergia?"DT Energia "+Number(e.dtEnergia):"",e.dado,Array.isArray(e.efeitos)&&e.efeitos.length?e.efeitos.length+(e.efeitos.length===1?" efeito":" efeitos"):""].filter(Boolean);
+        const energyTags=(e.energias||[]).map(tag=>`<span class="ds-energy-tag ${tag.toLowerCase()}">${dsH(tag)}</span>`).join("");
         return `<article class="ds-page" data-entry="${dsA(e.id)}">
           <div class="ds-spread"><span class="ds-kicker">${icone(item?"bag":cond?"shield":e.grupo==="Traço de alma"?"spark":"book")}${dsH(e.grupo)}</span>
             <span class="ds-byline">${e.incompleta?"Referência parcial":dsH(e.custom?e.fonte:"DSAC")}</span></div>
           <h3>${dsH(e.nome)}</h3>
+          ${energyTags?`<div class="ds-energy-tags" aria-label="Energias aplicáveis">${energyTags}</div>`:""}
           ${Array.isArray(e.efeitos)&&e.efeitos.length?`<div class="ds-note">${e.efeitos.map(ef=>dsH(rotuloAlvoModificador(normalizarEfeito(ef)))).join(" · ")}</div>`:""}
           ${info.length?`<div class="ds-row">${info.map(t=>`<span class="ds-badge">${dsH(t)}</span>`).join("")}</div>`:""}
           <p class="${e.desc.length>200?"ds-clamp":""}">${dsH(e.desc)}</p>
@@ -6670,7 +6693,7 @@
       const f=dsFichaAlvo(m);
       if(!f || dsPossui(f,e)) return;
       const efeitos=Array.isArray(e.efeitos)?e.efeitos.map(ef=>normalizarEfeito({...ef,id:gerarId("efeito")})):[];
-      const base={nome:e.nome,desc:e.desc,grupo:e.grupo,repertorioId:e.id,efeitos};
+      const base={nome:e.nome,desc:e.desc,grupo:e.grupo,repertorioId:e.id,efeitos,energias:Array.isArray(e.energias)?[...e.energias]:[],bonusRecursosMaximos:e.bonusRecursosMaximos?{...e.bonusRecursosMaximos}:null};
       let destino="Habilidades";
       if(e.grupo==="Item") {
         destino="Inventário";
@@ -6695,7 +6718,7 @@
         const descricao=[["Energia",e.energia],["Classificação",e.classe],["Execução",e.execucao],["Alcance",e.alcance],["Alvo",e.alvo],["Área",e.area],["Duração",e.duracao],["Resistência",e.resistencia],["DT de Energia",e.dtEnergia]]
           .filter(([,v])=>v).map(([k,v])=>k+": "+v).join(" · ");
         const h=normalizarHabilidade({...base,desc:[descricao,e.desc].filter(Boolean).join("\n\n"),categoria:e.categoria||"Especial",
-          energia:e.energia||"",classe:e.classe||"",execucao:e.execucao||"",alcance:e.alcance||"",alvo:e.alvo||"",area:e.area||"",
+          energia:e.energia||((e.energias||[]).join(" · ")),energias:Array.isArray(e.energias)?[...e.energias]:[],bonusRecursosMaximos:e.bonusRecursosMaximos?{...e.bonusRecursosMaximos}:null,classe:e.classe||"",execucao:e.execucao||"",alcance:e.alcance||"",alvo:e.alvo||"",area:e.area||"",
           duracaoTecnica:e.duracao||"",resistencia:e.resistencia||"",dtEnergia:e.dtEnergia==null?null:Number(e.dtEnergia),
           custos:e.pa?[{recurso:"aura",valor:e.pa}]:[],rolagens:e.dado?[{nome:"Efeito",dado:e.dado}]:[],
           config:{energiaDT:e.dtEnergia||null,ataqueAtivo:false,periciaAtaque:"Luta",criticoNatural:20,multiplicadorCritico:2},recarga:e.recarga||0,usosMax:e.usosMax||0});
@@ -6706,7 +6729,7 @@
       else if(e.grupo!=="Condição") {
         if(e.grupo==="Item") { dsEl("dsInvBusca").value=""; renderInventario(); }
         else { dsEl("dsHabGrupo").value=""; dsEl("buscaHabilidades").value=""; dsEl("filtroCategoriaHabilidade").value=""; dsEl("filtroEstadoHabilidade").value=""; renderHabilidades(); }
-        recalcularPorGatilhosSemSalvar(); salvarFichaManual();
+        recalcularPorGatilhosSemSalvar(); window.recalcularVidaSanidade?.(); salvarFichaManual();
       }
       dsFiltrar();
       mostrarAlerta(m.remota?"Salve a ficha do jogador para confirmar a inclusão de "+e.nome+".":e.nome+" → "+destino);
@@ -7292,11 +7315,27 @@
     }
 
     window.dsacDashboardBridge = {
-      getCharacters() {
-        return Array.from({length:10}, (_,i) => {
-          const slot=String(i+1), ficha=fichasSlots?.[slot] || {};
-          return {slot,nome:String(ficha.nome||""),jogador:String(ficha.jogador||""),avatar:urlImagemSegura(ficha.avatarMiniatura||ficha.imagem||""),level:ficha.nivel||1,hasData:!!(String(ficha.nome||"").trim()||ficha.avatarMiniatura||ficha.imagem)};
-        });
+      async getCharacters() {
+        const uid=usuarioAtual?.uid||"";
+        const records=await Promise.all(Array.from({length:10},async(_,i)=>{
+          const slot=String(i+1);let ficha=(slot===String(getSlotAtual())?fichasSlots?.[slot]:null)||null;
+          if(uid&&!ficha){
+            try{const snap=await getRefFicha(uid,slot).once("value");if(snap.exists())ficha=snap.val();}catch(err){console.warn(`Não foi possível consultar o slot ${slot} na nuvem:`,err);}
+          }
+          if(!ficha){
+            const keys=[getChaveSlot(slot,uid||undefined),getChaveLegadaSlot(slot)];
+            for(const key of [...new Set(keys)]){try{const raw=localStorage.getItem(key);if(raw){ficha=JSON.parse(raw);if(ficha)break;}}catch(err){console.warn(`Ficha local inválida no ${key}:`,err);}}
+          }
+          ficha=ficha&&typeof ficha==="object"?ficha:{};
+          if(Object.keys(ficha).length){
+            fichasSlots[slot]=ficha;
+            if(uid){try{localStorage.setItem(getChaveSlot(slot,uid),JSON.stringify(ficha));}catch(err){console.warn("Não foi possível atualizar o cache local do slot "+slot,err);}}
+          }
+          const nome=String(ficha.nome||"").trim(),avatar=ficha.avatarMiniatura||ficha.imagem||"";
+          const hasData=!!(nome||ficha.jogador||avatar||ficha.historia||ficha.descricao||(Array.isArray(ficha.habilidades)&&ficha.habilidades.length)||(Array.isArray(ficha.inventario)&&ficha.inventario.length));
+          return {slot,nome,jogador:String(ficha.jogador||""),avatar:urlImagemSegura(avatar),level:ficha.nivel||1,hasData};
+        }));
+        return records;
       },
       getCampaigns() { return campanhasOrdenadas().map(c => ({...c, ehMestre:ehMestreDSAC(c), membros:Object.entries(c.membros||{}).map(([id,m])=>({id,...m}))})); },
       getUser() { return usuarioAtual ? {email:usuarioAtual.email||"",name:usuarioAtual.displayName||usuarioAtual.email||"Conta Google",isMaster:ehMestreDSAC(null)} : null; },
@@ -7314,6 +7353,7 @@
   </script>
 
 <style>
+  .resource-auto-bonus{display:inline-flex;align-items:center;color:var(--accent);font-size:.68rem;font-weight:750;white-space:nowrap}.resource-settings{flex-wrap:wrap}.dsac-inner-tabs{display:flex;gap:8px;border-bottom:1px solid var(--border);margin:4px 0 16px;padding-bottom:9px}.dsac-inner-tabs button{border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--muted);padding:8px 14px;font-weight:750;cursor:pointer}.dsac-inner-tabs button.active{background:var(--accent);border-color:var(--accent);color:#17121b}.affinity-intro{margin:8px 0 14px}.affinity-intro h3{margin:0 0 5px}.affinity-intro p{margin:0;color:var(--muted);font-size:.84rem}.affinity-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:12px 0}.affinity-empty{grid-column:1/-1;padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:12px;color:var(--muted);font-size:.8rem;letter-spacing:.08em;font-weight:800}.affinity-item{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}.affinity-item strong{flex:1}.affinity-item select{min-width:95px;max-width:120px}.affinity-remove{border:0;background:transparent;color:var(--danger,#dc6d6d);font-size:1.1rem;cursor:pointer}.affinity-add-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.ds-energy-tags{display:flex;gap:7px;margin:9px 0 2px}.ds-energy-tag{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:.64rem;font-weight:900;letter-spacing:.1em;border:1px solid currentColor}.ds-energy-tag.chi{color:#e9a96a;background:rgba(196,112,48,.1)}.ds-energy-tag.mana{color:#91b8f3;background:rgba(74,122,205,.12)}.notes-manager-body{display:grid;gap:12px}.notes-manager-bar{display:flex;gap:12px;align-items:end}.notes-manager-bar .field{flex:1}.notes-manager-actions{display:flex;gap:7px;flex-wrap:wrap}.notes-manager-body textarea{min-height:260px}.investigation-notes-card{grid-column:1/-1}.notes-preview-entry{padding:8px 0;border-bottom:1px solid var(--border)}.notes-preview-entry:last-child{border-bottom:0}.notes-preview-entry strong{display:block;margin-bottom:3px}.notes-preview-entry small{color:var(--muted)}@media(max-width:620px){.affinity-add-row{grid-template-columns:1fr}.notes-manager-bar{align-items:stretch;flex-direction:column}.notes-manager-actions{justify-content:flex-start}}
   .dsac-rules-panel{margin-top:16px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);display:grid;gap:8px}
   .dsac-rules-panel .dsac-stat-line{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
   .dsac-rules-panel strong{color:var(--text)}
@@ -7769,18 +7809,37 @@
     renderTurnTracker();
   };
 
+  function getAutomaticResourceBonuses(ficha={}){
+    const level=Math.max(1,Math.floor(safeNumber(ficha.nivel, getLevel())));
+    const result={vida:0,sanidade:0,aura:0};
+    const abilities=Array.isArray(ficha.habilidades)?ficha.habilidades:[];
+    for(const h of abilities){
+      const entry=(typeof LIVRO_DSAC!=="undefined"?LIVRO_DSAC:[]).find(e=>e.id===h.repertorioId) || (typeof LIVRO_DSAC!=="undefined"?LIVRO_DSAC:[]).find(e=>e.nome===h.nome && e.grupo===h.grupo);
+      const bonus=h.bonusRecursosMaximos||entry?.bonusRecursosMaximos||{};
+      result.vida += safeNumber(bonus.pvPorNivel??bonus.vidaPorNivel,0)*level;
+      result.sanidade += safeNumber(bonus.psPorNivel??bonus.sanidadePorNivel,0)*level;
+      result.aura += safeNumber(bonus.paPorNivel??bonus.auraPorNivel,0)*level;
+    }
+    return result;
+  }
+  window.dsacCalcularBonusRecursosMaximos=getAutomaticResourceBonuses;
+
   window.recalcularVidaSanidade = function(){
     const level=getLevel(), cor=attributeMod("COR"), men=attributeMod("MEN"), alma=attributeMod("ALMA");
+    const autoMax=getAutomaticResourceBonuses(window.montarDadosFicha?.()||{});
     const bonuses=[
-      safeNumber($("bonusVidaMax")?.value,0)+(window.somarModificadores?.("recurso","vida","max")||0),
-      safeNumber($("bonusSanidadeMax")?.value,0)+(window.somarModificadores?.("recurso","sanidade","max")||0),
-      safeNumber($("bonusAuraMax")?.value,0)+(window.somarModificadores?.("recurso","aura","max")||0)
+      safeNumber($("bonusVidaMax")?.value,0)+(window.somarModificadores?.("recurso","vida","max")||0)+autoMax.vida,
+      safeNumber($("bonusSanidadeMax")?.value,0)+(window.somarModificadores?.("recurso","sanidade","max")||0)+autoMax.sanidade,
+      safeNumber($("bonusAuraMax")?.value,0)+(window.somarModificadores?.("recurso","aura","max")||0)+autoMax.aura
     ];
     const maxima=[
       10+cor+(level-1)*(5+cor)+bonuses[0],
       10+men+(level-1)*(5+men)+bonuses[1],
       5+alma+(level-1)*(2+alma)+bonuses[2]
     ];
+    [["vida",autoMax.vida],["sanidade",autoMax.sanidade],["aura",autoMax.aura]].forEach(([id,value])=>{
+      const label=$(id+"AutoBonusTxt");if(label)label.textContent="Automático: +"+value;
+    });
     [["vida",maxima[0]],["sanidade",maxima[1]],["aura",maxima[2]]].forEach(([id,max])=>{
       const el=$(id); if(!el)return;
       const oldMax=safeNumber(el.max,0), raw=el.value;
@@ -7942,9 +8001,10 @@
   window.montarResumoFichaCampanha = function(ficha){
     const f=window.normalizarFicha(ficha||{}), level=safeNumber(f.nivel,1);
     const cor=safeNumber(f.atributos?.COR), men=safeNumber(f.atributos?.MEN), alma=safeNumber(f.atributos?.ALMA);
-    const vidaMax=10+cor+(level-1)*(5+cor)+safeNumber(f.bonusVidaMax)+sumFichaModifier(f,"recurso","vida","max");
-    const sanidadeMax=10+men+(level-1)*(5+men)+safeNumber(f.bonusSanidadeMax)+sumFichaModifier(f,"recurso","sanidade","max");
-    const auraMax=5+alma+(level-1)*(2+alma)+safeNumber(f.bonusAuraMax)+sumFichaModifier(f,"recurso","aura","max");
+    const autoMax=getAutomaticResourceBonuses(f);
+    const vidaMax=10+cor+(level-1)*(5+cor)+safeNumber(f.bonusVidaMax)+sumFichaModifier(f,"recurso","vida","max")+autoMax.vida;
+    const sanidadeMax=10+men+(level-1)*(5+men)+safeNumber(f.bonusSanidadeMax)+sumFichaModifier(f,"recurso","sanidade","max")+autoMax.sanidade;
+    const auraMax=5+alma+(level-1)*(2+alma)+safeNumber(f.bonusAuraMax)+sumFichaModifier(f,"recurso","aura","max")+autoMax.aura;
     return {nome:f.nome||"Sem nome",jogador:f.jogador||"Jogador",uid:f.uid||"",slot:String(f.slot||""),vida:safeNumber(f.vida),vidaMax,sanidade:safeNumber(f.sanidade),sanidadeMax,aura:safeNumber(f.aura),auraMax,avatarMiniatura:f.avatarMiniatura||"",efeitosAtivos:(f.modificadoresAtivos||[]).length,ultimaRolagem:null};
   };
 
@@ -7958,7 +8018,6 @@
     data.estadoTurnoDSAC={...freshTurnState(),...(window.dsacTurn||data.estadoTurnoDSAC||{})};
     data.investigacao=window.dsacInvestigation||data.investigacao||{pontos:[],log:[],balance:null,lock:null,timers:{},poison:null,scene:{energizedUsed:false,energizedActive:false}};
     NEW_SKILLS.forEach((_,i)=>{const id="per_"+i;if(data.pericias?.[id]){data.pericias[id].dadosRolagem=Math.max(1,Math.min(20,Math.floor(safeNumber($("dadosRolagem_"+id)?.value,data.pericias[id].dadosRolagem||1))));data.pericias[id].modoRolagem=$("modoRolagem_"+id)?.value||data.pericias[id].modoRolagem||"somar";}});
-    data.personalizacaoFundo={url:$("dsacBackgroundUrl")?.value||"",overlay:safeNumber($("dsacBackgroundOverlay")?.value,58)};
     return data;
   };
 
@@ -7969,9 +8028,6 @@
     const hasAura=Object.prototype.hasOwnProperty.call(ficha||{},"aura");
     legacy.apply(normalized);
     NEW_SKILLS.forEach((_,i)=>{const id="per_"+i,entry=normalized.pericias?.[id]||{};if($("dadosRolagem_"+id))$("dadosRolagem_"+id).value=Math.max(1,Math.min(20,Math.floor(safeNumber(entry.dadosRolagem,1))));if($("modoRolagem_"+id))$("modoRolagem_"+id).value=["somar","maior","menor","vantagem","desvantagem"].includes(entry.modoRolagem)?entry.modoRolagem:"somar";});
-    if($("dsacBackgroundUrl"))$("dsacBackgroundUrl").value=normalized.personalizacaoFundo?.url||"";
-    if($("dsacBackgroundOverlay"))$("dsacBackgroundOverlay").value=safeNumber(normalized.personalizacaoFundo?.overlay,58);
-    if(typeof window.dsacAplicarFundoPersonalizado==="function")window.dsacAplicarFundoPersonalizado(normalized.personalizacaoFundo||{});
     if($("raca"))$("raca").value=normalized.raca||"";
     if($("energiaTipo"))$("energiaTipo").value=normalized.energiaTipo||"";
     window.dsacTurn={...freshTurnState(),...(normalized.estadoTurnoDSAC||{})};
@@ -8701,7 +8757,6 @@
 <style id="dsac-user-customizations">
   :root{--dsac-user-background:none;--dsac-bg-overlay:.58}
   body.dsac-has-background{background-image:linear-gradient(rgba(6,7,12,var(--dsac-bg-overlay)),rgba(6,7,12,var(--dsac-bg-overlay))),var(--dsac-user-background),radial-gradient(circle at 72% -8%,var(--accent-faint),transparent 34rem),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),var(--bg)!important;background-size:cover,cover,auto,34px 34px,34px 34px,auto!important;background-position:center,center,center,center,center,center!important;background-attachment:fixed,fixed,scroll,scroll,scroll,scroll!important}
-  .background-customizer{display:grid;gap:9px;padding:10px 0}.background-customizer>strong{font-size:.78rem;color:var(--text)}.background-customizer .field>span{display:flex;justify-content:space-between;gap:8px}.background-customizer input[type=range]{width:100%;accent-color:var(--accent)}
   #pericias .skills-table-head{grid-template-columns:minmax(155px,1.45fr) 112px 85px 78px 118px 42px minmax(130px,1.2fr)}
   #pericias .pericia{grid-template-columns:minmax(155px,1.45fr) 112px 85px 78px 118px 42px minmax(130px,1.2fr)}
   #pericias .pericia input[id^="dadosRolagem_"]{text-align:center}
@@ -8788,71 +8843,17 @@
 <script id="dsac-collections-and-customization">
 (function(){
   "use strict";
-  const $ = id => document.getElementById(id);
-  const escapeHTML = value => String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[ch]));
-  const safeImage = value => {try{const u=new URL(String(value||""),location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}};
-
-  function applyBackground(config={}){
-    const url=safeImage(config.url||"");
-    const overlay=Math.max(0,Math.min(90,Number(config.overlay??58)||0));
-    document.documentElement.style.setProperty("--dsac-bg-overlay",String(overlay/100));
-    if(url){
-      document.documentElement.style.setProperty("--dsac-user-background",`url("${url.replace(/["\\]/g,"\\$&")}")`);
-      document.body.classList.add("dsac-has-background");
-      if($("dsacBackgroundStatus"))$("dsacBackgroundStatus").textContent="Imagem personalizada aplicada à ficha.";
-    }else{
-      document.documentElement.style.setProperty("--dsac-user-background","none");
-      document.body.classList.remove("dsac-has-background");
-      if($("dsacBackgroundStatus"))$("dsacBackgroundStatus").textContent="Nenhuma imagem personalizada aplicada.";
-    }
-    if($("dsacBackgroundOverlay"))$("dsacBackgroundOverlay").value=overlay;
-    if($("dsacBackgroundOverlayValue"))$("dsacBackgroundOverlayValue").textContent=overlay+"%";
-    if($("dsacBackgroundUrl"))$("dsacBackgroundUrl").value=url;
-  }
-  window.dsacAplicarFundoPersonalizado=applyBackground;
-  const originalMount=window.montarDadosFicha;
-  if(typeof originalMount==="function"){
-    window.montarDadosFicha=function(){
-      const data=originalMount();
-      data.personalizacaoFundo={url:safeImage($("dsacBackgroundUrl")?.value||""),overlay:Number($("dsacBackgroundOverlay")?.value??58)};
-      return data;
-    };
-  }
-  const originalApply=window.aplicarDadosNaFicha;
-  if(typeof originalApply==="function"){
-    window.aplicarDadosNaFicha=function(ficha){
-      originalApply(ficha);
-      applyBackground(ficha?.personalizacaoFundo||{});
-    };
-  }
-
-  function saveCurrent(){
-    try{document.querySelector('[data-action="save"]')?.click();}catch(e){console.warn("Não foi possível salvar a personalização agora",e);}
-  }
-  document.addEventListener("click",ev=>{
-    if(ev.target.closest("#applyDsacBackground")){
-      const url=safeImage($("dsacBackgroundUrl")?.value||"");
-      if(!url){window.mostrarAlerta?.("Informe uma URL de imagem HTTP ou HTTPS válida.","erro");return;}
-      applyBackground({url,overlay:$ ("dsacBackgroundOverlay")?.value??58});
-      saveCurrent();window.mostrarAlerta?.("Imagem de fundo aplicada e salva nesta ficha.");
-    }
-    if(ev.target.closest("#clearDsacBackground")){
-      applyBackground({url:"",overlay:$ ("dsacBackgroundOverlay")?.value??58});saveCurrent();
-    }
-  });
-  document.addEventListener("input",ev=>{
-    if(ev.target?.id==="dsacBackgroundOverlay"){
-      applyBackground({url:$ ("dsacBackgroundUrl")?.value||"",overlay:ev.target.value});
-    }
-  });
-  document.addEventListener("change",ev=>{
-    if(/^dadosRolagem_per_\d+$/.test(ev.target.id)||/^modoRolagem_per_\d+$/.test(ev.target.id))saveCurrent();
-  });
-
+  const $=id=>document.getElementById(id);
+  const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const safeImage=value=>{
+    const raw=String(value||"").trim(); if(!raw)return "";
+    if(/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(raw))return raw;
+    try{const u=new URL(raw,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}
+  };
   function getBridge(){return window.dsacDashboardBridge||null;}
   function characterCard(person){
     const bg=safeImage(person.avatar);
-    return `<button type="button" class="collections-card" data-home-action="open-character" data-slot="${person.slot}" style="${bg?`background-image:url('${bg.replace(/'/g,"%27")}')`:""}">${!bg?'<span class="collection-card-icon">DS</span>':""}<strong>${escapeHTML(person.nome||`Slot ${person.slot}`)}</strong><small>${person.nome?`Nível ${escapeHTML(person.level)} · ${escapeHTML(person.jogador||"Personagem")}`:"Slot vazio · Clique para criar"}</small></button>`;
+    return `<button type="button" class="collections-card" data-home-action="open-character" data-slot="${escapeHTML(person.slot)}" style="${bg?`background-image:url('${bg.replace(/'/g,"%27")}')`:""}">${!bg?'<span class="collection-card-icon">DS</span>':""}<strong>${escapeHTML(person.nome||`Slot ${person.slot}`)}</strong><small>${person.hasData?`Nível ${escapeHTML(person.level)} · ${escapeHTML(person.jogador||"Personagem")}`:"Slot vazio · Clique para criar"}</small></button>`;
   }
   function campaignCard(campaign){
     const banner=safeImage(campaign.banner||"");
@@ -8860,69 +8861,205 @@
     const count=(campaign.membros||[]).length;
     return `<button type="button" class="collections-card collections-campaign" data-home-action="open-campaign" data-campaign-id="${escapeHTML(campaign.id)}" style="${banner?`background-image:url('${banner.replace(/'/g,"%27")}')`:""}"><span class="collection-card-icon">✦</span><strong>${escapeHTML(campaign.nome||"Campanha sem nome")}</strong><small>${campaign.ehMestre?"Você é o mestre":"Campanha compartilhada"} · ${count} jogador(es)</small><span class="collections-card-members">${members}</span></button>`;
   }
-  function renderCollections(){
-    const bridge=getBridge();if(!bridge)return;
-    const characters=bridge.getCharacters?.()||[];
-    const campaigns=bridge.getCampaigns?.()||[];
-    const user=bridge.getUser?.();
-    const chars=$("collectionsCharacterCards"), camps=$("collectionsCampaignCards");
+  let renderSequence=0;
+  async function renderCollections(){
+    const seq=++renderSequence,bridge=getBridge();if(!bridge)return;
+    let characters=[];
+    try{characters=await Promise.resolve(bridge.getCharacters?.()||[]);}catch(err){console.warn("Não foi possível carregar as fichas das coleções:",err);}
+    const campaigns=bridge.getCampaigns?.()||[],user=bridge.getUser?.();
+    if(seq!==renderSequence)return;
+    const chars=$("collectionsCharacterCards"),camps=$("collectionsCampaignCards");
     if(chars){
       const created=characters.filter(c=>c.hasData);
       const shown=created.length?created:characters.slice(0,4);
-      chars.innerHTML=shown.map(characterCard).join("") + (created.length<10?`<button type="button" class="collections-card empty" data-home-action="new-character"><span style="font-size:2rem">＋</span><strong>Novo personagem</strong><small>Usar um slot disponível</small></button>`:"");
+      chars.innerHTML=shown.map(characterCard).join("")+(created.length<10?`<button type="button" class="collections-card empty" data-home-action="new-character"><span style="font-size:2rem">＋</span><strong>Novo personagem</strong><small>Usar um slot disponível</small></button>`:"");
     }
-    if(camps){
-      camps.innerHTML=campaigns.length?campaigns.map(campaignCard).join(""):'<div class="collections-empty">Nenhuma campanha encontrada nesta conta. Crie uma campanha ou entre usando um código de convite.</div>';
-    }
+    if(camps)camps.innerHTML=campaigns.length?campaigns.map(campaignCard).join(""):'<div class="collections-empty">Nenhuma campanha encontrada nesta conta. Crie uma campanha ou entre usando um código de convite.</div>';
     if($("collectionsAccountName"))$("collectionsAccountName").textContent=user?.name||"Dados neste aparelho";
     if($("collectionsFooterRole"))$("collectionsFooterRole").textContent=user?.isMaster?"Acesso de mestre habilitado.":user?"Conta conectada.":"Entre para sincronizar personagens e campanhas.";
     const login=$("collectionsDashboard")?.querySelector('[data-home-action="login"]');if(login)login.hidden=!!user;
   }
   window.dsacRenderCollections=renderCollections;
-
-  function showApp(){document.body.classList.remove("dsac-dashboard-mode");$("collectionsDashboard")?.setAttribute("aria-hidden","true");}
+  function showApp(){$("collectionsDashboard")?.setAttribute("aria-hidden","true");document.body.classList.remove("dsac-dashboard-mode");}
   function showHome(){document.body.classList.add("dsac-dashboard-mode");$("collectionsDashboard")?.setAttribute("aria-hidden","false");renderCollections();}
   window.dsacShowCollections=showHome;
-
   document.addEventListener("click",async ev=>{
     const btn=ev.target.closest("[data-home-action]");
     if(btn){
-      const action=btn.dataset.homeAction, bridge=getBridge();
+      const action=btn.dataset.homeAction,bridge=getBridge();
       if(action==="home"){ev.preventDefault();showHome();return;}
-      if(action==="campaigns"||action==="all-campaigns"){ev.preventDefault();showApp();bridge?.openCampaignManager?.();return;}
-      if(action==="new-campaign"){ev.preventDefault();showApp();bridge?.openCampaignManager?.();return;}
+      if(action==="campaigns"||action==="all-campaigns"||action==="new-campaign"){ev.preventDefault();showApp();bridge?.openCampaignManager?.();return;}
       if(action==="open-campaign"){ev.preventDefault();showApp();bridge?.openCampaign?.(btn.dataset.campaignId);return;}
       if(action==="open-character"){ev.preventDefault();showApp();await bridge?.openSlot?.(btn.dataset.slot);return;}
-      if(action==="new-character"||action==="all-characters"){
-        ev.preventDefault();const all=bridge?.getCharacters?.()||[];const next=all.find(c=>!c.hasData)?.slot||"1";showApp();await bridge?.openSlot?.(next);setTimeout(()=>$("nome")?.focus(),180);return;
+      if(action==="all-characters"){ev.preventDefault();showHome();return;}
+      if(action==="new-character"){
+        ev.preventDefault();const all=await Promise.resolve(bridge?.getCharacters?.()||[]);const empty=all.find(c=>!c.hasData);
+        if(!empty){window.mostrarAlerta?.("Todos os 10 slots de personagem já estão ocupados. Abra um personagem existente ou libere um slot.","erro");return;}
+        showApp();await bridge?.openSlot?.(empty.slot);setTimeout(()=>$ ("nome")?.focus(),180);return;
       }
       if(action==="open-sheet"){ev.preventDefault();showApp();await bridge?.openSlot?.(document.getElementById("slot")?.value||"1");return;}
       if(action==="login"){ev.preventDefault();showApp();document.querySelector('[data-action="login"]')?.click();return;}
       if(action==="profile"){ev.preventDefault();showApp();document.getElementById("btnToggleSidebar")?.click();return;}
     }
-    if(ev.target.closest('[data-action="close-campaigns"]')&&document.body.classList.contains("dsac-return-home-on-campaign-close")){
-      document.body.classList.remove("dsac-return-home-on-campaign-close");setTimeout(showHome,80);
-    }
+    if(ev.target.closest('[data-action="close-campaigns"]')&&document.body.classList.contains("dsac-return-home-on-campaign-close")){document.body.classList.remove("dsac-return-home-on-campaign-close");setTimeout(showHome,80);}
   });
-
   document.addEventListener("DOMContentLoaded",()=>{
-    // Add explicit return-to-collections action inside the campaign detail modal.
     const header=$("modalCampanhas")?.querySelector(".modal-header");
-    if(header&&!$("btnReturnCollections")){
-      const button=document.createElement("button");button.id="btnReturnCollections";button.type="button";button.className="btn btn-small";button.textContent="← Coleções";
-      button.addEventListener("click",()=>{document.querySelector('#modalCampanhas [data-action="close-campaigns"]')?.click();setTimeout(showHome,90);});
-      header.appendChild(button);
-    }
-    // Home opens first; app and campaign data initialize before this listener.
-    renderCollections();
-    applyBackground({});
-    document.body.classList.add("dsac-dashboard-mode");
+    if(header&&!$("btnReturnCollections")){const button=document.createElement("button");button.id="btnReturnCollections";button.type="button";button.className="btn btn-small";button.textContent="← Coleções";button.addEventListener("click",()=>{document.querySelector('#modalCampanhas [data-action="close-campaigns"]')?.click();setTimeout(showHome,90);});header.appendChild(button);}
+    renderCollections();document.body.classList.add("dsac-dashboard-mode");
   });
-  // Refresh cards after authentication and asynchronous campaign updates.
   window.addEventListener("focus",renderCollections);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderCollections();});
 })();
 </script>
 
+<script id="dsac-affinities-multinotes-resource-bonuses">
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const safeNum=v=>Number.isFinite(Number(v))?Number(v):0;
+  const uid=()=>"nota_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+  const elements=["Fogo","Raio","Água","Terra","Vento","Gelo","Sagrado","Profano"];
+  let affinities=[];
+  let notes=[];
+  let activeNoteId=null;
+  let noteSaveTimer=null;
+  let loading=false;
+
+  function renderAffinities(){
+    const root=$("dsacAffinityList"),select=$("dsacAffinityElement");if(!root)return;
+    if(!affinities.length){root.innerHTML='<div class="affinity-empty">SEM AFINIDADES</div>';}
+    else root.innerHTML=affinities.map(a=>`<div class="affinity-item" data-affinity="${a.elemento}"><strong>${a.elemento}</strong><select aria-label="Grau de afinidade de ${a.elemento}" data-affinity-level="${a.elemento}"><option value="Alta" ${a.nivel==="Alta"?"selected":""}>Alta</option><option value="Média" ${a.nivel==="Média"?"selected":""}>Média</option><option value="Baixa" ${a.nivel==="Baixa"?"selected":""}>Baixa</option></select><button type="button" class="affinity-remove" data-remove-affinity="${a.elemento}" aria-label="Remover afinidade com ${a.elemento}" title="Remover afinidade">×</button></div>`).join("");
+    if(select){[...select.options].forEach(o=>{if(o.value)o.disabled=affinities.some(a=>a.elemento===o.value);});if(affinities.some(a=>a.elemento===select.value))select.value="";}
+  }
+  function normalizeAffinities(input){
+    const unique=new Map();
+    (Array.isArray(input)?input:[]).forEach(item=>{
+      const elemento=String(item?.elemento||item?.element||"");
+      const nivel=String(item?.nivel||item?.level||"Média");
+      if(elements.includes(elemento))unique.set(elemento,{elemento,nivel:["Alta","Média","Baixa"].includes(nivel)?nivel:"Média"});
+    });
+    return [...unique.values()];
+  }
+  function normalizeNotes(input,legacy){
+    let data=Array.isArray(input)?input:[];
+    if(!data.length&&legacy&&(legacy.texto||legacy.titulo)){data=[{id:uid(),categoria:legacy.categoria||"geral",titulo:legacy.titulo||"Anotação",texto:legacy.texto||"",tema:legacy.tema||"dark"}];}
+    return data.map(n=>({id:String(n.id||uid()),categoria:["geral","missoes","pistas","npcs"].includes(n.categoria)?n.categoria:"geral",titulo:String(n.titulo||""),texto:String(n.texto||""),tema:["dark","grey","white"].includes(n.tema)?n.tema:"dark"}));
+  }
+  function getActiveNote(){return notes.find(n=>n.id===activeNoteId)||notes[0]||null;}
+  function syncFormToNote(){
+    if(loading)return;
+    let note=getActiveNote();if(!note)return;
+    note.categoria=$("categoriaNota")?.value||"geral";
+    note.titulo=$("tituloNota")?.value||"";
+    note.texto=$("textoAnotacao")?.value||"";
+    note.tema=$("temaNota")?.value||"dark";
+    renderNoteSelect();renderNotesPreview();
+  }
+  function fillNoteForm(note){
+    loading=true;
+    $("categoriaNota").value=note?.categoria||"geral";
+    $("tituloNota").value=note?.titulo||"";
+    $("textoAnotacao").value=note?.texto||"";
+    $("temaNota").value=note?.tema||"dark";
+    if(typeof window.mudarFundoNotas==="function")window.mudarFundoNotas(note?.tema||"dark",false);
+    else {const t=$("textoAnotacao");t?.classList.remove("notas-tema-dark","notas-tema-grey","notas-tema-white");t?.classList.add("notas-tema-"+(note?.tema||"dark"));}
+    loading=false;
+    renderNoteSelect();renderNotesPreview();
+  }
+  function renderNoteSelect(){
+    const select=$("dsacNoteSelect");if(!select)return;
+    select.innerHTML=notes.map((n,i)=>`<option value="${n.id}">${(n.titulo.trim()||`Anotação ${i+1}`).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</option>`).join("");
+    select.disabled=!notes.length;if(activeNoteId)select.value=activeNoteId;
+    $("dsacNoteEditor")?.toggleAttribute("hidden",!notes.length);
+    $("dsacNotesEmpty")?.toggleAttribute("hidden",!!notes.length);
+    $("dsacDeleteNote")?.toggleAttribute("disabled",!notes.length);
+  }
+  function renderNotesPreview(){
+    const root=$("notesPreview");if(!root)return;
+    if(!notes.length){root.textContent="Nenhuma anotação registrada.";return;}
+    root.innerHTML=notes.map((n,i)=>`<div class="notes-preview-entry"><strong>${(n.titulo.trim()||`Anotação ${i+1}`).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</strong><small>${({geral:"Geral",missoes:"Missões/Quests",pistas:"Pistas e Lore",npcs:"NPCs/Contatos"}[n.categoria]||"Geral")}</small><div>${(n.texto||"").slice(0,220).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}${n.texto.length>220?"…":""}</div></div>`).join("");
+  }
+  function scheduleNoteSave(){clearTimeout(noteSaveTimer);noteSaveTimer=setTimeout(()=>{syncFormToNote();window.salvarFichaManual?.();},350);}
+  function saveNotesAndClose(){
+    syncFormToNote();window.salvarFichaManual?.(false);
+    const modal=$("modalNotas");
+    if(typeof window.fecharModalAcessivel==="function")window.fecharModalAcessivel(modal);
+    else {modal.hidden=true;modal.style.display="none";if(!document.querySelector('.modal:not([hidden])'))document.body.style.overflow="";}
+    window.atualizarResumoProfissional?.();renderNotesPreview();
+  }
+  function openNotes(){
+    syncFormToNote();
+    if(!notes.length){const n={id:uid(),categoria:"geral",titulo:"",texto:"",tema:"dark"};notes.push(n);activeNoteId=n.id;}
+    if(!getActiveNote())activeNoteId=notes[0].id;
+    fillNoteForm(getActiveNote());
+    const modal=$("modalNotas");
+    if(typeof window.abrirModalAcessivel==="function")window.abrirModalAcessivel(modal,"tituloNota");
+    else {modal.hidden=false;modal.style.display="flex";document.body.style.overflow="hidden";}
+    renderNoteSelect();
+  }
+  function loadState(ficha={}){
+    affinities=normalizeAffinities(ficha.afinidades);
+    notes=normalizeNotes(ficha.notasLista,ficha.notas);
+    activeNoteId=notes.some(n=>n.id===ficha.notaAtivaId)?ficha.notaAtivaId:(notes[0]?.id||null);
+    renderAffinities();
+    if(getActiveNote())fillNoteForm(getActiveNote());
+    else fillNoteForm(null);
+    renderNoteSelect();renderNotesPreview();
+  }
+  document.addEventListener("click",ev=>{
+    const add=ev.target.closest("#dsacAddAffinity");
+    if(add){const elemento=$("dsacAffinityElement")?.value,nivel=$("dsacAffinityLevel")?.value||"Média";if(!elements.includes(elemento)||affinities.some(a=>a.elemento===elemento))return;affinities.push({elemento,nivel});renderAffinities();window.salvarFichaManual?.();return;}
+    const remove=ev.target.closest("[data-remove-affinity]");
+    if(remove){affinities=affinities.filter(a=>a.elemento!==remove.dataset.removeAffinity);renderAffinities();window.salvarFichaManual?.();return;}
+    if(ev.target.closest("#dsacNewNote")){syncFormToNote();const n={id:uid(),categoria:"geral",titulo:"",texto:"",tema:"dark"};notes.push(n);activeNoteId=n.id;fillNoteForm(n);window.salvarFichaManual?.();return;}
+    if(ev.target.closest("#dsacDeleteNote")){const n=getActiveNote();if(!n)return;if(!confirm(`Excluir a anotação “${n.titulo||"sem título"}”?`))return;notes=notes.filter(x=>x.id!==n.id);activeNoteId=notes[0]?.id||null;fillNoteForm(getActiveNote());window.salvarFichaManual?.();return;}
+  });
+  document.addEventListener("change",ev=>{
+    if(ev.target.matches("[data-affinity-level]")){const a=affinities.find(x=>x.elemento===ev.target.dataset.affinityLevel);if(a){a.nivel=ev.target.value;window.salvarFichaManual?.();}}
+    if(ev.target.id==="dsacNoteSelect"){syncFormToNote();activeNoteId=ev.target.value;fillNoteForm(getActiveNote());window.salvarFichaManual?.();}
+    if(["categoriaNota","temaNota"].includes(ev.target.id)){syncFormToNote();if(ev.target.id==="temaNota"&&typeof window.mudarFundoNotas==="function")window.mudarFundoNotas(ev.target.value,false);scheduleNoteSave();}
+  });
+  document.addEventListener("input",ev=>{if(["tituloNota","textoAnotacao"].includes(ev.target.id))scheduleNoteSave();});
+  // Handle notebook buttons before the legacy single-note click dispatcher.
+  document.addEventListener("click",ev=>{
+    const btn=ev.target.closest('[data-action="open-notes"],[data-action="close-notes"],[data-action="save-notes"]');
+    if(!btn)return;
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    if(btn.dataset.action==="open-notes")openNotes();else saveNotesAndClose();
+  },true);
+  document.addEventListener("keydown",ev=>{
+    if(ev.key==="Escape"&&!$("modalNotas")?.hidden){ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();saveNotesAndClose();}
+  },true);
+  document.addEventListener("click",ev=>{if(ev.target===$("modalNotas")&&!$("modalNotas").hidden){ev.preventDefault();ev.stopPropagation();saveNotesAndClose();}},true);
+
+  // Tabs: keep the existing attribute renderer intact and add an independent affinity pane.
+  document.addEventListener("click",ev=>{
+    const tab=ev.target.closest("[data-attribute-tab]");if(!tab)return;
+    const affinity=tab.dataset.attributeTab==="affinities";
+    document.querySelectorAll("[data-attribute-tab]").forEach(b=>{const active=b===tab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
+    $("dsacAttributesPanel").hidden=affinity;$("dsacAffinitiesPanel").hidden=!affinity;
+    if(affinity)renderAffinities();
+  });
+
+  const oldRefresh=window.atualizarResumoProfissional;
+  if(typeof oldRefresh==="function")window.atualizarResumoProfissional=function(){oldRefresh();renderNotesPreview();};
+  const oldMount=window.montarDadosFicha;
+  if(typeof oldMount==="function")window.montarDadosFicha=function(){
+    syncFormToNote();const data=oldMount();
+    data.afinidades=affinities.map(a=>({...a}));
+    data.notasLista=notes.map(n=>({...n}));data.notaAtivaId=activeNoteId;
+    const active=getActiveNote();data.notas=active?{categoria:active.categoria,titulo:active.titulo,texto:active.texto,tema:active.tema}:{categoria:"geral",titulo:"",texto:"",tema:"dark"};
+    return data;
+  };
+  const oldApply=window.aplicarDadosNaFicha;
+  if(typeof oldApply==="function")window.aplicarDadosNaFicha=function(ficha){oldApply(ficha);loadState(ficha||{});};
+  const oldClear=window.limparFicha;
+  if(typeof oldClear==="function")window.limparFicha=function(){oldClear();affinities=[];notes=[];activeNoteId=null;renderAffinities();fillNoteForm(null);};
+  window.dsacObterAfinidades=()=>affinities.map(a=>({...a}));
+  window.dsacObterAnotacoes=()=>notes.map(n=>({...n}));
+  document.addEventListener("DOMContentLoaded",()=>{renderAffinities();renderNotesPreview();});
+})();
+</script>
 </body>
 </html>
