@@ -990,7 +990,7 @@
     .ds-tools+.character-hero { margin-top:0; }
     .ds-tools .btn { min-height:36px; padding-inline:15px; }
     .ds-tools .icon { width:16px; height:16px; color:var(--accent-strong); }
-    .ds-npc #authContainer, .ds-npc [aria-labelledby="campaignLabel"], .ds-npc #btnRolagemPrivada, .ds-npc label:has(#slot), .ds-npc #manageLabel, .ds-npc .ds-tools [data-ds="master"] { display:none; }
+    .ds-npc #authContainer, .ds-npc [aria-labelledby="campaignLabel"], .ds-npc #btnRolagemPrivada, .ds-npc label:has(#slot), .ds-npc [data-action="reset-sheet"], .ds-npc #manageLabel, .ds-npc .ds-tools [data-ds="master"] { display:none; }
     .ds-npc .record-chip { background:var(--accent-soft); color:var(--accent-strong); border-color:var(--accent); }
     .ds-npc .character-hero { border-color:var(--accent); }
     #dsPanel { z-index:170; font-size:.83rem; line-height:1.5; --ds-muted:color-mix(in srgb,var(--text-soft),var(--muted) 42%); }
@@ -1248,6 +1248,7 @@
             <button class="btn" type="button" data-action="export"><svg class="icon icon-sm"><use href="#i-download"/></svg>Exportar</button>
             <button class="btn" type="button" data-action="import"><svg class="icon icon-sm"><use href="#i-upload"/></svg>Importar</button>
           </div>
+          <button class="btn btn-danger full-width" type="button" data-action="reset-sheet"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trash"/></svg>Limpar ficha</button>
           <input type="file" id="inputFicha" class="sr-only" accept="application/json,.json">
         </div>
       </section>
@@ -1717,7 +1718,8 @@
     let ultimoTesteFortitude = 0;
     let appInicializado = false;
     let aplicandoDados = false;
-    let slotCarregado = "1";
+    let slotCarregado = null;
+    const revisoesLimpezaSlot = new Map();
     let tokenCarregamento = 0;
     let timerSalvarNuvem = null;
     let timerSincronizarCampanha = null;
@@ -1912,18 +1914,18 @@
       {"id":"dsac-bencao-sabedoria-de-athena","grupo":"Bênção","nome":"Sabedoria de Athena","desc":"Recebe +2 em testes de [MEN] Investigação e [MEN] Aptidões. Adicionalmente, sempre que receber dano mental, pode gastar 1 Reação Especial para reduzir esse dano à metade. Você pode usar essa redução um número de vezes igual à metade do seu bônus de treinamento em [COR] Vigor (1/2/3 usos para Treinado/Veterano/Expert). Os usos são recuperados na próxima Cena de Interlúdio.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Defesa"},
       {"id":"dsac-bencao-olhos-de-rtemis","grupo":"Bênção","nome":"Olhos de Ártemis","desc":"Recebe +2 em testes de [MEN] Percepção. Uma vez por rodada, ao identificar um inimigo por meio de Percepção, pode declará-lo como seu alvo e receber +2 no próximo teste de [COR] Pontaria realizado contra ele até o final do seu próximo turno.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Ataque"},
       {"id":"dsac-bencao-cora-o-de-hip-crates","grupo":"Bênção","nome":"Coração de Hipócrates","desc":"Sempre que utilizar Medicina para reanimar um personagem Morrendo, recebe vantagem no teste. Adicionalmente, uma vez por rodada, quando recuperar PV de outro ser por meio de uma habilidade ou tratamento, pode acrescentar +1d6 à quantidade de PV recuperados.","fonte":"Bênçãos · Sistema DSAC atualizado","categoria":"Cura"},
-      {"id":"dsac-habilidade-explos-o-de-energia","grupo":"Habilidade","nome":"Explosão de Energia","desc":"Execução: Principal · Alvo: 1 ser ou objeto · Alcance: Médio · Duração: Instantânea · Custo base: 1 PA · DT Energia: 10\n\nVocê libera sua energia de maneira bruta, explodindo ao entrar em contato com qualquer coisa sólida ou líquida. Causa 2d6 de dano de energia.\n\n[CHI] Golpe Explosivo — Você golpeia e explode a energia no momento do impacto. O custo passa a 3 PA e o dano a 2d8 de energia + o dano do seu golpe desarmado. Você precisa realizar um teste de [COR] Luta para acertar o alvo.\n\n[MANA] Luminous — Por +2 PA, deixa o alvo Ofuscado por 1 rodada. Um teste de [COR] Agilidade contra a DT de habilidades anula a condição.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Médio","duracao":"Instantânea","dtEnergia":10,"pa":1},
-      {"id":"dsac-habilidade-aprimora-o","grupo":"Habilidade","nome":"Aprimoração","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nO usuário utiliza sua energia para potencializar sua performance física em combate.\n\n[CHI] Aprimorar Corpo — Por 2 PA, recebe +1 fixo em testes de [COR] Luta e [COR] Pontaria até o final da cena.\n\n[MANA] Encantar Armamento — Por 2 PA, recebe +1d6 nas rolagens de dano com o armamento encantado até o final da cena.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Suporte","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10,"pa":2},
-      {"id":"dsac-habilidade-prote-o","grupo":"Habilidade","nome":"Proteção","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê envolve o alvo com energia defensiva, aumentando sua capacidade de resistir a ataques.\n\n[CHI] Reforço Defensivo — Por 2 PA, canalize Chi no corpo de um ser ou objeto. O alvo recebe +1 em testes de [COR] Vigor até o fim da cena.\n\n[MANA] Conjuração de Proteção — Por 1 PA, conjure uma camada mágica protetora sobre um ser ou objeto. Um ser recebe PV temporários iguais ao modificador de [ALMA] Energia do conjurador até o final da cena ou até esses PV se esgotarem.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10},
-      {"id":"dsac-habilidade-acelera-o","grupo":"Habilidade","nome":"Aceleração","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê canaliza energia para aumentar a velocidade e a eficiência dos movimentos do alvo.\n\n[CHI] Impulso — Por 2 PA, canalize Chi diretamente no corpo de um ser, concedendo +2 em testes de [COR] Agilidade até o fim da rodada. Alternativamente, canalize Chi em uma arma de arremesso ou objeto utilizado em ataques à distância, concedendo +2 em testes de [COR] Pontaria realizados com ele.\n\n[MANA] Conjuração de Leveza — Por 2 PA, manipule a energia ao redor de uma criatura ou objeto, reduzindo sua resistência ao movimento. Um ser recebe +1 em testes de [COR] Agilidade até o fim da cena. Um objeto utilizado em ataques à distância recebe +2 em testes de [COR] Pontaria. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Movimento","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","pa":2},
-      {"id":"dsac-habilidade-adapta-o","grupo":"Habilidade","nome":"Adaptação","desc":"Execução: Bônus · Alvo: 1 ser · Alcance: Pessoal ou Toque · Duração: Cena · DT Energia: 12\n\nVocê adapta sua energia para resistir a um efeito que já tenha experimentado anteriormente.\n\n[CHI] Corpo Adaptado — Por 2 PA, canalize Chi no próprio corpo ou no de outro ser, concedendo +2 em testes de [COR] Vigor para resistir ao mesmo tipo de efeito negativo que já o afetou. Esse bônus não se aplica a bloqueios.\n\n[MANA] Adaptação Arcana — Por 1 PA, desenvolva uma proteção mágica específica contra um efeito que já tenha afetado o alvo. Concede +2 em testes de [ALMA] Vontade para resistir novamente ao mesmo tipo de efeito negativo. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena"},
-      {"id":"dsac-habilidade-transforma-o-de-energia","grupo":"Habilidade","nome":"Transformação de Energia","desc":"Execução: Varia · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: Varia\n\nVocê altera a natureza de sua energia para manifestar propriedades elementais. É necessário possuir algum grau de afinidade com o elemento escolhido. Enquanto a transformação estiver ativa, suas habilidades de energia podem manifestar o elemento escolhido, desde que sejam compatíveis com essa conversão.\n\n[CHI] Transmutação de Chi — Afinidade Alta: 0 PA, execução Bônus, DT 8. Afinidade Média: 1 PA, execução Bônus, DT 10. Afinidade Baixa: 2 PA, execução Bônus, DT 14.\n\n[MANA] Transmutação Elemental — A transformação depende também da capacidade de compreender e controlar o elemento. Afinidade Alta: 1 PA, execução Bônus, DT 10. Afinidade Média: 2 PA, execução Bônus, DT 12. Afinidade Baixa: 3 PA, execução Bônus, DT 16 e duração Sustentada.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Transformação","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Varia","alcance":"Pessoal","duracao":"Cena"},
-      {"id":"dsac-habilidade-cicatriza-o","grupo":"Habilidade","nome":"Cicatrização","desc":"Execução: Principal · Alvo: 1 ser · Alcance: Toque ou Pessoal · Duração: Instantânea · DT Energia: 14\n\nVocê utiliza sua energia para acelerar a recuperação de ferimentos. Por 2 PA, o alvo recupera 1d6 PV. A cada 3 níveis acima do nível 1, pode aumentar o custo em +1 PA para curar +1d6 PV. Exemplo: no nível 4, pode gastar 3 PA para recuperar 2d6 PV.\n\n[CHI] Regeneração — O custo base passa de 2 para 3 PA, a recuperação passa a 1d8 e o incremento por nível também é +1d8. Se obtiver resultado 8 em algum dado de cura, remove Sangrando do alvo.\n\n[MANA] Restauração Arcana — A cura passa a ser 1d6+2 e o incremento por nível também é +1d6+2. Se obtiver resultado 6 em algum dado de cura, remove Sangrando do alvo.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Cura","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Toque ou Pessoal","duracao":"Instantânea","dtEnergia":14,"pa":2},
-      {"id":"dsac-habilidade-golpe-energizado","grupo":"Habilidade","nome":"Golpe Energizado","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Até o próximo ataque · DT Energia: 14\n\nVocê concentra energia em seu corpo ou arma, preparando um ataque potencializado.\n\n[CHI] Impacto Energizado — Por 2 PA, concentre Chi no próximo ataque corpo a corpo que acertar, acrescentando +1d10 de dano de energia. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d10.\n\n[MANA] Encantamento Ofensivo — Por 1 PA, revista uma arma ou projétil com Mana, acrescentando +1d8 de dano de energia ao próximo ataque que acertar. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d8.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Até o próximo ataque","dtEnergia":14},
-      {"id":"dsac-habilidade-rajada-de-energia","grupo":"Habilidade","nome":"Rajada de Energia","desc":"Execução: Principal · Área: Linha de 6 quadrados · Duração: Instantânea · DT Energia: 14\n\nVocê concentra uma grande quantidade de energia e a libera em um feixe devastador, atingindo todas as criaturas e objetos em seu caminho.\n\n[CHI] Rajada de Chi — Por 4 PA, dispare um feixe concentrado de Chi que causa 4d8 de dano de energia em todos os alvos na linha. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.\n\n[MANA] Feixe Arcano — DT Energia 16, custo 3 PA e alcance de linha de 9 quadrados. Causa 3d8 de dano de energia em todos os alvos. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","duracao":"Instantânea"},
-      {"id":"dsac-habilidade-percep-o-aprimorada","grupo":"Habilidade","nome":"Percepção Aprimorada","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Sustentada · DT Energia: 10\n\nVocê aprimora sua percepção, permitindo observar movimentos e detalhes que normalmente passariam despercebidos.\n\n[CHI] Slow Motion — Por 2 PA, canalize Chi no corpo e nos sentidos. Você recebe +2 em testes de [MEN] Percepção e vantagem nas reações de esquiva.\n\n[MANA] Olhos de Coruja — Por 1 PA, manipule sua percepção visual por meio da Mana. Você recebe +2 em testes de [MEN] Percepção e vantagem em testes de [COR] Agilidade para esquivar.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Sustentada","dtEnergia":10},
-      {"id":"dsac-habilidade-invisibilidade","grupo":"Habilidade","nome":"Invisibilidade","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Cena · Resistência: Percepção parcial · DT Energia: 12\n\nVocê oculta sua presença, dificultando que outros seres percebam sua localização.\n\n[CHI] Hide — Por 2 PA, você recebe +2 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, o alvo rola com desvantagem contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.\n\n[MANA] Véu da Invisibilidade — Por 1 PA, você recebe +4 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, fica Desprevenido contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena","dtEnergia":12},
-      {"id":"dsac-habilidade-olhos-esot-ricos","grupo":"Habilidade","nome":"Olhos Esotéricos","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: 12\n\nVocê aprimora sua visão para identificar presenças ocultas e rastros de energia deixados no ambiente.\n\n[CHI] Seek — Por 3 PA, canalize Chi nos sentidos, recebendo +3 em testes de [MEN] Percepção para identificar seres escondidos ou detectar tentativas de Furtividade. Em cenas de investigação, recebe +3 em testes de [MEN] Investigação para rastrear vestígios de Chi.\n\n[MANA] Detecção Arcana — DT Energia 14. Por 2 PA, conjure uma percepção mágica que identifica alterações na energia ao seu redor. Você recebe +3 em testes de [MEN] Percepção contra seres escondidos e +3 em testes de [MEN] Investigação para rastrear resíduos de Mana.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena"}
+      {"id":"dsac-habilidade-explos-o-de-energia","grupo":"Habilidade","nome":"Explosão de Energia","desc":"Execução: Principal\nAlvo: 1 ser ou objeto\nAlcance: Médio\nDuração: Instantânea\nEnergia base: CHI ou MANA\nDT Energia: 10\nCusto base: 1 PA\n\nVocê libera sua energia de maneira bruta, explodindo ao entrar em contato com qualquer coisa sólida ou líquida. Causa 2d6 de dano de energia.\n\n[CHI] Golpe Explosivo: Você golpeia e explode a energia no momento do impacto. O custo passa a 3 PA e o dano a 2d8 de energia + o dano do seu golpe desarmado. Você precisa realizar um teste de [COR] Luta para acertar o alvo.\n\n[MANA] Luminous: Por +2 PA, deixa o alvo Ofuscado por 1 rodada. Um teste de [COR] Agilidade contra a DT de habilidades anula a condição.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Médio","duracao":"Instantânea","dtEnergia":10,"pa":1},
+      {"id":"dsac-habilidade-aprimora-o","grupo":"Habilidade","nome":"Aprimoração","desc":"Execução: Bônus\nAlvo: 1 ser ou objeto\nAlcance: Toque\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: 10\nCusto base: 2 PA\n\nO usuário utiliza sua energia para potencializar sua performance física em combate.\n\n[CHI] Aprimorar Corpo: Por 2 PA, recebe +1 fixo em testes de [COR] Luta e [COR] Pontaria até o final da cena.\n\n[MANA] Encantar Armamento: Por 2 PA, recebe +1d6 nas rolagens de dano com o armamento encantado até o final da cena.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Suporte","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10,"pa":2},
+      {"id":"dsac-habilidade-prote-o","grupo":"Habilidade","nome":"Proteção","desc":"Execução: Bônus\nAlvo: 1 ser ou objeto\nAlcance: Toque\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: 10\n\nVocê envolve o alvo com energia defensiva, aumentando sua capacidade de resistir a ataques.\n\n[CHI] Reforço Defensivo: Por 2 PA, canalize Chi no corpo de um ser ou objeto. O alvo recebe +1 em testes de [COR] Vigor até o fim da cena.\n\n[MANA] Conjuração de Proteção: Por 1 PA, conjure uma camada mágica protetora sobre um ser ou objeto. Um ser recebe PV temporários iguais ao modificador de [ALMA] Energia do conjurador até o final da cena ou até esses PV se esgotarem.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10},
+      {"id":"dsac-habilidade-acelera-o","grupo":"Habilidade","nome":"Aceleração","desc":"Execução: Bônus\nAlvo: 1 ser ou objeto\nAlcance: Toque\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: 10\nCusto base: 2 PA\n\nVocê canaliza energia para aumentar a velocidade e a eficiência dos movimentos do alvo.\n\n[CHI] Impulso: Por 2 PA, canalize Chi diretamente no corpo de um ser, concedendo +2 em testes de [COR] Agilidade até o fim da rodada. Alternativamente, canalize Chi em uma arma de arremesso ou objeto utilizado em ataques à distância, concedendo +2 em testes de [COR] Pontaria realizados com ele.\n\n[MANA] Conjuração de Leveza: Por 2 PA, manipule a energia ao redor de uma criatura ou objeto, reduzindo sua resistência ao movimento. Um ser recebe +1 em testes de [COR] Agilidade até o fim da cena. Um objeto utilizado em ataques à distância recebe +2 em testes de [COR] Pontaria. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Movimento","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","pa":2},
+      {"id":"dsac-habilidade-adapta-o","grupo":"Habilidade","nome":"Adaptação","desc":"Execução: Bônus\nAlvo: 1 ser\nAlcance: Pessoal ou Toque\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: 12\n\nVocê adapta sua energia para resistir a um efeito que já tenha experimentado anteriormente.\n\n[CHI] Corpo Adaptado: Por 2 PA, canalize Chi no próprio corpo ou no de outro ser, concedendo +2 em testes de [COR] Vigor para resistir ao mesmo tipo de efeito negativo que já o afetou. Esse bônus não se aplica a bloqueios.\n\n[MANA] Adaptação Arcana: Por 1 PA, desenvolva uma proteção mágica específica contra um efeito que já tenha afetado o alvo. Concede +2 em testes de [ALMA] Vontade para resistir novamente ao mesmo tipo de efeito negativo. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena"},
+      {"id":"dsac-habilidade-transforma-o-de-energia","grupo":"Habilidade","nome":"Transformação de Energia","desc":"Execução: Varia\nAlvo: Você\nAlcance: Pessoal\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: Varia\n\nVocê altera a natureza de sua energia para manifestar propriedades elementais. É necessário possuir algum grau de afinidade com o elemento escolhido. Enquanto a transformação estiver ativa, suas habilidades de energia podem manifestar o elemento escolhido, desde que sejam compatíveis com essa conversão.\n\n[CHI] Transmutação de Chi: Afinidade Alta: 0 PA, execução Bônus, DT 8. Afinidade Média: 1 PA, execução Bônus, DT 10. Afinidade Baixa: 2 PA, execução Bônus, DT 14.\n\n[MANA] Transmutação Elemental: A transformação depende também da capacidade de compreender e controlar o elemento. Afinidade Alta: 1 PA, execução Bônus, DT 10. Afinidade Média: 2 PA, execução Bônus, DT 12. Afinidade Baixa: 3 PA, execução Bônus, DT 16 e duração Sustentada.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Transformação","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Varia","alcance":"Pessoal","duracao":"Cena"},
+      {"id":"dsac-habilidade-cicatriza-o","grupo":"Habilidade","nome":"Cicatrização","desc":"Execução: Principal\nAlvo: 1 ser\nAlcance: Toque ou Pessoal\nDuração: Instantânea\nEnergia base: CHI ou MANA\nDT Energia: 14\nCusto base: 2 PA\n\nVocê utiliza sua energia para acelerar a recuperação de ferimentos. Por 2 PA, o alvo recupera 1d6 PV. A cada 3 níveis acima do nível 1, pode aumentar o custo em +1 PA para curar +1d6 PV. Exemplo: no nível 4, pode gastar 3 PA para recuperar 2d6 PV.\n\n[CHI] Regeneração: O custo base passa de 2 para 3 PA, a recuperação passa a 1d8 e o incremento por nível também é +1d8. Se obtiver resultado 8 em algum dado de cura, remove Sangrando do alvo.\n\n[MANA] Restauração Arcana: A cura passa a ser 1d6+2 e o incremento por nível também é +1d6+2. Se obtiver resultado 6 em algum dado de cura, remove Sangrando do alvo.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Cura","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Toque ou Pessoal","duracao":"Instantânea","dtEnergia":14,"pa":2},
+      {"id":"dsac-habilidade-golpe-energizado","grupo":"Habilidade","nome":"Golpe Energizado","desc":"Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Até o próximo ataque\nEnergia base: CHI ou MANA\nDT Energia: 14\n\nVocê concentra energia em seu corpo ou arma, preparando um ataque potencializado.\n\n[CHI] Impacto Energizado: Por 2 PA, concentre Chi no próximo ataque corpo a corpo que acertar, acrescentando +1d10 de dano de energia. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d10.\n\n[MANA] Encantamento Ofensivo: Por 1 PA, revista uma arma ou projétil com Mana, acrescentando +1d8 de dano de energia ao próximo ataque que acertar. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d8.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Até o próximo ataque","dtEnergia":14},
+      {"id":"dsac-habilidade-rajada-de-energia","grupo":"Habilidade","nome":"Rajada de Energia","desc":"Execução: Principal\nÁrea: Linha de 6 quadrados\nDuração: Instantânea\nEnergia base: CHI ou MANA\nDT Energia: 14\n\nVocê concentra uma grande quantidade de energia e a libera em um feixe devastador, atingindo todas as criaturas e objetos em seu caminho.\n\n[CHI] Rajada de Chi: Por 4 PA, dispare um feixe concentrado de Chi que causa 4d8 de dano de energia em todos os alvos na linha. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.\n\n[MANA] Feixe Arcano: DT Energia 16, custo 3 PA e alcance de linha de 9 quadrados. Causa 3d8 de dano de energia em todos os alvos. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","duracao":"Instantânea"},
+      {"id":"dsac-habilidade-percep-o-aprimorada","grupo":"Habilidade","nome":"Percepção Aprimorada","desc":"Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Sustentada\nEnergia base: CHI ou MANA\nDT Energia: 10\n\nVocê aprimora sua percepção, permitindo observar movimentos e detalhes que normalmente passariam despercebidos.\n\n[CHI] Slow Motion: Por 2 PA, canalize Chi no corpo e nos sentidos. Você recebe +2 em testes de [MEN] Percepção e vantagem nas reações de esquiva.\n\n[MANA] Olhos de Coruja: Por 1 PA, manipule sua percepção visual por meio da Mana. Você recebe +2 em testes de [MEN] Percepção e vantagem em testes de [COR] Agilidade para esquivar.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Sustentada","dtEnergia":10},
+      {"id":"dsac-habilidade-invisibilidade","grupo":"Habilidade","nome":"Invisibilidade","desc":"Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Cena\nResistência: Percepção parcial\nEnergia base: CHI ou MANA\nDT Energia: 12\n\nVocê oculta sua presença, dificultando que outros seres percebam sua localização.\n\n[CHI] Hide: Por 2 PA, você recebe +2 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, o alvo rola com desvantagem contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.\n\n[MANA] Véu da Invisibilidade: Por 1 PA, você recebe +4 em testes de [COR] Furtividade. Se realizar uma ação chamativa, como atacar ou correr, o efeito termina. Caso ataque enquanto estiver oculto, o alvo deve realizar um teste de [MEN] Percepção contra sua Furtividade. Se falhar, fica Desprevenido contra seu próximo ataque. O efeito termina após o ataque ou uma ação chamativa.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena","dtEnergia":12},
+      {"id":"dsac-habilidade-olhos-esot-ricos","grupo":"Habilidade","nome":"Olhos Esotéricos","desc":"Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: 12\n\nVocê aprimora sua visão para identificar presenças ocultas e rastros de energia deixados no ambiente.\n\n[CHI] Seek: Por 3 PA, canalize Chi nos sentidos, recebendo +3 em testes de [MEN] Percepção para identificar seres escondidos ou detectar tentativas de Furtividade. Em cenas de investigação, recebe +3 em testes de [MEN] Investigação para rastrear vestígios de Chi.\n\n[MANA] Detecção Arcana: DT Energia 14. Por 2 PA, conjure uma percepção mágica que identifica alterações na energia ao seu redor. Você recebe +3 em testes de [MEN] Percepção contra seres escondidos e +3 em testes de [MEN] Investigação para rastrear resíduos de Mana.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Utilidade","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Cena"}
     ];
     for(const e of LIVRO_DSAC) if(e.grupo==="Condição") dicionarioCondicoes[e.nome]=e.desc;
 
@@ -2033,38 +2035,99 @@
     }
 
     function normalizarDescricaoHabilidade(texto, habilidade = {}) {
-      const bruto = String(texto || "").replace(/\r/g, "").trim();
+      const bruto = String(texto || "").replace(/\r\n?/g, "\n").trim();
       if (!bruto) return "";
+      const rotulos = ["Execução", "Alvo", "Área", "Alcance", "Duração", "Resistência", "Energia base", "Classificação", "DT Energia", "Custo base", "Pré-requisito"];
+      const aliases = {
+        "custo": "Custo base", "custo de pa": "Custo base", "pré-requisitos": "Pré-requisito",
+        "pre-requisitos": "Pré-requisito", "pré requisitos": "Pré-requisito", "dt de energia": "DT Energia", "energia": "Energia base"
+      };
+      const identificarCampo = linha => {
+        const partes = linha.match(/^\s*([^:]+?)\s*:\s*(\S.*?)\s*$/);
+        if (!partes) return null;
+        const chave = partes[1].toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
+        const rotulo = aliases[chave] || rotulos.find(item => item.toLocaleLowerCase("pt-BR") === chave);
+        return rotulo ? [rotulo, partes[2]] : null;
+      };
       const linhas = bruto.split("\n");
-      const indiceCorpo = linhas.findIndex(linha => !linha.trim());
-      const cabecalho = (indiceCorpo >= 0 ? linhas.slice(0, indiceCorpo) : []).join(" ");
-      const corpo = (indiceCorpo >= 0 ? linhas.slice(indiceCorpo + 1) : linhas).join("\n").trim();
-      const rotulos = ["Execução", "Alvo", "Área", "Alcance", "Duração", "Resistência", "Energia base", "DT Energia", "Custo base", "Classificação", "Pré-requisito"];
-      const mapa = new Map();
-      const cabecalhoExpandido = cabecalho.replace(/\s+·\s+(?=[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]*\s*:)/g, "\n");
-      cabecalhoExpandido.split("\n").forEach(linha => {
-        const match = linha.match(/^\s*([^:]+?)\s*:\s*(.*?)\s*$/);
-        if (!match) return;
-        const chaveRotulo = match[1].trim().toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
-        const aliases = { "custo": "Custo base", "custo de pa": "Custo base", "pré-requisitos": "Pré-requisito", "pre-requisitos": "Pré-requisito", "pré requisitos": "Pré-requisito", "dt de energia": "DT Energia", "energia": "Energia base" };
-        const rotulo = aliases[chaveRotulo] || rotulos.find(item => item.toLocaleLowerCase("pt-BR") === chaveRotulo);
-        if (rotulo && match[2]) mapa.set(rotulo, match[2].trim());
-      });
-      const preencher = (rotulo, valor) => { if (!mapa.has(rotulo) && valor != null && String(valor).trim()) mapa.set(rotulo, String(valor).trim()); };
+      const metadados = new Map();
+      let fimCabecalho = 0;
+      for (const linha of linhas) {
+        const campos = linha.split(/\s+·\s+(?=[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]*\s*:)/g).map(identificarCampo);
+        if (campos.some(campo => !campo)) break;
+        campos.forEach(([rotulo, valor]) => metadados.set(rotulo, valor));
+        fimCabecalho++;
+      }
+      const preencher = (rotulo, valor) => {
+        if (!metadados.has(rotulo) && valor != null && String(valor).trim()) metadados.set(rotulo, String(valor).trim());
+      };
       preencher("Execução", habilidade.execucao);
       preencher("Alvo", habilidade.alvo);
       preencher("Área", habilidade.area);
       preencher("Alcance", habilidade.alcance);
-      preencher("Duração", habilidade.duracao);
+      preencher("Duração", habilidade.duracaoTecnica || habilidade.duracao);
       preencher("Resistência", habilidade.resistencia);
-      const energia = String(habilidade.energia || (Array.isArray(habilidade.energias) ? habilidade.energias.join(" ou ") : "") || "").replace(/\s*·\s*/g, " ou ");
-      const mencionaChi = /\bCHI\b/i.test(bruto), mencionaMana = /\bMANA\b/i.test(bruto);
-      preencher("Energia base", energia || (mencionaChi && mencionaMana ? "Chi ou Mana" : mencionaChi ? "Chi" : mencionaMana ? "Mana" : ""));
+      const energia = habilidade.energia || (Array.isArray(habilidade.energias) ? habilidade.energias.join(" ou ") : "");
+      preencher("Energia base", String(energia || "").replace(/\s*·\s*/g, " ou "));
+      preencher("Classificação", habilidade.classe);
       preencher("DT Energia", habilidade.dtEnergia ?? habilidade.config?.energiaDT);
       const custoPA = habilidade.pa ?? habilidade.custoPA;
-      preencher("Custo base", custoPA != null ? `${custoPA} PA` : "");
-      const metadados = rotulos.filter(rotulo => mapa.has(rotulo)).map(rotulo => `${rotulo}: ${mapa.get(rotulo)}`);
-      return [metadados.join("\n"), corpo].filter(Boolean).join("\n\n").replace(/Energia\s+Base:/gi, "Energia base:");
+      preencher("Custo base", custoPA > 0 ? `${custoPA} PA` : "");
+      const cabecalho = rotulos.filter(rotulo => metadados.has(rotulo)).map(rotulo => `${rotulo}: ${metadados.get(rotulo)}`).join("\n");
+      const corpo = linhas.slice(fimCabecalho).join("\n").trim();
+      return [cabecalho, corpo].filter(Boolean).join("\n\n");
+    }
+
+    // Assinaturas dos cabeçalhos e textos oficiais usados nas cópias de versões anteriores.
+    const ASSINATURAS_HABILIDADES_LEGADAS = {
+      "dsac-habilidade-explos-o-de-energia": ["618:13znaxv", "644:zh0f7s", "667:6ljiwx"],
+      "dsac-habilidade-aprimora-o": ["397:17xihm4", "440:172g3dd", "463:gsz17c"],
+      "dsac-habilidade-prote-o": ["551:vwv1dk", "577:j34zel", "600:1waom2c"],
+      "dsac-habilidade-acelera-o": ["766:1x0q26l", "809:c6ftqy", "832:10byz5"],
+      "dsac-habilidade-adapta-o": ["637:15ifq0r", "663:r6pgn4", "678:h8pwmn", "701:1k956aq"],
+      "dsac-habilidade-transforma-o-de-energia": ["821:1097d9b", "847:j7jg3q", "870:1rfyfx9"],
+      "dsac-habilidade-cicatriza-o": ["704:1esno6q", "747:367tl9", "770:14imcr2"],
+      "dsac-habilidade-golpe-energizado": ["645:orjr4s", "671:1a6kdxf", "694:xjaaxs"],
+      "dsac-habilidade-rajada-de-energia": ["659:119bho1", "685:16puop4", "708:1kn7wxr"],
+      "dsac-habilidade-percep-o-aprimorada": ["522:1caii71", "548:mc5cjs", "571:133eku5"],
+      "dsac-habilidade-invisibilidade": ["942:f220bv", "968:fa050e", "991:1wj4ex5"],
+      "dsac-habilidade-olhos-esot-ricos": ["709:1a3nh5j", "735:10i7tlo", "758:1h1s1h5"],
+      "dsac-habilidade-manipulacao-v2": ["1953:wahmhn", "1979:6mc9rk", "2002:2xw7lh"],
+      "dsac-habilidade-materializacao-v2": ["2485:x9dw0h", "2511:nhs928", "2534:1ghhvbv"],
+      "dsac-habilidade-criacao-v2": ["2177:3t5cfw", "2203:1a9z7qr", "2226:1gvx3n4"],
+      "dsac-habilidade-perturbacao-v2": ["1504:rzni3j", "1530:1h2uopk", "1553:6o8d2t"],
+      "dsac-habilidade-mentalizar-ilusao-v2": ["2306:yivzeg", "2332:t7k07t", "2355:e23ez8"],
+      "dsac-habilidade-espaco-mental-v2": ["2325:fxzkhd", "2351:dtirq4", "2374:xn6f9b"],
+      "dsac-habilidade-modificar-corpo-v2": ["1644:1j65cd1", "1670:g7t08m", "1696:1hcx0hh", "1719:2iop02"]
+    };
+
+    function assinaturaDescricaoLegada(desc) {
+      const fimCabecalho = desc.indexOf("\n\n");
+      if (fimCabecalho < 0) return "";
+      const cabecalho = desc.slice(0, fimCabecalho);
+      const rotulos = /(?:^|[\s·]+)(Execução|Alvo|Área|Alcance|Duração|Resistência|Energia(?: base)?|DT(?: de)? Energia|Custo(?: base| de PA)?|Classificação|Pré-requisitos?):\s*/gi;
+      const partes = cabecalho.split(rotulos);
+      if (partes.length < 3 || partes[0]) return "";
+      // O formatador antigo repetia linhas a cada salvamento. Compare os campos distintos e o corpo integral.
+      const campos = new Set();
+      for (let indice = 1; indice < partes.length; indice += 2) {
+        campos.add(`${partes[indice].toLowerCase()}: ${partes[indice + 1].trim()}`);
+      }
+      const texto = [...campos].sort().join("\n") + desc.slice(fimCabecalho);
+      let hash = 2166136261;
+      for (let indice = 0; indice < texto.length; indice++) {
+        hash = Math.imul(hash ^ texto.charCodeAt(indice), 16777619);
+      }
+      return `${texto.length}:${(hash >>> 0).toString(36)}`;
+    }
+
+    function descricaoHabilidadeNaFicha(habilidade) {
+      const descricao = String(habilidade.desc || "").replace(/\r\n?/g, "\n").trim();
+      const assinaturas = ASSINATURAS_HABILIDADES_LEGADAS[habilidade.repertorioId];
+      if (habilidade.grupo !== "Habilidade" || !Array.isArray(assinaturas)) return descricao;
+      const original = LIVRO_DSAC.find(entrada => entrada.id === habilidade.repertorioId && entrada.grupo === "Habilidade");
+      if (!original || descricao === original.desc) return descricao;
+      return assinaturas.includes(assinaturaDescricaoLegada(descricao)) ? original.desc : descricao;
     }
 
     function normalizarHabilidade(habilidade = {}, indice = 0) {
@@ -2074,7 +2137,7 @@
       rolagens = rolagens.map((rolagem, ri) => ({ ...rolagem, id: String(rolagem.id || gerarId(`rolagem${ri}`)), nome: String(rolagem.nome || "Rolagem"), dado: String(rolagem.dado || ""), tipoDano: String(rolagem.tipoDano || habilidade.tipoDano || ""), custoPA: rolagem.custoPA === "" || rolagem.custoPA == null ? null : Math.max(0, numeroSeguro(rolagem.custoPA, 0)) }));
       const custosBrutos = Array.isArray(habilidade.custos) ? habilidade.custos : (habilidade.custo != null && habilidade.custo !== "" ? [habilidade.custo] : []);
       const categoria = CATEGORIAS_HABILIDADE.includes(habilidade.categoria) ? habilidade.categoria : (habilidade.passiva || habilidade.tipo === "Passiva" ? "Passiva" : "Especial");
-      const descNormalizada = normalizarDescricaoHabilidade(habilidade.desc, habilidade);
+      const descNormalizada = descricaoHabilidadeNaFicha(habilidade);
       const energiaLegada = String(habilidade.energia || habilidade.energias || "").toUpperCase();
       const energias = ["CHI", "MANA"].filter(tag =>
         (Array.isArray(habilidade.energias) && habilidade.energias.some(item => String(item).toUpperCase() === tag)) ||
@@ -2712,9 +2775,11 @@
       atualizarNomeSlotEspecifico(slot, copiaMemoria.nome || "");
       const sequencia = (sequenciaSalvamentoLocal.get(String(slot)) || 0) + 1;
       sequenciaSalvamentoLocal.set(String(slot), sequencia);
-      externalizarMidiasFicha(copiaMemoria, "local", usuarioAtual?.uid || "", slot).then(copiaCompacta => {
+      const uid = usuarioAtual?.uid || "";
+      const chave = getChaveSlot(slot, uid);
+      externalizarMidiasFicha(copiaMemoria, "local", uid, slot).then(copiaCompacta => {
         if (sequenciaSalvamentoLocal.get(String(slot)) !== sequencia) return;
-        localStorage.setItem(getChaveSlot(slot), JSON.stringify(copiaCompacta));
+        localStorage.setItem(chave, JSON.stringify(copiaCompacta));
       }).catch(erro => {
         console.error("Falha ao salvar mídia local no IndexedDB:", erro);
         atualizarStatusSync("Falha ao guardar mídia local", "error");
@@ -2731,9 +2796,15 @@
       }
       atualizarStatusSync("Sincronizando…", "syncing");
       try {
-        const fichaSemMidiasEmBase64 = await externalizarMidiasFicha(dados, "cloud", usuarioAtual.uid, slot);
-        const dadosNuvem = { ...fichaSemMidiasEmBase64, uid: usuarioAtual.uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
-        await getRefFicha(usuarioAtual.uid, slot).set(dadosNuvem);
+        const uid = usuarioAtual.uid;
+        const chave = getChaveSlot(slot, uid);
+        const revisao = revisoesLimpezaSlot.get(chave);
+        const envioValido = () => usuarioAtual?.uid === uid && revisoesLimpezaSlot.get(chave) === revisao;
+        const fichaSemMidiasEmBase64 = await externalizarMidiasFicha(dados, "cloud", uid, slot);
+        if (!envioValido()) return false;
+        const dadosNuvem = { ...fichaSemMidiasEmBase64, uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+        await getRefFicha(uid, slot).set(dadosNuvem);
+        if (!envioValido()) return false;
         await sincronizarPerfilPublico(slot, dadosNuvem).catch(erro => console.warn("Perfil público do log não pôde ser atualizado:", erro));
         atualizarStatusSync("Sincronizado com sua conta", "synced");
         if (exibirConfirmacao) mostrarAlerta(`Ficha do Slot ${slot} salva na nuvem.`);
@@ -2925,17 +2996,19 @@
 
 
 
-      ["descricao", "historia"].forEach(id => {
-        const campo = document.getElementById(id);
-        const leitura = document.getElementById(id + "Read");
-        const botao = document.querySelector(`[data-action="toggle-story-edit"][data-story="${id}"]`);
-        if (campo) campo.hidden = true;
-        if (leitura) leitura.hidden = false;
-        if (botao) botao.innerHTML = `${icone("edit")}Editar`;
-      });
+      fecharEdicaoNarrativa();
       } finally {
         aplicandoDados = false;
       }
+    }
+
+    function obterLimpezaLocalPendente(slot, uid, fichaNuvem) {
+      if (!uid || fichaNuvem?.slotVazio) return null;
+      try {
+        const fichaLocal = JSON.parse(localStorage.getItem(getChaveSlot(slot, uid)) || "null");
+        if (fichaLocal?.slotVazio && Number(fichaNuvem?.atualizadoEm || 0) <= Number(fichaLocal.limpoEm || 0)) return fichaLocal;
+      } catch (erro) { console.warn("Não foi possível verificar a limpeza local do slot:", erro); }
+      return null;
     }
 
     async function carregarFichaDoSlotAtual() {
@@ -2956,6 +3029,9 @@
         }
       }
 
+      if (meuToken !== tokenCarregamento) return;
+      const limpezaPendente = obterLimpezaLocalPendente(slot, usuarioAtual?.uid, dados);
+      if (limpezaPendente) dados = limpezaPendente;
       if (!dados) {
         const cacheAtual = localStorage.getItem(getChaveSlot(slot));
         const cacheLegado = localStorage.getItem(getChaveLegadaSlot(slot));
@@ -2966,7 +3042,7 @@
       }
 
       if (meuToken !== tokenCarregamento) return;
-      if (dados) {
+      if (dados && !dados.slotVazio) {
         dados = await hidratarMidiasFicha(dados);
         if (meuToken !== tokenCarregamento) return;
         aplicarDadosNaFicha(dados);
@@ -2974,10 +3050,16 @@
         if (usuarioAtual) atualizarStatusSync("Sincronizado com sua conta", "synced");
       } else {
         limparFicha();
+        if (dados?.slotVazio) fichasSlots[slot] = dados;
+        else delete fichasSlots[slot];
         atualizarNomeSlotEspecifico(slot, "");
         if (usuarioAtual) atualizarStatusSync("Slot vazio na sua conta", "synced");
       }
       slotCarregado = slot;
+      if (limpezaPendente) {
+        salvarFichaNaNuvem(slot, limpezaPendente);
+        sincronizarFichaComCampanhas(slot, limpezaPendente);
+      }
       configurarListenerEdicaoCampanhaAtual();
       window.dsacRenderCollections?.();
     }
@@ -2995,10 +3077,61 @@
       carregarFichaDoSlotAtual();
     }
 
+    async function limparSlotSelecionado() {
+      if (npcDS) return;
+      const slot = getSlotAtual();
+      if (aplicandoDados || slot !== slotCarregado) return mostrarAlerta("Aguarde o carregamento da ficha.", "erro");
+      const nome = document.getElementById("nome").value.trim();
+      if (!confirm(`Apagar todos os dados da ficha do Slot ${slot}${nome ? ` (${nome})` : ""}? Esta ação é permanente.`)) return;
+
+      const uid = usuarioAtual?.uid || "";
+      const chave = getChaveSlot(slot, uid);
+      const dados = { schemaVersion: 8, slot, uid, slotVazio: true, limpoEm: Date.now(), somCritico: { modo: "padrao" } };
+      try {
+        localStorage.setItem(chave, JSON.stringify(dados));
+      } catch (erro) {
+        console.error("Falha ao guardar a ficha limpa:", erro);
+        return mostrarAlerta("Não foi possível limpar a ficha neste aparelho.", "erro");
+      }
+
+      const revisao = (revisoesLimpezaSlot.get(chave) || 0) + 1;
+      revisoesLimpezaSlot.set(chave, revisao);
+      sequenciaSalvamentoLocal.set(slot, (sequenciaSalvamentoLocal.get(slot) || 0) + 1);
+      clearTimeout(timerSalvarNuvem);
+      clearTimeout(timerSincronizarCampanha);
+      timerSalvarNuvem = null;
+      timerSincronizarCampanha = null;
+      tokenCarregamento++;
+      fichasSlots[slot] = dados;
+      limparFicha();
+      atualizarNomeSlotEspecifico(slot, "");
+      window.dsacRenderCollections?.();
+
+      mostrarAlerta(`Ficha do Slot ${slot} limpa.`);
+      if (!uid) {
+        atualizarStatusSync("Salvo neste aparelho", "synced");
+        return;
+      }
+      const [sincronizada] = await Promise.all([
+        salvarFichaNaNuvem(slot, dados),
+        sincronizarFichaComCampanhas(slot, dados)
+      ]);
+      if (!sincronizada && revisoesLimpezaSlot.get(chave) === revisao && getSlotAtual() === slot && usuarioAtual?.uid === uid) {
+        mostrarAlerta(`Slot ${slot} limpo neste aparelho. Não foi possível sincronizar na nuvem.`, "erro");
+      }
+    }
+
     function limparFicha() {
       aplicandoDados = true;
       try {
       document.querySelectorAll("main input, main textarea").forEach(el => { if (el.type !== "file") el.value = ""; });
+      document.querySelectorAll("main .resultado").forEach(el => { el.textContent = ""; });
+      ["dsHabGrupo", "filtroCategoriaHabilidade", "filtroEstadoHabilidade"].forEach(id => { dsEl(id).value = ""; });
+      estadoAntesEdicaoRecurso = null;
+      habilidadesEmEdicao.clear();
+      habilidadesDetalhadas.clear();
+      itensEmEdicao.clear();
+      fecharEdicaoNarrativa();
       document.getElementById("nivel").value = 1;
       document.getElementById("bonusVidaMax").value = 0;
       document.getElementById("bonusSanidadeMax").value = 0;
@@ -4229,14 +4362,15 @@
           <button class="btn btn-small" type="button" data-action="roll-ability" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">${icone("dice")}Testar</button>
           <button class="btn btn-small btn-danger" type="button" data-action="remove-roll" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}" aria-label="Remover rolagem">${icone("trash")}</button>
         </div>`).join("");
+        const oficial = h.grupo === "Habilidade" && String(h.repertorioId || "").startsWith("dsac-habilidade-");
         const custosTexto = h.custos.map(custo => `${custo.valor} ${ROTULOS_RECURSO[custo.recurso] || custo.recurso}`).join(" + ");
-        const tags = [ ...h.energias.map(tag => `<span class="ability-tag energy-tag ${tag.toLowerCase()}">${escaparHTML(tag)}</span>`), `<span class="ability-tag category-tag">${escaparHTML(h.categoria)}</span>`, h.passiva ? '<span class="ability-tag">Passiva</span>' : "", h.ativa ? '<span class="ability-tag active">Ativa</span>' : "", h.usosMax > 0 ? `<span class="ability-tag">${h.usos}/${h.usosMax} usos</span>` : "", h.recargaAtual > 0 ? `<span class="ability-tag cooldown">Recarga ${h.recargaAtual}</span>` : "", custosTexto ? `<span class="ability-tag cost">Custo ${escaparHTML(custosTexto)}</span>` : ""].filter(Boolean).join("");
+        const tags = [ ...h.energias.map(tag => `<span class="ability-tag energy-tag ${tag.toLowerCase()}">${escaparHTML(tag)}</span>`), `<span class="ability-tag category-tag">${escaparHTML(h.categoria)}</span>`, h.passiva ? '<span class="ability-tag">Passiva</span>' : "", h.ativa ? '<span class="ability-tag active">Ativa</span>' : "", h.usosMax > 0 ? `<span class="ability-tag">${h.usos}/${h.usosMax} usos</span>` : "", h.recargaAtual > 0 ? `<span class="ability-tag cooldown">Recarga ${h.recargaAtual}</span>` : "", custosTexto && !oficial ? `<span class="ability-tag cost">Custo ${escaparHTML(custosTexto)}</span>` : ""].filter(Boolean).join("");
         const indisponivel = h.recargaAtual > 0 || (h.usosMax > 0 && h.usos <= 0) || (h.passiva && h.habilitada === false);
         const efeitosResumo = h.efeitos.map(efeito => rotuloAlvoModificador(criarModificadorDeEfeito(efeito, h.nome, h.id, "habilidade", h.id))).join(" · ") || "Nenhum efeito configurado";
         return `<article class="habilidade-card ${editando ? "is-editing" : ""} ${detalhes ? "details-open" : ""}" data-search-name="${escaparAtributo(normalizarPesquisa(`${h.nome} ${h.desc} ${h.categoria} ${h.grupo||""}`))}" data-ability-id="${escaparAtributo(h.id)}" draggable="${editando ? "false" : "true"}">
           <div class="hab-view">
             <header class="hab-header"><button class="btn btn-small btn-ghost favorite-button" type="button" data-action="favorite-ability" data-ability-id="${escaparAtributo(h.id)}" aria-label="${h.favorita ? "Remover dos" : "Adicionar aos"} favoritos">${h.favorita ? "★" : "☆"}</button><div class="hab-title"><h3>${escaparHTML(h.nome || "Habilidade sem nome")}</h3><p>${h.rolagens.length} ${h.rolagens.length === 1 ? "rolagem configurada" : "rolagens configuradas"}</p><div class="ability-tags">${tags}</div></div><div class="hab-actions"><span class="order-controls"><button class="btn btn-small btn-ghost drag-handle" type="button" aria-label="Arraste para reordenar" title="Arraste para reordenar">↕</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-up" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para cima">↑</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-down" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para baixo">↓</button></span><button class="btn btn-small btn-primary" type="button" data-action="activate-ability" data-ability-id="${escaparAtributo(h.id)}" ${indisponivel && !h.ativa ? "disabled" : ""}>${h.ativa && !h.passiva ? "Desativar" : h.passiva ? (h.habilitada ? "Desabilitar" : "Habilitar") : "Usar"}</button><button class="btn btn-small" type="button" data-action="toggle-ability-details" data-ability-id="${escaparAtributo(h.id)}">${icone("eye")}Detalhes</button><button class="btn btn-small btn-ghost" type="button" data-action="edit-ability" data-ability-id="${escaparAtributo(h.id)}">${icone("edit")}Editar</button><button class="btn btn-small btn-ghost" type="button" data-action="remove-ability" data-ability-id="${escaparAtributo(h.id)}" title="Excluir habilidade" aria-label="Excluir ${escaparAtributo(h.nome || "habilidade")}">${icone("trash")}Excluir</button></div></header>
-            <div class="hab-body"><div><div class="hab-copy">${escaparHTML(h.desc || "Sem descrição.")}</div><div class="hab-rolls">${cfg.energiaDT&&!cfg.ataqueAtivo?dsBtn("energia","Energia · DT "+cfg.energiaDT,"dice",h.id,"roll-chip"):""}${rolagensLeitura}</div><div id="resHab_${i}" class="resultado" aria-live="polite"></div></div>${imagem ? `<img class="hab-image" src="${escaparAtributo(imagem)}" alt="Imagem de ${escaparAtributo(h.nome || "habilidade")}" loading="lazy">` : ""}</div>
+            <div class="hab-body"><div><div class="hab-copy">${escaparHTML(h.desc || "Sem descrição.")}</div><div class="hab-rolls">${cfg.energiaDT&&!cfg.ataqueAtivo?dsBtn("energia",oficial ? "Testar Energia" : "Energia · DT "+cfg.energiaDT,"dice",h.id,"roll-chip"):""}${rolagensLeitura}</div><div id="resHab_${i}" class="resultado" aria-live="polite"></div></div>${imagem ? `<img class="hab-image" src="${escaparAtributo(imagem)}" alt="Imagem de ${escaparAtributo(h.nome || "habilidade")}" loading="lazy">` : ""}</div>
             <div class="hab-details"><div class="config-summary"><div><span>Ataque</span><strong>${cfg.ataqueAtivo ? `${cfg.qtdD20}d20 ${formatarValorAssinado(cfg.bonusAtk)}` : "Não configurado"}</strong></div><div><span>Margem</span><strong>${cfg.ataqueAtivo ? cfg.margemAtaque : "—"}</strong></div><div><span>Crítico extra</span><strong>${escaparHTML(cfg.dadosCritico || "—")}</strong></div><div><span>Efeitos</span><strong>${h.efeitos.length}</strong></div></div><p class="form-hint">${escaparHTML(efeitosResumo)}</p></div>
           </div>
           <div class="hab-edit"><div class="hab-edit-grid"><div class="field"><label>Nome</label><input value="${escaparAtributo(h.nome || "")}" data-hab-field="nome" data-ability-id="${escaparAtributo(h.id)}"></div><div class="field"><label>Imagem (URL)</label><input value="${escaparAtributo(h.img || "")}" placeholder="https://..." data-hab-field="img" data-ability-id="${escaparAtributo(h.id)}"></div><div class="field"><label>Categoria</label><select data-hab-field="categoria" data-ability-id="${escaparAtributo(h.id)}">${CATEGORIAS_HABILIDADE.map(categoria => `<option value="${categoria}" ${categoria === h.categoria ? "selected" : ""}>${categoria}</option>`).join("")}</select></div><div class="field"><label>Tipo</label><select data-hab-field="passiva" data-ability-id="${escaparAtributo(h.id)}"><option value="false" ${!h.passiva ? "selected" : ""}>Ativa</option><option value="true" ${h.passiva ? "selected" : ""}>Passiva</option></select></div><div class="field full"><label>Descrição</label><textarea data-hab-field="desc" data-ability-id="${escaparAtributo(h.id)}">${escaparHTML(h.desc || "")}</textarea></div><div class="field"><label>Usos máximos (0 = ilimitado)</label><input type="number" min="0" value="${h.usosMax}" data-hab-field="usosMax" data-ability-id="${escaparAtributo(h.id)}"></div><div class="field"><label>Usos atuais</label><input type="number" min="0" value="${h.usos}" data-hab-field="usos" data-ability-id="${escaparAtributo(h.id)}"></div><div class="field"><label>Recuperação</label><select data-hab-field="recuperacao" data-ability-id="${escaparAtributo(h.id)}"><option value="manual" ${h.recuperacao === "manual" ? "selected" : ""}>Manual</option><option value="combate" ${h.recuperacao === "combate" ? "selected" : ""}>Por combate</option><option value="cena" ${h.recuperacao === "cena" ? "selected" : ""}>Por cena</option><option value="sessao" ${h.recuperacao === "sessao" ? "selected" : ""}>Por sessão</option></select></div><div class="field"><label>Recarga em rodadas</label><input type="number" min="0" value="${h.recarga}" data-hab-field="recarga" data-ability-id="${escaparAtributo(h.id)}"></div><div class="field"><label>Rolagem automática ao usar</label><select data-hab-field="rolagemAutomatica" data-ability-id="${escaparAtributo(h.id)}"><option value="-1">Nenhuma</option>${h.rolagens.map((rolagem, ri) => `<option value="${ri}" ${ri === h.rolagemAutomatica ? "selected" : ""}>${escaparHTML(rolagem.nome)}</option>`).join("")}</select></div><div class="field"><label>Uso repetido do buff</label><select data-hab-field="comportamentoReuso" data-ability-id="${escaparAtributo(h.id)}"><option value="alternar" ${h.comportamentoReuso === "alternar" ? "selected" : ""}>Desativar</option><option value="renovar" ${h.comportamentoReuso === "renovar" ? "selected" : ""}>Renovar duração</option><option value="bloquear" ${h.comportamentoReuso === "bloquear" ? "selected" : ""}>Impedir duplicação</option></select></div></div><div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Rolagens</h3><button class="btn btn-small" type="button" data-action="add-roll" data-ability-id="${escaparAtributo(h.id)}">${icone("plus")}Adicionar rolagem</button></div><div class="hab-rolagens-grid">${rolagensEdicao || '<span class="empty-inline">Esta habilidade não exige ataque, dano ou qualquer dado.</span>'}</div></div><div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Custos</h3><button class="btn btn-small" type="button" data-action="add-cost" data-ability-id="${escaparAtributo(h.id)}">+ Adicionar custo</button></div><div class="cost-editor">${renderizarCustosHabilidade(h)}</div></div><div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Efeitos</h3><button class="btn btn-small" type="button" data-action="add-effect" data-effect-owner="habilidade" data-owner-id="${escaparAtributo(h.id)}">+ Adicionar efeito</button></div><div class="effect-editor">${renderEditorEfeitos(h.efeitos, "habilidade", h.id)}</div></div><div class="button-row"><button class="btn" type="button" data-action="configure-ability" data-ability-id="${escaparAtributo(h.id)}">${icone("settings")}Configurar ataque opcional</button><button class="btn" type="button" data-action="restore-ability-uses" data-ability-id="${escaparAtributo(h.id)}">Restaurar usos</button><button class="btn" type="button" data-action="duplicate-ability" data-ability-id="${escaparAtributo(h.id)}">Duplicar</button><button class="btn" type="button" data-action="export-ability" data-ability-id="${escaparAtributo(h.id)}">Exportar</button><button class="btn btn-danger" type="button" data-action="remove-ability" data-ability-id="${escaparAtributo(h.id)}">${icone("trash")}Excluir</button><button class="btn btn-primary" type="button" data-action="finish-ability" data-ability-id="${escaparAtributo(h.id)}">Concluir edição</button></div></div>
@@ -5362,6 +5496,17 @@
       });
     }
 
+    function fecharEdicaoNarrativa() {
+      ["descricao", "historia"].forEach(id => {
+        const campo = document.getElementById(id);
+        const leitura = document.getElementById(id + "Read");
+        const botao = document.querySelector(`[data-action="toggle-story-edit"][data-story="${id}"]`);
+        if (campo) campo.hidden = true;
+        if (leitura) leitura.hidden = false;
+        if (botao) botao.innerHTML = `${icone("edit")}Editar`;
+      });
+    }
+
     function alternarEdicaoNarrativa(id, botao) {
       const campo = document.getElementById(id);
       const leitura = document.getElementById(id + "Read");
@@ -5466,6 +5611,7 @@
           "toggle-right": toggleSidebarRight,
           "close-drawers": fecharMenusMobile,
           "save": () => salvarFichaManual(false),
+          "reset-sheet": limparSlotSelecionado,
           "export": baixarFichaJSON,
           "import": () => document.getElementById("inputFicha").click(),
           "login": loginGoogle,
@@ -5577,7 +5723,7 @@
       const processarCampo = event => {
         const alvo = event.target;
         if (!(alvo instanceof HTMLInputElement || alvo instanceof HTMLSelectElement || alvo instanceof HTMLTextAreaElement)) return;
-        if(alvo.closest("#dsPanel, #modalFichaCampanha")) return;
+        if(alvo.closest("#dsPanel, #modalFichaCampanha, #modalNotas")) return;
         if(alvo.id==="slot" && event.type!=="change") return;
         if (alvo.id === "slot" && event.type === "change") { trocarSlot(); atualizarResumoProfissional(); return; }
         if (alvo.id === "inputFicha" && event.type === "change") { carregarFichaJSON(event); return; }
@@ -5680,7 +5826,6 @@
         }
         if (["dtAtributoBase", "dtBonus"].includes(alvo.id)) { atualizarDT(); salvarFichaManual(); return; }
         if (alvo.id === "ultimoTesteIniciativa") { ultimoTesteIniciativa = Number(alvo.value) || 0; salvarFichaManual(); return; }
-        if (alvo.id === "temaNota") { mudarFundoNotas(alvo.value); return; }
         if (alvo.id === "nome") sincronizarNomeDoSlotAtual();
         salvarFichaManual();
       };
@@ -5747,7 +5892,7 @@
         avatarMiniatura: ficha.avatarMiniatura || "",
         imagem: ficha.imagem || "",
         efeitosAtivos: (ficha.modificadoresAtivos || []).length,
-        ultimaRolagem: ultimaRolagemLocal || null
+        ultimaRolagem: ficha.slotVazio ? null : (ultimaRolagemLocal || null)
       };
     }
 
@@ -5784,14 +5929,18 @@
         if (campanha.combate?.participantes?.[membroId] && ehMestreDSAC(campanha)) destinos.add(id);
       });
       if (!destinos.size) return;
+      const uid = usuarioAtual.uid;
+      const chave = getChaveSlot(slot, uid);
+      const revisao = revisoesLimpezaSlot.get(chave);
       let fichaNuvem;
       try {
-        fichaNuvem = await externalizarMidiasFicha({ ...ficha, uid: usuarioAtual.uid, slot: String(slot), schemaVersion: 8 }, "cloud", usuarioAtual.uid, slot);
+        fichaNuvem = await externalizarMidiasFicha({ ...ficha, uid, slot: String(slot), schemaVersion: 8 }, "cloud", uid, slot);
       } catch (erro) {
         console.error("Falha ao preparar as mídias da ficha para a campanha:", erro);
         atualizarStatusSync("Falha ao sincronizar mídias da campanha", "error");
         return;
       }
+      if (usuarioAtual?.uid !== uid || revisoesLimpezaSlot.get(chave) !== revisao) return;
       const resumo = montarResumoFichaCampanha(fichaNuvem);
       const atualizacoes = {};
       destinos.forEach(campanhaId => {
@@ -6779,7 +6928,7 @@
         if (Object.keys(atualizacoes).length) await raizRef.child("slots").update(atualizacoes);
         const slotsFinais = { ...slotsNuvem, ...atualizacoes };
         for (const [slot, dados] of Object.entries(slotsFinais)) {
-          if (!dados || typeof dados !== "object") continue;
+          if (!dados || typeof dados !== "object" || obterLimpezaLocalPendente(slot, user.uid, dados)) continue;
           const cacheLocal = await hidratarMidiasFicha(dados);
           const cacheCompacto = await externalizarMidiasFicha(cacheLocal, "local", user.uid, slot);
           localStorage.setItem(getChaveSlot(slot, user.uid), JSON.stringify(cacheCompacto));
@@ -6799,6 +6948,8 @@
         if(campanhaFichaAtual) fecharFichaCampanha();
         if(!dsEl("modalCampanhas").hidden) fecharModalCampanhas();
         clearTimeout(timerSalvarNuvem); clearTimeout(timerSincronizarCampanha); fichasSlots={};
+        slotCarregado = null;
+        tokenCarregamento++;
       }
       usuarioAtual = user || null;
       const btnLogin = document.getElementById('btnLogin');
@@ -6811,7 +6962,7 @@
         iniciarEscutaRolagens();
         await migrarSlotsLocaisParaNuvem(user);
         await carregarFichaDoSlotAtual();
-        if (!document.getElementById("jogador").value) document.getElementById("jogador").value = user.displayName || "";
+        if (!fichasSlots[getSlotAtual()]?.slotVazio && !document.getElementById("jogador").value) document.getElementById("jogador").value = user.displayName || "";
         iniciarMonitoramentoCampanhas();
       } else {
         consultaRolagens?.off();
@@ -6890,7 +7041,8 @@
       window.addEventListener("resize", atualizarLayout, { passive: true });
       window.addEventListener("beforeunload", () => {
         if(npcDS) { dsSalvarNpc(false); return; }
-        if (!aplicandoDados) salvarDadosLocalmente(getSlotAtual(), montarDadosFicha());
+        const slot = getSlotAtual();
+        if (!aplicandoDados && slotCarregado === slot && !fichasSlots[slot]?.slotVazio) salvarDadosLocalmente(slot, montarDadosFicha());
       });
 
       if(!auth) {
@@ -7161,7 +7313,7 @@
       const extras=Object.entries(dados || {}).filter(([id,r])=>/^rep_[a-z0-9_-]+$/i.test(id)&&r&&Object.hasOwn(dsGrupos,r.grupo)&&typeof r.nome==="string"&&typeof r.desc==="string")
         .map(([id,r])=>({...r,id,custom:true,fonte:m.escopo===DS_LOCAL?"Mesa local":"Campanha"}));
       const preparar = entrada => {
-        if (entrada.grupo !== "Habilidade") return entrada;
+        if (entrada.grupo !== "Habilidade" || !entrada.custom) return entrada;
         const descricaoOriginal = String(entrada.desc || "");
         const legadas = String(entrada.energia || entrada.energias || "");
         const energias = ["CHI", "MANA"].filter(tag => (Array.isArray(entrada.energias) && entrada.energias.some(item => String(item).toUpperCase() === tag)) || legadas.toUpperCase().includes(tag) || new RegExp(`\\b${tag}\\b`, "i").test(descricaoOriginal));
@@ -7226,7 +7378,7 @@
       root.innerHTML=lista.map(e=>{
         const tem=dsPossui(alvo,e), item=e.grupo==="Item", cond=e.grupo==="Condição";
         const texto=tem?(cond?"Já ativa":"Na ficha"):cond?"Aplicar condição":item?"Adicionar item":"Adicionar à ficha";
-        const info=[e.pa?Number(e.pa)+" PA":"",e.categoria,e.execucao,e.alcance,e.alvo,e.area,e.duracao,e.resistencia,e.dtEnergia?"DT Energia "+Number(e.dtEnergia):"",e.dado,Array.isArray(e.efeitos)&&e.efeitos.length?e.efeitos.length+(e.efeitos.length===1?" efeito":" efeitos"):""].filter(Boolean);
+        const info=e.grupo==="Habilidade" ? [e.categoria].filter(Boolean) : [e.pa?Number(e.pa)+" PA":"",e.categoria,e.execucao,e.alcance,e.alvo,e.area,e.duracao,e.resistencia,e.dtEnergia?"DT Energia "+Number(e.dtEnergia):"",e.dado,Array.isArray(e.efeitos)&&e.efeitos.length?e.efeitos.length+(e.efeitos.length===1?" efeito":" efeitos"):""].filter(Boolean);
         const energyTags=(e.energias||[]).map(tag=>`<span class="ds-energy-tag ${tag.toLowerCase()}">${dsH(tag)}</span>`).join("");
         return `<article class="ds-page" data-entry="${dsA(e.id)}">
           <div class="ds-spread"><span class="ds-kicker">${icone(item?"bag":cond?"shield":e.grupo==="Traço de alma"?"spark":"book")}${dsH(e.grupo)}</span>
@@ -7279,7 +7431,8 @@
       } else {
         const descricao=[["Energia",e.energia],["Classificação",e.classe],["Execução",e.execucao],["Alcance",e.alcance],["Alvo",e.alvo],["Área",e.area],["Duração",e.duracao],["Resistência",e.resistencia],["DT de Energia",e.dtEnergia]]
           .filter(([,v])=>v).map(([k,v])=>k+": "+v).join(" · ");
-        const h=normalizarHabilidade({...base,desc:normalizarDescricaoHabilidade(e.desc||"",e)||descricao,categoria:e.categoria||"Especial",
+        const desc = e.grupo === "Habilidade" ? e.desc : normalizarDescricaoHabilidade(e.desc || "", e) || descricao;
+        const h=normalizarHabilidade({...base,desc,categoria:e.categoria||"Especial",
           energia:e.energia||((e.energias||[]).join(" · ")),energias:Array.isArray(e.energias)?[...e.energias]:[],bonusRecursosMaximos:e.bonusRecursosMaximos?{...e.bonusRecursosMaximos}:null,classe:e.classe||"",execucao:e.execucao||"",alcance:e.alcance||"",alvo:e.alvo||"",area:e.area||"",
           duracaoTecnica:e.duracao||"",resistencia:e.resistencia||"",dtEnergia:e.dtEnergia==null?null:Number(e.dtEnergia),
           custos:e.pa?[{recurso:"aura",valor:e.pa}]:[],rolagens:e.dado?[{nome:"Efeito",dado:e.dado}]:[],
@@ -7880,10 +8033,14 @@
       async getCharacters() {
         const uid=usuarioAtual?.uid||"";
         const records=await Promise.all(Array.from({length:10},async(_,i)=>{
-          const slot=String(i+1);let ficha=(slot===String(getSlotAtual())?fichasSlots?.[slot]:null)||null;
+          const slot=String(i+1);
+          const sequencia = sequenciaSalvamentoLocal.get(slot);
+          const leituraValida = () => sequenciaSalvamentoLocal.get(slot) === sequencia && (usuarioAtual?.uid || "") === uid;
+          let ficha = slot === getSlotAtual() && !fichasSlots[slot]?.slotVazio ? fichasSlots[slot] : null;
           if(uid&&!ficha){
             try{const snap=await getRefFicha(uid,slot).once("value");if(snap.exists())ficha=snap.val();}catch(err){console.warn(`Não foi possível consultar o slot ${slot} na nuvem:`,err);}
           }
+          ficha = obterLimpezaLocalPendente(slot, uid, ficha) || ficha;
           if(!ficha){
             const keys=[getChaveSlot(slot,uid||undefined),getChaveLegadaSlot(slot)];
             for(const key of [...new Set(keys)]){try{const raw=localStorage.getItem(key);if(raw){ficha=JSON.parse(raw);if(ficha)break;}}catch(err){console.warn(`Ficha local inválida no ${key}:`,err);}}
@@ -7891,8 +8048,16 @@
           ficha=ficha&&typeof ficha==="object"?ficha:{};
           if(Object.keys(ficha).length){
             try { ficha=await hidratarMidiasFicha(ficha); } catch(err) { console.warn("Não foi possível recuperar as imagens da ficha",err); }
-            fichasSlots[slot]=ficha;
-            if(uid){try{const compacta=await externalizarMidiasFicha(ficha,"local",uid,slot);localStorage.setItem(getChaveSlot(slot,uid),JSON.stringify(compacta));}catch(err){console.warn("Não foi possível atualizar o cache local do slot "+slot,err);}}
+            if (leituraValida()) {
+              fichasSlots[slot] = ficha;
+              if (uid) {
+                try {
+                  const compacta = await externalizarMidiasFicha(ficha, "local", uid, slot);
+                  if (leituraValida()) localStorage.setItem(getChaveSlot(slot, uid), JSON.stringify(compacta));
+                } catch (err) { console.warn("Não foi possível atualizar o cache local do slot " + slot, err); }
+              }
+            }
+            if (!leituraValida()) ficha = fichasSlots[slot] || {};
           }
           const nome=String(ficha.nome||"").trim(),avatar=ficha.imagem||ficha.avatarMiniatura||"";
           const hasData=!!(nome||ficha.jogador||avatar||ficha.historia||ficha.descricao||(Array.isArray(ficha.habilidades)&&ficha.habilidades.length)||(Array.isArray(ficha.inventario)&&ficha.inventario.length));
@@ -8387,7 +8552,7 @@
   }
   window.dsacCalcularBonusRecursosMaximos=getAutomaticResourceBonuses;
 
-  window.recalcularVidaSanidade = function(){
+  window.recalcularVidaSanidade = function(salvar = true){
     const level=getLevel(), cor=attributeMod("COR"), men=attributeMod("MEN"), alma=attributeMod("ALMA");
     const autoMax=getAutomaticResourceBonuses(window.montarDadosFicha?.()||{});
     const bonuses=[
@@ -8412,7 +8577,7 @@
       window.atualizarRecurso?.(id,false);
     });
     window.recalcularDeslocamento?.();
-    window.salvarFichaManual?.();
+    if (salvar) window.salvarFichaManual?.();
   };
 
   window.recalcularDeslocamento = function(){
@@ -8599,7 +8764,7 @@
     window.dsacInvestigation.scene ||= {energizedUsed:false,energizedActive:false};
     window.currentTracosAlma=Array.isArray(normalized.tracosAlma)?normalized.tracosAlma:[];
     // A ficha nova, sem valores de recursos salvos, começa preenchida com os máximos calculados.
-    window.recalcularVidaSanidade?.();
+    window.recalcularVidaSanidade?.(false);
     if(!hasLife)$("vida").value=$("vida").max;
     if(!hasSanity)$("sanidade").value=$("sanidade").max;
     if(!hasAura)$("aura").value=$("aura").max;
@@ -9301,7 +9466,7 @@
       window.dsacInvestigation=window.dsacInvestigation||{pontos:[],log:[],balance:null,lock:null,timers:{},poison:null,scene:{energizedUsed:false,energizedActive:false}};
       window.dsacInvestigation.scene ||= {energizedUsed:false,energizedActive:false};
       window.renderTraits();window.renderInvestigation();window.renderTurnTracker();refreshProgress();
-      window.recalcularVidaSanidade();window.atualizarDT();window.atualizarBloqueio();window.recalcularDeslocamento();
+      window.recalcularVidaSanidade(false);window.atualizarDT();window.atualizarBloqueio();window.recalcularDeslocamento();
       if($("dsacClueSkill"))$("dsacClueSkill").addEventListener("change",()=>{});
       // Record the saved state whenever the new character identity fields change.
       ["raca","energiaTipo"].forEach(id=>$(id)?.addEventListener("input",()=>window.salvarFichaManual?.()));
@@ -9519,8 +9684,6 @@
   let affinities=[];
   let notes=[];
   let activeNoteId=null;
-  let noteSaveTimer=null;
-  let loading=false;
 
   function renderAffinities(){
     const root=$("dsacAffinityList"),select=$("dsacAffinityElement");if(!root)return;
@@ -9544,39 +9707,49 @@
   }
   function getActiveNote(){return notes.find(n=>n.id===activeNoteId)||notes[0]||null;}
   function syncFormToNote(){
-    if(loading)return;
-    let note=getActiveNote();if(!note)return;
-    note.categoria=$("categoriaNota")?.value||"geral";
-    note.titulo=$("tituloNota")?.value||"";
-    note.texto=$("textoAnotacao")?.value||"";
-    note.tema=$("temaNota")?.value||"dark";
-    renderNoteSelect();renderNotesPreview();
+    const note=getActiveNote();
+    if(!note)return;
+    note.categoria=$("categoriaNota").value||"geral";
+    note.titulo=$("tituloNota").value;
+    note.texto=$("textoAnotacao").value;
+    note.tema=$("temaNota").value||"dark";
   }
   function fillNoteForm(note){
-    loading=true;
     $("categoriaNota").value=note?.categoria||"geral";
     $("tituloNota").value=note?.titulo||"";
     $("textoAnotacao").value=note?.texto||"";
     $("temaNota").value=note?.tema||"dark";
     if(typeof window.mudarFundoNotas==="function")window.mudarFundoNotas(note?.tema||"dark",false);
     else {const t=$("textoAnotacao");t?.classList.remove("notas-tema-dark","notas-tema-grey","notas-tema-white");t?.classList.add("notas-tema-"+(note?.tema||"dark"));}
-    loading=false;
-    renderNoteSelect();renderNotesPreview();
+    renderNotesPreview();
   }
+  function noteLabel(note,index){return note.titulo.trim()||`Anotação ${index+1}`;}
   function renderNoteSelect(){
-    const select=$("dsacNoteSelect");if(!select)return;
-    select.innerHTML=notes.map((n,i)=>`<option value="${n.id}">${(n.titulo.trim()||`Anotação ${i+1}`).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</option>`).join("");
-    select.disabled=!notes.length;if(activeNoteId)select.value=activeNoteId;
-    $("dsacNoteEditor")?.toggleAttribute("hidden",!notes.length);
-    $("dsacNotesEmpty")?.toggleAttribute("hidden",!!notes.length);
-    $("dsacDeleteNote")?.toggleAttribute("disabled",!notes.length);
+    const select=$("dsacNoteSelect");
+    select.replaceChildren(...notes.map((note,index)=>new Option(noteLabel(note,index),note.id)));
+    select.disabled=!notes.length;
+    if(activeNoteId)select.value=activeNoteId;
+    $("dsacNoteEditor").hidden=!notes.length;
+    $("dsacNotesEmpty").hidden=!!notes.length;
+    $("dsacDeleteNote").disabled=!notes.length;
+  }
+  function selectNote(id){
+    activeNoteId=id;
+    $("dsacNoteSelect").value=id||"";
+    fillNoteForm(getActiveNote());
+  }
+  function addNote(){
+    syncFormToNote();
+    const note={id:uid(),categoria:"geral",titulo:"",texto:"",tema:"dark"};
+    notes.push(note);
+    renderNoteSelect();
+    selectNote(note.id);
   }
   function renderNotesPreview(){
     const root=$("notesPreview");if(!root)return;
     if(!notes.length){root.textContent="Nenhuma anotação registrada.";return;}
     root.innerHTML=notes.map((n,i)=>`<div class="notes-preview-entry"><strong>${(n.titulo.trim()||`Anotação ${i+1}`).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}</strong><small>${({geral:"Geral",missoes:"Missões/Quests",pistas:"Pistas e Lore",npcs:"NPCs/Contatos"}[n.categoria]||"Geral")}</small><div>${(n.texto||"").slice(0,220).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}${n.texto.length>220?"…":""}</div></div>`).join("");
   }
-  function scheduleNoteSave(){clearTimeout(noteSaveTimer);noteSaveTimer=setTimeout(()=>{syncFormToNote();window.salvarFichaManual?.();},350);}
   function saveNotesAndClose(){
     syncFormToNote();window.salvarFichaManual?.(false);
     const modal=$("modalNotas");
@@ -9585,38 +9758,65 @@
     window.atualizarResumoProfissional?.();renderNotesPreview();
   }
   function openNotes(){
-    syncFormToNote();
-    if(!notes.length){const n={id:uid(),categoria:"geral",titulo:"",texto:"",tema:"dark"};notes.push(n);activeNoteId=n.id;}
-    if(!getActiveNote())activeNoteId=notes[0].id;
-    fillNoteForm(getActiveNote());
+    if(notes.length)selectNote(getActiveNote().id);
+    else addNote();
     const modal=$("modalNotas");
     if(typeof window.abrirModalAcessivel==="function")window.abrirModalAcessivel(modal,"tituloNota");
     else {modal.hidden=false;modal.style.display="flex";document.body.style.overflow="hidden";}
-    renderNoteSelect();
   }
   function loadState(ficha={}){
     affinities=normalizeAffinities(ficha.afinidades);
     notes=normalizeNotes(ficha.notasLista,ficha.notas);
     activeNoteId=notes.some(n=>n.id===ficha.notaAtivaId)?ficha.notaAtivaId:(notes[0]?.id||null);
     renderAffinities();
-    if(getActiveNote())fillNoteForm(getActiveNote());
-    else fillNoteForm(null);
-    renderNoteSelect();renderNotesPreview();
+    renderNoteSelect();
+    fillNoteForm(getActiveNote());
   }
   document.addEventListener("click",ev=>{
     const add=ev.target.closest("#dsacAddAffinity");
     if(add){const elemento=$("dsacAffinityElement")?.value,nivel=$("dsacAffinityLevel")?.value||"Média";if(!elements.includes(elemento)||affinities.some(a=>a.elemento===elemento))return;affinities.push({elemento,nivel});renderAffinities();window.salvarFichaManual?.();return;}
     const remove=ev.target.closest("[data-remove-affinity]");
     if(remove){affinities=affinities.filter(a=>a.elemento!==remove.dataset.removeAffinity);renderAffinities();window.salvarFichaManual?.();return;}
-    if(ev.target.closest("#dsacNewNote")){syncFormToNote();const n={id:uid(),categoria:"geral",titulo:"",texto:"",tema:"dark"};notes.push(n);activeNoteId=n.id;fillNoteForm(n);window.salvarFichaManual?.();return;}
-    if(ev.target.closest("#dsacDeleteNote")){const n=getActiveNote();if(!n)return;if(!confirm(`Excluir a anotação “${n.titulo||"sem título"}”?`))return;notes=notes.filter(x=>x.id!==n.id);activeNoteId=notes[0]?.id||null;fillNoteForm(getActiveNote());window.salvarFichaManual?.();return;}
+    if(ev.target.closest("#dsacNewNote")){
+      addNote();
+      window.salvarFichaManual?.();
+      $("tituloNota").focus();
+      return;
+    }
+    if(ev.target.closest("#dsacDeleteNote")){
+      const note=getActiveNote();
+      if(!note||!confirm(`Excluir a anotação “${note.titulo||"sem título"}”?`))return;
+      notes=notes.filter(item=>item.id!==note.id);
+      renderNoteSelect();
+      selectNote(notes[0]?.id||null);
+      window.salvarFichaManual?.();
+    }
   });
   document.addEventListener("change",ev=>{
     if(ev.target.matches("[data-affinity-level]")){const a=affinities.find(x=>x.elemento===ev.target.dataset.affinityLevel);if(a){a.nivel=ev.target.value;window.salvarFichaManual?.();}}
-    if(ev.target.id==="dsacNoteSelect"){const selectedNoteId=ev.target.value;syncFormToNote();activeNoteId=selectedNoteId;fillNoteForm(getActiveNote());window.salvarFichaManual?.();}
-    if(["categoriaNota","temaNota"].includes(ev.target.id)){syncFormToNote();if(ev.target.id==="temaNota"&&typeof window.mudarFundoNotas==="function")window.mudarFundoNotas(ev.target.value,false);scheduleNoteSave();}
+    if(ev.target.id==="dsacNoteSelect"){
+      const id=ev.target.value;
+      if(!notes.some(note=>note.id===id)||id===activeNoteId)return;
+      syncFormToNote();
+      selectNote(id);
+      window.salvarFichaManual?.();
+      return;
+    }
+    if(["categoriaNota","temaNota"].includes(ev.target.id)){
+      if(ev.target.id==="temaNota")window.mudarFundoNotas(ev.target.value,false);
+      window.salvarFichaManual?.();
+    }
   });
-  document.addEventListener("input",ev=>{if(["tituloNota","textoAnotacao"].includes(ev.target.id))scheduleNoteSave();});
+  document.addEventListener("input",ev=>{
+    const id=ev.target.id;
+    if(id!=="tituloNota"&&id!=="textoAnotacao")return;
+    if(id==="tituloNota"){
+      const select=$("dsacNoteSelect");
+      const option=select.selectedOptions[0];
+      if(option)option.textContent=ev.target.value.trim()||`Anotação ${select.selectedIndex+1}`;
+    }
+    window.salvarFichaManual?.();
+  });
   // Handle notebook buttons before the legacy single-note click dispatcher.
   document.addEventListener("click",ev=>{
     const btn=ev.target.closest('[data-action="open-notes"],[data-action="close-notes"],[data-action="save-notes"]');
@@ -9651,10 +9851,10 @@
   const oldApply=window.aplicarDadosNaFicha;
   if(typeof oldApply==="function")window.aplicarDadosNaFicha=function(ficha){oldApply(ficha);loadState(ficha||{});};
   const oldClear=window.limparFicha;
-  if(typeof oldClear==="function")window.limparFicha=function(){oldClear();affinities=[];notes=[];activeNoteId=null;renderAffinities();fillNoteForm(null);};
+  if(typeof oldClear==="function")window.limparFicha=function(){oldClear();loadState();};
   window.dsacObterAfinidades=()=>affinities.map(a=>({...a}));
   window.dsacObterAnotacoes=()=>notes.map(n=>({...n}));
-  document.addEventListener("DOMContentLoaded",()=>{renderAffinities();renderNotesPreview();});
+  document.addEventListener("DOMContentLoaded",()=>{renderAffinities();renderNoteSelect();renderNotesPreview();});
 })();
 </script>
 <script id="dsac-final-enhancements">
@@ -9722,7 +9922,7 @@
         const trait = LIVRO_DSAC.find(item => item.id === id);
         if (trait) trait.desc = desc;
       });
-      const additions = [{"id": "dsac-habilidade-manipulacao-v2", "grupo": "Habilidade", "nome": "Manipulação", "categoria": "Controle", "desc": "Execução: Padrão\nAlvo: 1 objeto ou 1 ser\nAlcance: Curto\nDuração: Sustentada\nResistência: Teste oposto de Agilidade ou Luta para alvos vivos ou objetos empunhados\nEnergia Base: Chi ou Mana\nDT Energia: 12\nCusto base: 2 PA\n\nVocê projeta sua energia sobre algo ao seu alcance, exercendo influência sobre sua posição e movimento. A técnica permite manipular objetos à distância e interferir diretamente nos movimentos de outros seres. Ações que precisariam de toque agora podem ser realizadas em alcance Curto.\n\nMANIPULAÇÃO TELECINÉTICA\nVocê pode controlar um objeto desimpedido de tamanho médio ou menor, movimentando-o em até 6 metros por rodada. É possível realizar ações simples com ele, como abrir portas, puxar alavancas, recolher objetos, mover obstáculos leves ou mantê-lo suspenso.\n\nVocê também pode tentar manipular um ser vivo ou um objeto que esteja sendo segurado por alguém. Nesse caso, o alvo pode resistir com um teste: role sua Energia contra a Agilidade ou Luta do alvo (ele escolhe). Se você vencer o teste oposto, escolha um dos efeitos:\n• Usurpar: o alvo deixa cair um objeto que esteja segurando. O objeto cai em um espaço adjacente ao alvo.\n• Deslocar: você empurra ou puxa o alvo em até 1 quadrado (1,5 m).\n\nEnquanto mantiver a técnica, você pode continuar manipulando o objeto com seu deslocamento. Para manter a habilidade ativa, gaste 1 PA como ação livre no início de cada turno.\n\n[CHI] PRESSÃO ESPIRITUAL\nA DT de Energia muda para 14. Quando vencer o teste oposto contra um ser vivo, considere os mesmos efeitos da manobra de combate Empurrar (para Deslocar) ou Desarmar (para Usurpar).\nClassificação: Adaptativo e Ofensivo.\n\n[MANA] MÃOS ESPECTRAIS\nAlém do normal, você pode controlar até dois objetos pequenos simultaneamente, ou um objeto de tamanho médio. Ao usar Usurpar, em vez de o item cair no chão, você pode segurar o item com suas Mãos Espectrais. A DT de Energia muda para 16.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-materializacao-v2", "grupo": "Habilidade", "nome": "Materialização", "categoria": "Criação", "desc": "Execução: Bônus\nAlvo: 1 espaço desocupado\nAlcance: Pessoal\nDuração: Cena\nÁrea: Variável, conforme o objeto detonado\nEnergia base: Chi ou Mana\nDT Energia: Varia\nCusto: Varia\n\nVocê molda sua energia e a transforma em matéria temporária, criando objetos que podem ser utilizados para diferentes finalidades. As criações permanecem até o final da cena, serem destruídas, detonadas, desfeitas por você ou até que fique inconsciente.\n\nMOLDAGEM\nVocê pode manter até 3 objetos materializados simultaneamente. Os objetos surgem em espaços adjacentes a você e precisam possuir uma estrutura que você consiga compreender. Eles podem ser utilizados como ferramentas, armas ou obstáculos comuns, mas não recebem propriedades especiais, efeitos sobrenaturais ou características de itens únicos. Você pode deslocar um objeto criado em até 6 metros utilizando seu deslocamento. Além disso, pode detoná-lo como ação livre, respeitando o limite de uma detonação por rodada. Quando um objeto explode, todos os seres na área podem realizar um teste de Reflexos contra sua DT de Habilidades para reduzir o dano à metade.\n\nPEQUENO\nPermite criar objetos pequenos e simples, como facas, soqueiras e ferramentas pequenas. Custa 1 PA, exige DT 12 de Energia e causa 2d6 de dano em uma explosão com raio de 1,5 m.\n\nMÉDIO\nPermite criar objetos de tamanho médio, como espadas, escudos, arcos e ferramentas maiores. Custa 2 PA, exige DT 16 de Energia e causa 3d6 de dano em uma explosão com raio de 1,5 m.\n\nGRANDE\nPermite criar objetos maiores e estruturas simples, como barricadas e mecanismos. Custa 3 PA, exige DT 20 de Energia e causa 4d6 de dano em uma explosão com raio de 3 m.\n\nENORME\nPermite criar objetos volumosos, estruturas de até 3 metros e objetos de grande porte. Custa 4 PA, exige DT 26 de Energia e causa 6d6 de dano em uma explosão com raio de 3 m.\n\n[CHI] ESCULTURA DE CHI\nVocê molda seu Chi de maneira instintiva, criando objetos densos e carregados de energia. O custo de cada categoria aumenta em +1 PA, mas as explosões causam +1d6 de dano. O objeto continua surgindo em um espaço adjacente a você.\nClassificação: Ofensivo, Defensivo e Adaptativo.\n\n[MANA] CONJURAÇÃO MATERIAL\nVocê utiliza fórmulas arcanas para estruturar a Mana e materializar objetos com maior precisão. O alcance de criação muda para Curto, permitindo que os objetos surjam em qualquer espaço desocupado. O custo de cada categoria diminui em 1 PA, mas a DT de Energia aumenta em +2 para cada objeto.\nClassificação: Alquimia."}, {"id": "dsac-habilidade-criacao-v2", "grupo": "Habilidade", "nome": "Criação", "categoria": "Invocação", "desc": "Execução: Padrão\nAlcance: Curto\nDuração: Sustentada\nEnergia base: Chi ou Mana\nDT Energia: 18\nCusto base: 4 PA\nPré-requisitos: Nível 2 e Materialização. O acesso concedido pelo traço Criador dispensa o pré-requisito de Materialização.\n\nVocê utiliza sua energia para criar uma forma de vida ou manifestação autônoma, capaz de obedecer a comandos e agir independentemente de você. A criação manifesta características relacionadas à natureza da energia utilizada e à personalidade de seu criador.\n\nCRIAÇÃO AUTÔNOMA\nVocê pode manter apenas uma criação ativa por vez. Ela possui as seguintes características:\n• PV: Alma + Energia + 3 × seu nível.\n• Deslocamento: 6 metros.\n• Dano: 2d6.\n• Ações: 1 ação por rodada.\n\nA criação age imediatamente após o seu turno. Para determinar seu comportamento, você pode utilizar uma ação bônus para emitir uma ordem. Ela é capaz de realizar as seguintes ações:\n• Atacar: a criação se desloca até seu alvo e realiza um ataque utilizando seu teste de Energia. Em caso de acerto, causa 2d6 de dano de energia. A cada 3 níveis acima do nível 2, o dano aumenta em +1d6.\n• Proteger: a criação se aproxima de um aliado e o protege. Até o início do seu próximo turno, o primeiro ataque direcionado àquele aliado pode ser interceptado pela criação, que recebe o dano em seu lugar.\n• Auxiliar: a criação realiza uma tarefa simples, como transportar objetos, abrir passagens desimpedidas ou ajudar em alguma atividade que não exija capacidades que ela não possua.\n\nCaso não consiga ou decida não pagar o custo da sustentação da habilidade, sua criação desaparece. A criatura precisa permanecer em alcance Curto para ser controlada.\n\n[CHI] MANIFESTAÇÃO VIVA\nMuda o custo para 4 PA. A criatura tem Alma + Energia + 5 × seu nível PV e dano inicial de 2d8. A cada 3 níveis acima do nível 2, o dano aumenta em +1d8. A DT de Energia permanece 18.\nClassificação: Ofensivo, Defensivo, Locomotivo e Adaptativo.\n\n[MANA] AUTÔMATO ARCANO\nVocê utiliza cálculos e estruturas mágicas para criar uma manifestação artificial. Muda o custo para 3 PA. Seu alcance de criação aumenta para Médio. A DT de Energia muda para 20.\nClassificação: Alquimia e Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-perturbacao-v2", "grupo": "Habilidade", "nome": "Perturbação", "categoria": "Mental", "desc": "Execução: Padrão\nAlvo: 1 ser\nAlcance: Curto\nDuração: Instantânea\nResistência: Vontade reduz o dano à metade\nEnergia base: Chi ou Mana\nDT Energia: 14\nCusto base: 3 PA\n\nVocê interfere no funcionamento mental de seu alvo, utilizando sua energia para provocar uma perturbação nos pensamentos, nas emoções e na percepção. A manifestação pode despertar lembranças dolorosas, induzir pensamentos negativos ou desestabilizar sua concentração.\n\nPERTURBAÇÃO MENTAL\nPor 3 PA, cause 1d6 de dano mental ao alvo, reduzindo seus Pontos de Sanidade. O alvo pode realizar um teste de Vontade contra sua DT de Habilidades para receber apenas metade do dano.\n\nA cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d6 de dano mental.\n\n[CHI] PRESSÃO PSÍQUICA\nVocê utiliza a densidade do Chi para provocar uma sobrecarga mental violenta, atingindo diretamente a estabilidade psíquica do alvo. Por 3 PA, o dano muda de 1d6 para 1d8. A cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d8 de dano mental.\nClassificação: Ofensivo e Adaptativo.\n\n[MANA] DISSONÂNCIA ARCANA\nVocê utiliza a Mana para interferir na organização dos pensamentos do alvo, provocando uma desarmonia cognitiva. Por 2 PA, cause 1d6 de dano mental. A DT de Energia muda para 16. Caso o alvo falhe no teste de Vontade, além de receber o dano completo, fica Assustado até o início do seu próximo turno. Caso seja bem-sucedido, recebe metade do dano e não sofre a condição.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-mentalizar-ilusao-v2", "grupo": "Habilidade", "nome": "Mentalizar Ilusão", "categoria": "Controle", "desc": "Execução: Bônus\nAlvo: Até 3 seres na área\nÁrea: Círculo de raio 4,5 m\nAlcance: Curto\nDuração: Sustentada\nResistência: Vontade desacredita\nEnergia base: Chi ou Mana\nDT Energia: 16\nCusto base: 3 PA\n\nVocê utiliza sua energia para criar uma ilusão capaz de interferir na percepção dos seres ao seu redor. A manifestação pode assumir diferentes formas, incluindo imagens, sons e falsas presenças, confundindo aqueles que não conseguem identificar a natureza ilusória do fenômeno.\n\nILUSÃO SENSORIAL\nCrie uma ilusão dentro da área especificada. Os seres afetados precisam realizar um teste de Vontade contra sua DT de Habilidades. Os alvos que falharem ficam Ofuscados enquanto permanecerem sob o efeito da ilusão. Um alvo que obtiver sucesso consegue desacreditar da manifestação e não sofre seus efeitos durante aquela utilização. A ilusão pode apresentar elementos visuais e sonoros, mas não pode causar dano real, movimentar objetos físicos ou produzir efeitos que não sejam perceptivos. Enquanto mantiver a habilidade, gaste 1 PA como ação livre no início de cada turno. Caso o alvo consiga desacreditar da ilusão, ela deixa de afetá-lo, mas continua funcionando normalmente contra os demais.\n\n[CHI] MIRAGEM INSTINTIVA\nVocê utiliza o Chi para distorcer a percepção dos seres próximos, criando falsas imagens dos seus movimentos e da sua presença. Por 3 PA, a área passa a ser um círculo de raio 3 m centrado em você. A DT de Energia muda para 14. Os alvos que falharem no teste de Vontade ficam Ofuscados até o início do seu próximo turno, mesmo que deixem a área da ilusão. A técnica não cria imagens complexas de locais ou criaturas distantes; sua força está em confundir a percepção imediata dos adversários.\nClassificação: Adaptativo.\n\n[MANA] FANTASMAGORIA ARCANA\nVocê constrói uma ilusão por meio de uma estrutura mágica precisa, projetando-a em um espaço dentro do alcance. Por 2 PA, você pode criar uma manifestação visual e sonora mais elaborada, como uma criatura, uma pessoa, uma passagem ou uma alteração aparente no ambiente. A DT de Energia muda para 18. A ilusão pode ser criada em qualquer ponto dentro do alcance Curto, mantendo o raio de 4,5 m. Os alvos que falharem ficam Ofuscados enquanto permanecerem na área e a habilidade continuar sustentada.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-espaco-mental-v2", "grupo": "Habilidade", "nome": "Espaço Mental", "categoria": "Suporte", "desc": "Execução: Interlúdio (Treinamento)\nAlvo: Você\nAlcance: Pessoal\nDuração: Instantânea\nEnergia base: Chi ou Mana\nDT Energia: 18\n\nVocê mergulha em um espaço mental construído por sua própria energia, afastando-se momentaneamente da realidade e simulando experiências que fortalecem seu corpo, sua mente ou sua alma. Ao retornar, você carrega consigo os benefícios do treinamento realizado nesse espaço.\n\nTREINAMENTO MENTAL\nDurante uma ação de Treinamento em uma cena de Interlúdio, você pode tentar utilizar esta habilidade. Você precisa realizar um teste de Energia contra a DT indicada. É permitida apenas uma tentativa por ação de Treinamento. Caso obtenha sucesso, recebe o efeito correspondente à manifestação de sua energia. Caso falhe, você ainda recebe o benefício normal da ação de Treinamento, mas não recebe os benefícios adicionais desta habilidade.\n\n[CHI] SIMULAÇÃO DE COMBATE\nVocê utiliza seu Chi para construir uma representação de si mesmo ou de um inimigo em seu espaço mental, simulando um treinamento físico e estratégico. Ao obter sucesso no teste, recupere 2 PV e 2 PA para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Corpo à sua escolha antes da próxima cena de Interlúdio. Caso escolha simular um inimigo específico, você também recebe um bônus no próximo teste realizado contra ele:\n• Conhecimento superficial: conhece apenas o conceito das habilidades ou ouviu relatos sobre o alvo. Recebe +1 no teste.\n• Conhecimento prático: já enfrentou o inimigo e foi afetado por suas habilidades. Recebe +2 no teste.\n• Conhecimento aprofundado: conhece muito bem as capacidades do inimigo. Recebe +2 no teste e Vantagem na rolagem.\nEsses bônus são aplicados somente ao primeiro teste realizado contra o inimigo escolhido.\nClassificação: Adaptativo.\n\n[MANA] REFÚGIO MENTAL\nVocê utiliza a Mana para construir um ambiente mental organizado e tranquilo, permitindo que sua consciência processe experiências, elimine pensamentos conturbados e se fortaleça. Ao obter sucesso no teste, recupere 2 PV e 2 PS para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Mente ou Alma à sua escolha antes da próxima cena de Interlúdio. Por fim, até o final da próxima cena, o primeiro dano mental que receber é reduzido à metade.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-modificar-corpo-v2", "grupo": "Habilidade", "nome": "Modificar Corpo", "categoria": "Transformação", "desc": "Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Variável\nClassificação: Adaptativa\nPré-requisito: Nível 2. Efeitos sustentados custam 1 PA por turno para manter.\n\nVocê altera seu corpo para desenvolver mutações temporárias, escolhendo uma por vez.\n\nCOMBATE PREDATÓRIO\nVocê recebe +2 em Luta.\nChi: custa 3 PA e causa +1d6 de dano no primeiro ataque corpo a corpo de cada rodada.\nMana: custa 1 PA, DT 16.\n\nARMAMENTO NATURAL\nCusta 3 PA, DT 16 e exige Corpo 5. Seus ataques desarmados causam +1d6 de dano e podem causar dano de Impacto, Corte ou Perfuração. Uma vez por rodada, ao usar Agredir, você pode realizar um ataque desarmado adicional com -2 em Luta, sem acumular com outros ataques adicionais.\nChi: custa 4 PA e aumenta o bônus de dano para +1d8.\nMana: custa 2 PA, DT 18; não concede ataque adicional, mas permite alterar o tipo de dano entre Impacto, Corte e Perfuração.\n\nMUTAÇÃO DEFENSIVA\nCusta 3 PA, DT 16 e exige Corpo 5. Você recebe RD 2 contra danos de Impacto, Corte e Perfuração.\nChi: custa 4 PA e aumenta a RD para 3.\nMana: custa 2 PA, DT 18; além da RD 2, reduz em 2 o primeiro dano físico recebido a cada rodada.\n\nADAPTAÇÃO LOCOMOTIVA\nCusta 2 PA, DT 12 e exige Corpo 3. Você recebe +1 quadrado de deslocamento e +2 em testes de Agilidade.\nChi: custa 3 PA e aumenta o deslocamento para +2 quadrados.\nMana: custa 1 PA, DT 16; mantém os bônus e ignora penalidades de deslocamento causadas por terrenos menores.\n\nMUDAR APARÊNCIA\nCusta 2 PA, DT 10 e exige Mente 3. Você altera sua aparência e recebe +2 em Enganação até o fim da cena, sem adquirir memórias ou conhecimentos da pessoa imitada. Continua o mesmo para Chi ou Mana."}];
+      const additions = [{"id": "dsac-habilidade-manipulacao-v2", "grupo": "Habilidade", "nome": "Manipulação", "categoria": "Controle", "desc": "Execução: Padrão\nAlvo: 1 objeto ou 1 ser\nAlcance: Curto\nDuração: Sustentada\nResistência: Teste oposto de Agilidade ou Luta para alvos vivos ou objetos empunhados\nEnergia base: CHI ou MANA\nDT Energia: 12\nCusto base: 2 PA\n\nVocê projeta sua energia sobre algo ao seu alcance, exercendo influência sobre sua posição e movimento. A técnica permite manipular objetos à distância e interferir diretamente nos movimentos de outros seres. Ações que precisariam de toque agora podem ser realizadas em alcance Curto.\n\nMANIPULAÇÃO TELECINÉTICA\nVocê pode controlar um objeto desimpedido de tamanho médio ou menor, movimentando-o em até 6 metros por rodada. É possível realizar ações simples com ele, como abrir portas, puxar alavancas, recolher objetos, mover obstáculos leves ou mantê-lo suspenso.\n\nVocê também pode tentar manipular um ser vivo ou um objeto que esteja sendo segurado por alguém. Nesse caso, o alvo pode resistir com um teste: role sua Energia contra a Agilidade ou Luta do alvo (ele escolhe). Se você vencer o teste oposto, escolha um dos efeitos:\n• Usurpar: o alvo deixa cair um objeto que esteja segurando. O objeto cai em um espaço adjacente ao alvo.\n• Deslocar: você empurra ou puxa o alvo em até 1 quadrado (1,5 m).\n\nEnquanto mantiver a técnica, você pode continuar manipulando o objeto com seu deslocamento. Para manter a habilidade ativa, gaste 1 PA como ação livre no início de cada turno.\n\n[CHI] Pressão Espiritual: A DT de Energia muda para 14. Quando vencer o teste oposto contra um ser vivo, considere os mesmos efeitos da manobra de combate Empurrar (para Deslocar) ou Desarmar (para Usurpar).\nClassificação: Adaptativo e Ofensivo.\n\n[MANA] Mãos Espectrais: Além do normal, você pode controlar até dois objetos pequenos simultaneamente, ou um objeto de tamanho médio. Ao usar Usurpar, em vez de o item cair no chão, você pode segurar o item com suas Mãos Espectrais. A DT de Energia muda para 16.\nClassificação: Magia Refinada (Bruxaria).", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-materializacao-v2", "grupo": "Habilidade", "nome": "Materialização", "categoria": "Criação", "desc": "Execução: Bônus\nAlvo: 1 espaço desocupado\nÁrea: Variável, conforme o objeto detonado\nAlcance: Pessoal\nDuração: Cena\nEnergia base: CHI ou MANA\nDT Energia: Varia\nCusto base: Varia\n\nVocê molda sua energia e a transforma em matéria temporária, criando objetos que podem ser utilizados para diferentes finalidades. As criações permanecem até o final da cena, serem destruídas, detonadas, desfeitas por você ou até que fique inconsciente.\n\nMOLDAGEM\nVocê pode manter até 3 objetos materializados simultaneamente. Os objetos surgem em espaços adjacentes a você e precisam possuir uma estrutura que você consiga compreender. Eles podem ser utilizados como ferramentas, armas ou obstáculos comuns, mas não recebem propriedades especiais, efeitos sobrenaturais ou características de itens únicos. Você pode deslocar um objeto criado em até 6 metros utilizando seu deslocamento. Além disso, pode detoná-lo como ação livre, respeitando o limite de uma detonação por rodada. Quando um objeto explode, todos os seres na área podem realizar um teste de Reflexos contra sua DT de Habilidades para reduzir o dano à metade.\n\nPEQUENO\nPermite criar objetos pequenos e simples, como facas, soqueiras e ferramentas pequenas. Custa 1 PA, exige DT 12 de Energia e causa 2d6 de dano em uma explosão com raio de 1,5 m.\n\nMÉDIO\nPermite criar objetos de tamanho médio, como espadas, escudos, arcos e ferramentas maiores. Custa 2 PA, exige DT 16 de Energia e causa 3d6 de dano em uma explosão com raio de 1,5 m.\n\nGRANDE\nPermite criar objetos maiores e estruturas simples, como barricadas e mecanismos. Custa 3 PA, exige DT 20 de Energia e causa 4d6 de dano em uma explosão com raio de 3 m.\n\nENORME\nPermite criar objetos volumosos, estruturas de até 3 metros e objetos de grande porte. Custa 4 PA, exige DT 26 de Energia e causa 6d6 de dano em uma explosão com raio de 3 m.\n\n[CHI] Escultura de Chi: Você molda seu Chi de maneira instintiva, criando objetos densos e carregados de energia. O custo de cada categoria aumenta em +1 PA, mas as explosões causam +1d6 de dano. O objeto continua surgindo em um espaço adjacente a você.\nClassificação: Ofensivo, Defensivo e Adaptativo.\n\n[MANA] Conjuração Material: Você utiliza fórmulas arcanas para estruturar a Mana e materializar objetos com maior precisão. O alcance de criação muda para Curto, permitindo que os objetos surjam em qualquer espaço desocupado. O custo de cada categoria diminui em 1 PA, mas a DT de Energia aumenta em +2 para cada objeto.\nClassificação: Alquimia.", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-criacao-v2", "grupo": "Habilidade", "nome": "Criação", "categoria": "Invocação", "desc": "Execução: Padrão\nAlcance: Curto\nDuração: Sustentada\nEnergia base: CHI ou MANA\nDT Energia: 18\nCusto base: 4 PA\nPré-requisito: Nível 2 e Materialização. O acesso concedido pelo traço Criador dispensa o pré-requisito de Materialização.\n\nVocê utiliza sua energia para criar uma forma de vida ou manifestação autônoma, capaz de obedecer a comandos e agir independentemente de você. A criação manifesta características relacionadas à natureza da energia utilizada e à personalidade de seu criador.\n\nCRIAÇÃO AUTÔNOMA\nVocê pode manter apenas uma criação ativa por vez. Ela possui as seguintes características:\n• PV: Alma + Energia + 3 × seu nível.\n• Deslocamento: 6 metros.\n• Dano: 2d6.\n• Ações: 1 ação por rodada.\n\nA criação age imediatamente após o seu turno. Para determinar seu comportamento, você pode utilizar uma ação bônus para emitir uma ordem. Ela é capaz de realizar as seguintes ações:\n• Atacar: a criação se desloca até seu alvo e realiza um ataque utilizando seu teste de Energia. Em caso de acerto, causa 2d6 de dano de energia. A cada 3 níveis acima do nível 2, o dano aumenta em +1d6.\n• Proteger: a criação se aproxima de um aliado e o protege. Até o início do seu próximo turno, o primeiro ataque direcionado àquele aliado pode ser interceptado pela criação, que recebe o dano em seu lugar.\n• Auxiliar: a criação realiza uma tarefa simples, como transportar objetos, abrir passagens desimpedidas ou ajudar em alguma atividade que não exija capacidades que ela não possua.\n\nCaso não consiga ou decida não pagar o custo da sustentação da habilidade, sua criação desaparece. A criatura precisa permanecer em alcance Curto para ser controlada.\n\n[CHI] Manifestação Viva: Muda o custo para 4 PA. A criatura tem Alma + Energia + 5 × seu nível PV e dano inicial de 2d8. A cada 3 níveis acima do nível 2, o dano aumenta em +1d8. A DT de Energia permanece 18.\nClassificação: Ofensivo, Defensivo, Locomotivo e Adaptativo.\n\n[MANA] Autômato Arcano: Você utiliza cálculos e estruturas mágicas para criar uma manifestação artificial. Muda o custo para 3 PA. Seu alcance de criação aumenta para Médio. A DT de Energia muda para 20.\nClassificação: Alquimia e Magia Refinada (Bruxaria).", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-perturbacao-v2", "grupo": "Habilidade", "nome": "Perturbação", "categoria": "Mental", "desc": "Execução: Padrão\nAlvo: 1 ser\nAlcance: Curto\nDuração: Instantânea\nResistência: Vontade reduz o dano à metade\nEnergia base: CHI ou MANA\nDT Energia: 14\nCusto base: 3 PA\n\nVocê interfere no funcionamento mental de seu alvo, utilizando sua energia para provocar uma perturbação nos pensamentos, nas emoções e na percepção. A manifestação pode despertar lembranças dolorosas, induzir pensamentos negativos ou desestabilizar sua concentração.\n\nPERTURBAÇÃO MENTAL\nPor 3 PA, cause 1d6 de dano mental ao alvo, reduzindo seus Pontos de Sanidade. O alvo pode realizar um teste de Vontade contra sua DT de Habilidades para receber apenas metade do dano.\n\nA cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d6 de dano mental.\n\n[CHI] Pressão Psíquica: Você utiliza a densidade do Chi para provocar uma sobrecarga mental violenta, atingindo diretamente a estabilidade psíquica do alvo. Por 3 PA, o dano muda de 1d6 para 1d8. A cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d8 de dano mental.\nClassificação: Ofensivo e Adaptativo.\n\n[MANA] Dissonância Arcana: Você utiliza a Mana para interferir na organização dos pensamentos do alvo, provocando uma desarmonia cognitiva. Por 2 PA, cause 1d6 de dano mental. A DT de Energia muda para 16. Caso o alvo falhe no teste de Vontade, além de receber o dano completo, fica Assustado até o início do seu próximo turno. Caso seja bem-sucedido, recebe metade do dano e não sofre a condição.\nClassificação: Magia Refinada (Bruxaria).", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-mentalizar-ilusao-v2", "grupo": "Habilidade", "nome": "Mentalizar Ilusão", "categoria": "Controle", "desc": "Execução: Bônus\nAlvo: Até 3 seres na área\nÁrea: Círculo de raio 4,5 m\nAlcance: Curto\nDuração: Sustentada\nResistência: Vontade desacredita\nEnergia base: CHI ou MANA\nDT Energia: 16\nCusto base: 3 PA\n\nVocê utiliza sua energia para criar uma ilusão capaz de interferir na percepção dos seres ao seu redor. A manifestação pode assumir diferentes formas, incluindo imagens, sons e falsas presenças, confundindo aqueles que não conseguem identificar a natureza ilusória do fenômeno.\n\nILUSÃO SENSORIAL\nCrie uma ilusão dentro da área especificada. Os seres afetados precisam realizar um teste de Vontade contra sua DT de Habilidades. Os alvos que falharem ficam Ofuscados enquanto permanecerem sob o efeito da ilusão. Um alvo que obtiver sucesso consegue desacreditar da manifestação e não sofre seus efeitos durante aquela utilização. A ilusão pode apresentar elementos visuais e sonoros, mas não pode causar dano real, movimentar objetos físicos ou produzir efeitos que não sejam perceptivos. Enquanto mantiver a habilidade, gaste 1 PA como ação livre no início de cada turno. Caso o alvo consiga desacreditar da ilusão, ela deixa de afetá-lo, mas continua funcionando normalmente contra os demais.\n\n[CHI] Miragem Instintiva: Você utiliza o Chi para distorcer a percepção dos seres próximos, criando falsas imagens dos seus movimentos e da sua presença. Por 3 PA, a área passa a ser um círculo de raio 3 m centrado em você. A DT de Energia muda para 14. Os alvos que falharem no teste de Vontade ficam Ofuscados até o início do seu próximo turno, mesmo que deixem a área da ilusão. A técnica não cria imagens complexas de locais ou criaturas distantes; sua força está em confundir a percepção imediata dos adversários.\nClassificação: Adaptativo.\n\n[MANA] Fantasmagoria Arcana: Você constrói uma ilusão por meio de uma estrutura mágica precisa, projetando-a em um espaço dentro do alcance. Por 2 PA, você pode criar uma manifestação visual e sonora mais elaborada, como uma criatura, uma pessoa, uma passagem ou uma alteração aparente no ambiente. A DT de Energia muda para 18. A ilusão pode ser criada em qualquer ponto dentro do alcance Curto, mantendo o raio de 4,5 m. Os alvos que falharem ficam Ofuscados enquanto permanecerem na área e a habilidade continuar sustentada.\nClassificação: Magia Refinada (Bruxaria).", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-espaco-mental-v2", "grupo": "Habilidade", "nome": "Espaço Mental", "categoria": "Suporte", "desc": "Execução: Interlúdio (Treinamento)\nAlvo: Você\nAlcance: Pessoal\nDuração: Instantânea\nEnergia base: CHI ou MANA\nDT Energia: 18\n\nVocê mergulha em um espaço mental construído por sua própria energia, afastando-se momentaneamente da realidade e simulando experiências que fortalecem seu corpo, sua mente ou sua alma. Ao retornar, você carrega consigo os benefícios do treinamento realizado nesse espaço.\n\nTREINAMENTO MENTAL\nDurante uma ação de Treinamento em uma cena de Interlúdio, você pode tentar utilizar esta habilidade. Você precisa realizar um teste de Energia contra a DT indicada. É permitida apenas uma tentativa por ação de Treinamento. Caso obtenha sucesso, recebe o efeito correspondente à manifestação de sua energia. Caso falhe, você ainda recebe o benefício normal da ação de Treinamento, mas não recebe os benefícios adicionais desta habilidade.\n\n[CHI] Simulação de Combate: Você utiliza seu Chi para construir uma representação de si mesmo ou de um inimigo em seu espaço mental, simulando um treinamento físico e estratégico. Ao obter sucesso no teste, recupere 2 PV e 2 PA para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Corpo à sua escolha antes da próxima cena de Interlúdio. Caso escolha simular um inimigo específico, você também recebe um bônus no próximo teste realizado contra ele:\n• Conhecimento superficial: conhece apenas o conceito das habilidades ou ouviu relatos sobre o alvo. Recebe +1 no teste.\n• Conhecimento prático: já enfrentou o inimigo e foi afetado por suas habilidades. Recebe +2 no teste.\n• Conhecimento aprofundado: conhece muito bem as capacidades do inimigo. Recebe +2 no teste e Vantagem na rolagem.\nEsses bônus são aplicados somente ao primeiro teste realizado contra o inimigo escolhido.\nClassificação: Adaptativo.\n\n[MANA] Refúgio Mental: Você utiliza a Mana para construir um ambiente mental organizado e tranquilo, permitindo que sua consciência processe experiências, elimine pensamentos conturbados e se fortaleça. Ao obter sucesso no teste, recupere 2 PV e 2 PS para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Mente ou Alma à sua escolha antes da próxima cena de Interlúdio. Por fim, até o final da próxima cena, o primeiro dano mental que receber é reduzido à metade.\nClassificação: Magia Refinada (Bruxaria).", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}, {"id": "dsac-habilidade-modificar-corpo-v2", "grupo": "Habilidade", "nome": "Modificar Corpo", "categoria": "Transformação", "desc": "Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Variável\nClassificação: Adaptativa\nEnergia base: CHI ou MANA\nPré-requisito: Nível 2. Efeitos sustentados custam 1 PA por turno para manter.\n\nVocê altera seu corpo para desenvolver mutações temporárias, escolhendo uma por vez.\n\nCOMBATE PREDATÓRIO\nVocê recebe +2 em Luta.\n\nARMAMENTO NATURAL\nCusta 3 PA, DT 16 e exige Corpo 5. Seus ataques desarmados causam +1d6 de dano e podem causar dano de Impacto, Corte ou Perfuração. Uma vez por rodada, ao usar Agredir, você pode realizar um ataque desarmado adicional com -2 em Luta, sem acumular com outros ataques adicionais.\n\nMUTAÇÃO DEFENSIVA\nCusta 3 PA, DT 16 e exige Corpo 5. Você recebe RD 2 contra danos de Impacto, Corte e Perfuração.\n\nADAPTAÇÃO LOCOMOTIVA\nCusta 2 PA, DT 12 e exige Corpo 3. Você recebe +1 quadrado de deslocamento e +2 em testes de Agilidade.\n\nMUDAR APARÊNCIA\nCusta 2 PA, DT 10 e exige Mente 3. Você altera sua aparência e recebe +2 em Enganação até o fim da cena, sem adquirir memórias ou conhecimentos da pessoa imitada. Continua o mesmo para Chi ou Mana.\n\n[CHI] Modificar Corpo: efeitos específicos de cada mutação.\n• Combate Predatório: Custa 3 PA e causa +1d6 de dano no primeiro ataque corpo a corpo de cada rodada.\n• Armamento Natural: Custa 4 PA e aumenta o bônus de dano para +1d8.\n• Mutação Defensiva: Custa 4 PA e aumenta a RD para 3.\n• Adaptação Locomotiva: Custa 3 PA e aumenta o deslocamento para +2 quadrados.\n\n[MANA] Modificar Corpo: efeitos específicos de cada mutação.\n• Combate Predatório: Custa 1 PA, DT 16.\n• Armamento Natural: Custa 2 PA, DT 18; não concede ataque adicional, mas permite alterar o tipo de dano entre Impacto, Corte e Perfuração.\n• Mutação Defensiva: Custa 2 PA, DT 18; além da RD 2, reduz em 2 o primeiro dano físico recebido a cada rodada.\n• Adaptação Locomotiva: Custa 1 PA, DT 16; mantém os bônus e ignora penalidades de deslocamento causadas por terrenos menores.", "energias": ["CHI", "MANA"], "energia": "CHI · MANA"}];
       const existing = new Set(LIVRO_DSAC.map(item => item.id));
       additions.forEach(entry => { if (!existing.has(entry.id)) LIVRO_DSAC.push(entry); });
     }
