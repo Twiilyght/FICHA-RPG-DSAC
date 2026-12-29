@@ -1186,7 +1186,7 @@
   <section id="collectionsDashboard" class="collections-dashboard" aria-label="Coleções DSAC">
     <div class="collections-shell">
       <header class="collections-topbar">
-        <button class="collections-brand" type="button" data-home-action="home"><span class="collections-brand-symbol">DS</span><span>DSAC</span></button>
+        <button class="collections-brand" type="button" data-home-action="home"><span class="collections-brand-symbol">DS</span><span class="collections-brand-copy"><strong>DSAC</strong><small><i>DO</i> <b>SUBMUNDO</b> <i>AOS</i> <em>CÉUS</em></small></span></button>
         <nav class="collections-nav" aria-label="Navegação principal"><button type="button" class="active" data-home-action="home">Coleções</button><button type="button" data-home-action="campaigns">Campanhas</button><button type="button" data-home-action="open-sheet">Abrir ficha atual</button></nav>
         <div class="collections-account"><span id="collectionsAccountName">Dados neste aparelho</span><button class="collections-login" type="button" data-home-action="login">Entrar com Google</button><button class="collections-avatar" type="button" data-home-action="profile" aria-label="Perfil">◉</button></div>
       </header>
@@ -1493,6 +1493,7 @@
                 <label class="field"><span>Bônus adicional</span><input id="dsacQuickAttackBonus" type="number" value="0"></label>
                 <label class="field"><span>DT de Energia (opcional)</span><input id="dsacQuickAttackEnergyDT" type="number" min="1" placeholder="—"></label>
                 <label class="field"><span>Crítico a partir do d20</span><input id="dsacQuickAttackCrit" type="number" min="1" max="20" value="20"></label>
+                <label class="field"><span><input id="dsacQuickAttackCritDisabled" type="checkbox"> Não pode causar crítico</span></label>
                 <label class="field"><span>Multiplicador de dano crítico</span><input id="dsacQuickAttackMultiplier" type="number" min="1" max="5" value="2"></label>
                 <label class="field"><span>Tipo de dano</span><select id="dsacQuickAttackDamageType"><option>Impacto</option><option>Corte</option><option>Perfurante</option><option>Fogo</option><option>Raio</option><option>Água</option><option>Terra</option><option>Vento</option><option>Gelo</option><option>Bioquímico</option><option>Sagrado</option><option>Profano</option><option>Mental</option><option>Espiritual</option><option>Verdadeiro</option></select></label>
               </div>
@@ -1556,8 +1557,9 @@
   </main>
 
   <div id="dicePopup" class="dice-popup" role="status" aria-live="polite" hidden>
-    <div class="dice-popup-header"><span id="popupTitulo"></span><button class="popup-close" type="button" data-action="close-popup" aria-label="Fechar resultado"><svg class="icon"><use href="#i-close"/></svg></button></div>
-    <div class="dice-popup-body"><span id="popupDetalhe"></span><span id="popupTotal"></span></div>
+    <div class="dice-popup-header"><div class="dice-popup-heading"><strong id="popupTitulo"></strong><small id="popupSubtitulo">Resultado da rolagem</small></div><button class="popup-close" type="button" data-action="close-popup" aria-label="Fechar resultado"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dice-popup-total" id="popupTotal"></div>
+    <div class="dice-popup-detail" id="popupDetalhe"></div>
   </div>
   <div id="alerta" class="alerta" role="status" aria-live="polite"></div>
 
@@ -1570,6 +1572,7 @@
         <div class="config-group"><label for="cfgPericiaAtaque">Perícia de ataque</label><select id="cfgPericiaAtaque"><option>Luta</option><option>Pontaria</option><option>Agilidade</option><option>Energia</option></select></div>
         <div class="config-group"><label for="cfgBonusAtk">Bônus adicional no ataque</label><input type="number" id="cfgBonusAtk" value="0"></div>
         <div class="config-group"><label for="cfgMargemAtk">Crítico a partir do d20 natural</label><input type="number" id="cfgMargemAtk" value="20" min="1" max="20"></div>
+        <div class="config-group full"><label><input type="checkbox" id="cfgCriticoDesativado"> Esta técnica não pode causar crítico</label></div>
         <div class="config-group"><label for="cfgMultiplicadorCritico">Multiplicador de dados de dano</label><input type="number" id="cfgMultiplicadorCritico" value="2" min="1"></div>
         <div class="config-group full"><p class="form-hint">No crítico, dobre a quantidade de dados da fórmula de dano (padrão x2). Bônus fixos não são multiplicados.</p></div>
       </div>
@@ -1661,6 +1664,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -1673,12 +1677,13 @@
       appId: "1:792746263716:web:21c8ca497a838d874ed231",
       measurementId: "G-LNS0KVYKDE"
     };
-    let database = null, auth = null;
+    let database = null, auth = null, storage = null;
     try {
       if (window.firebase?.database && window.firebase?.auth) {
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         database = firebase.database();
         auth = firebase.auth();
+        if (window.firebase?.storage) storage = firebase.storage();
       }
     } catch (erro) { console.warn("A mesa local continua disponível.",erro); }
 
@@ -1741,6 +1746,7 @@
     const referenciasCampanhas = new Map();
     const campanhasSlotsVinculados = new Map();
     const fichasCampanha = new Map();
+    const imagensOriginaisCampanhaCache = new Map();
     const criticosOuvidos = new Set();
     const perfisPublicosCache = new Map();
     const audiosCriticosCache = new Map();
@@ -1783,7 +1789,7 @@
     const atributos = [{sigla:"FOR", nome:"Força"},{sigla:"CON", nome:"Constituição"},{sigla:"AGI", nome:"Agilidade"},{sigla:"INT", nome:"Intelecto"},{sigla:"POD", nome:"Poder"}];
     const pericias = [["FOR","Atletismo"],["FOR","Luta"],["CON","Fortitude"],["AGI","Reflexos"],["AGI","Furtividade"],["AGI","Acrobacia"],["AGI","Iniciativa"],["AGI","Pontaria"],["AGI","Pilotagem"],["INT","Ciências"],["INT","Tática"],["INT","Investigação"],["INT","Ofício"],["INT","Medicina"],["INT","Tecnologia"],["INT","Sobrevivência"],["INT","Ocultismo"],["INT","Enganação"],["INT","Diplomacia"],["POD","Intimidação"],["POD","Artes"],["POD","Intuição"],["POD","Percepção"],["POD","Adestramento"],["POD","Charme"],["POD","Vontade"],["POD","Energia"]];
 
-    const CATEGORIAS_HABILIDADE = ["Ataque", "Defesa", "Suporte", "Cura", "Movimento", "Reação", "Passiva", "Especial", "Utilidade"];
+    const CATEGORIAS_HABILIDADE = ["Ataque", "Defesa", "Suporte", "Cura", "Movimento", "Reação", "Passiva", "Especial", "Utilidade", "Controle", "Criação", "Invocação", "Mental", "Transformação"];
     const LIVRO_DSAC = [
       {"id":"dsac-energia-chi","grupo":"Energia","nome":"Chi","desc":"Energia densa e intuitiva, moldada pela imaginação e limitada pela Natureza de Chi. Costuma afetar mais o corpo. Oferece alto poder bruto e uso simples, mas consome mais PA. As técnicas de Chi se classificam em quatro tipos — Ofensivo, Defensivo, Locomotivo e Adaptativo.","fonte":"Energia de Transição","categoria":"Passiva"},
       {"id":"dsac-energia-mana","grupo":"Energia","nome":"Mana","desc":"Energia leve e complexa, moldada pela técnica e pelo conhecimento. Costuma afetar mais os objetos e o ambiente. É versátil e consome menos PA, mas é mais difícil de controlar e conjurar. A magia se divide em Bruta (Feitiçaria), Refinada (Bruxaria), Alquimia e Magia Proibida.","fonte":"Energia de Transição","categoria":"Passiva"},
@@ -1911,7 +1917,7 @@
       {"id":"dsac-habilidade-prote-o","grupo":"Habilidade","nome":"Proteção","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê envolve o alvo com energia defensiva, aumentando sua capacidade de resistir a ataques.\n\n[CHI] Reforço Defensivo — Por 2 PA, canalize Chi no corpo de um ser ou objeto. O alvo recebe +1 em testes de [COR] Vigor até o fim da cena.\n\n[MANA] Conjuração de Proteção — Por 1 PA, conjure uma camada mágica protetora sobre um ser ou objeto. Um ser recebe PV temporários iguais ao modificador de [ALMA] Energia do conjurador até o final da cena ou até esses PV se esgotarem.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena","dtEnergia":10},
       {"id":"dsac-habilidade-acelera-o","grupo":"Habilidade","nome":"Aceleração","desc":"Execução: Bônus · Alvo: 1 ser ou objeto · Alcance: Toque · Duração: Cena · DT Energia: 10\n\nVocê canaliza energia para aumentar a velocidade e a eficiência dos movimentos do alvo.\n\n[CHI] Impulso — Por 2 PA, canalize Chi diretamente no corpo de um ser, concedendo +2 em testes de [COR] Agilidade até o fim da rodada. Alternativamente, canalize Chi em uma arma de arremesso ou objeto utilizado em ataques à distância, concedendo +2 em testes de [COR] Pontaria realizados com ele.\n\n[MANA] Conjuração de Leveza — Por 2 PA, manipule a energia ao redor de uma criatura ou objeto, reduzindo sua resistência ao movimento. Um ser recebe +1 em testes de [COR] Agilidade até o fim da cena. Um objeto utilizado em ataques à distância recebe +2 em testes de [COR] Pontaria. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Movimento","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","pa":2},
       {"id":"dsac-habilidade-adapta-o","grupo":"Habilidade","nome":"Adaptação","desc":"Execução: Bônus · Alvo: 1 ser · Alcance: Pessoal ou Toque · Duração: Cena · DT Energia: 12\n\nVocê adapta sua energia para resistir a um efeito que já tenha experimentado anteriormente.\n\n[CHI] Corpo Adaptado — Por 2 PA, canalize Chi no próprio corpo ou no de outro ser, concedendo +2 em testes de [COR] Vigor para resistir ao mesmo tipo de efeito negativo que já o afetou. Esse bônus não se aplica a bloqueios.\n\n[MANA] Adaptação Arcana — Por 1 PA, desenvolva uma proteção mágica específica contra um efeito que já tenha afetado o alvo. Concede +2 em testes de [ALMA] Vontade para resistir novamente ao mesmo tipo de efeito negativo. DT Energia 14.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Defesa","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Toque","duracao":"Cena"},
-      {"id":"dsac-habilidade-transforma-o-de-energia","grupo":"Habilidade","nome":"Transformação de Energia","desc":"Execução: Varia · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: Varia\n\nVocê altera a natureza de sua energia para manifestar propriedades elementais. É necessário possuir algum grau de afinidade com o elemento escolhido. Enquanto a transformação estiver ativa, suas habilidades de energia podem manifestar o elemento escolhido, desde que sejam compatíveis com essa conversão.\n\n[CHI] Transmutação de Chi — Afinidade Alta: 0 PA, execução Bônus, DT 8. Afinidade Média: 1 PA, execução Bônus, DT 10. Afinidade Baixa: 2 PA, execução Bônus, DT 14.\n\n[MANA] Transmutação Elemental — A transformação depende também da capacidade de compreender e controlar o elemento. Afinidade Alta: 1 PA, execução Bônus, DT 10. Afinidade Média: 2 PA, execução Bônus, DT 12. Afinidade Baixa: 3 PA, execução Bônus, DT 16 e duração Sustentada.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Especial","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Varia","alcance":"Pessoal","duracao":"Cena"},
+      {"id":"dsac-habilidade-transforma-o-de-energia","grupo":"Habilidade","nome":"Transformação de Energia","desc":"Execução: Varia · Alvo: Você · Alcance: Pessoal · Duração: Cena · DT Energia: Varia\n\nVocê altera a natureza de sua energia para manifestar propriedades elementais. É necessário possuir algum grau de afinidade com o elemento escolhido. Enquanto a transformação estiver ativa, suas habilidades de energia podem manifestar o elemento escolhido, desde que sejam compatíveis com essa conversão.\n\n[CHI] Transmutação de Chi — Afinidade Alta: 0 PA, execução Bônus, DT 8. Afinidade Média: 1 PA, execução Bônus, DT 10. Afinidade Baixa: 2 PA, execução Bônus, DT 14.\n\n[MANA] Transmutação Elemental — A transformação depende também da capacidade de compreender e controlar o elemento. Afinidade Alta: 1 PA, execução Bônus, DT 10. Afinidade Média: 2 PA, execução Bônus, DT 12. Afinidade Baixa: 3 PA, execução Bônus, DT 16 e duração Sustentada.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Transformação","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Varia","alcance":"Pessoal","duracao":"Cena"},
       {"id":"dsac-habilidade-cicatriza-o","grupo":"Habilidade","nome":"Cicatrização","desc":"Execução: Principal · Alvo: 1 ser · Alcance: Toque ou Pessoal · Duração: Instantânea · DT Energia: 14\n\nVocê utiliza sua energia para acelerar a recuperação de ferimentos. Por 2 PA, o alvo recupera 1d6 PV. A cada 3 níveis acima do nível 1, pode aumentar o custo em +1 PA para curar +1d6 PV. Exemplo: no nível 4, pode gastar 3 PA para recuperar 2d6 PV.\n\n[CHI] Regeneração — O custo base passa de 2 para 3 PA, a recuperação passa a 1d8 e o incremento por nível também é +1d8. Se obtiver resultado 8 em algum dado de cura, remove Sangrando do alvo.\n\n[MANA] Restauração Arcana — A cura passa a ser 1d6+2 e o incremento por nível também é +1d6+2. Se obtiver resultado 6 em algum dado de cura, remove Sangrando do alvo.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Cura","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","alcance":"Toque ou Pessoal","duracao":"Instantânea","dtEnergia":14,"pa":2},
       {"id":"dsac-habilidade-golpe-energizado","grupo":"Habilidade","nome":"Golpe Energizado","desc":"Execução: Bônus · Alvo: Você · Alcance: Pessoal · Duração: Até o próximo ataque · DT Energia: 14\n\nVocê concentra energia em seu corpo ou arma, preparando um ataque potencializado.\n\n[CHI] Impacto Energizado — Por 2 PA, concentre Chi no próximo ataque corpo a corpo que acertar, acrescentando +1d10 de dano de energia. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d10.\n\n[MANA] Encantamento Ofensivo — Por 1 PA, revista uma arma ou projétil com Mana, acrescentando +1d8 de dano de energia ao próximo ataque que acertar. A cada 3 níveis acima do nível 1, pode consumir 1 PA adicional para aumentar o dano em +1d8.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Bônus","alcance":"Pessoal","duracao":"Até o próximo ataque","dtEnergia":14},
       {"id":"dsac-habilidade-rajada-de-energia","grupo":"Habilidade","nome":"Rajada de Energia","desc":"Execução: Principal · Área: Linha de 6 quadrados · Duração: Instantânea · DT Energia: 14\n\nVocê concentra uma grande quantidade de energia e a libera em um feixe devastador, atingindo todas as criaturas e objetos em seu caminho.\n\n[CHI] Rajada de Chi — Por 4 PA, dispare um feixe concentrado de Chi que causa 4d8 de dano de energia em todos os alvos na linha. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.\n\n[MANA] Feixe Arcano — DT Energia 16, custo 3 PA e alcance de linha de 9 quadrados. Causa 3d8 de dano de energia em todos os alvos. A cada 2 níveis acima do nível 2, pode consumir +1 PA para adicionar +1d8 ao dano base.","fonte":"Repertório de Habilidades · Sistema DSAC atualizado","categoria":"Ataque","energias":["CHI","MANA"],"energia":"CHI · MANA","execucao":"Principal","duracao":"Instantânea"},
@@ -2021,25 +2027,69 @@
         dadosCritico: String(cfg.dadosCritico || ""),
         periciaAtaque: String(cfg.periciaAtaque || "Luta"),
         criticoNatural: Math.max(1,Math.min(20,numeroSeguro(cfg.criticoNatural,20))),
-        multiplicadorCritico: Math.max(1,Math.floor(numeroSeguro(cfg.multiplicadorCritico,2)))
+        multiplicadorCritico: Math.max(1,Math.floor(numeroSeguro(cfg.multiplicadorCritico,2))),
+        criticoDesativado: !!cfg.criticoDesativado
       };
+    }
+
+    function normalizarDescricaoHabilidade(texto, habilidade = {}) {
+      const bruto = String(texto || "").replace(/\r/g, "").trim();
+      if (!bruto) return "";
+      const linhas = bruto.split("\n");
+      const indiceCorpo = linhas.findIndex(linha => !linha.trim());
+      const cabecalho = (indiceCorpo >= 0 ? linhas.slice(0, indiceCorpo) : []).join(" ");
+      const corpo = (indiceCorpo >= 0 ? linhas.slice(indiceCorpo + 1) : linhas).join("\n").trim();
+      const rotulos = ["Execução", "Alvo", "Área", "Alcance", "Duração", "Resistência", "Energia base", "DT Energia", "Custo base", "Classificação", "Pré-requisito"];
+      const mapa = new Map();
+      const cabecalhoExpandido = cabecalho.replace(/\s+·\s+(?=[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]*\s*:)/g, "\n");
+      cabecalhoExpandido.split("\n").forEach(linha => {
+        const match = linha.match(/^\s*([^:]+?)\s*:\s*(.*?)\s*$/);
+        if (!match) return;
+        const chaveRotulo = match[1].trim().toLocaleLowerCase("pt-BR").replace(/\s+/g, " ");
+        const aliases = { "custo": "Custo base", "custo de pa": "Custo base", "pré-requisitos": "Pré-requisito", "pre-requisitos": "Pré-requisito", "pré requisitos": "Pré-requisito", "dt de energia": "DT Energia", "energia": "Energia base" };
+        const rotulo = aliases[chaveRotulo] || rotulos.find(item => item.toLocaleLowerCase("pt-BR") === chaveRotulo);
+        if (rotulo && match[2]) mapa.set(rotulo, match[2].trim());
+      });
+      const preencher = (rotulo, valor) => { if (!mapa.has(rotulo) && valor != null && String(valor).trim()) mapa.set(rotulo, String(valor).trim()); };
+      preencher("Execução", habilidade.execucao);
+      preencher("Alvo", habilidade.alvo);
+      preencher("Área", habilidade.area);
+      preencher("Alcance", habilidade.alcance);
+      preencher("Duração", habilidade.duracao);
+      preencher("Resistência", habilidade.resistencia);
+      const energia = String(habilidade.energia || (Array.isArray(habilidade.energias) ? habilidade.energias.join(" ou ") : "") || "").replace(/\s*·\s*/g, " ou ");
+      const mencionaChi = /\bCHI\b/i.test(bruto), mencionaMana = /\bMANA\b/i.test(bruto);
+      preencher("Energia base", energia || (mencionaChi && mencionaMana ? "Chi ou Mana" : mencionaChi ? "Chi" : mencionaMana ? "Mana" : ""));
+      preencher("DT Energia", habilidade.dtEnergia ?? habilidade.config?.energiaDT);
+      const custoPA = habilidade.pa ?? habilidade.custoPA;
+      preencher("Custo base", custoPA != null ? `${custoPA} PA` : "");
+      const metadados = rotulos.filter(rotulo => mapa.has(rotulo)).map(rotulo => `${rotulo}: ${mapa.get(rotulo)}`);
+      return [metadados.join("\n"), corpo].filter(Boolean).join("\n\n").replace(/Energia\s+Base:/gi, "Energia base:");
     }
 
     function normalizarHabilidade(habilidade = {}, indice = 0) {
       const tinhaConfigLegada = !!habilidade.config && habilidade.config.ataqueAtivo == null;
       let rolagens = Array.isArray(habilidade.rolagens) ? habilidade.rolagens : [];
       if (!rolagens.length && habilidade.dado && habilidade.rolagens == null) rolagens = [{ nome: "Dano", dado: habilidade.dado }];
-      rolagens = rolagens.map((rolagem, ri) => ({ ...rolagem, id: String(rolagem.id || gerarId(`rolagem${ri}`)), nome: String(rolagem.nome || "Rolagem"), dado: String(rolagem.dado || "") }));
+      rolagens = rolagens.map((rolagem, ri) => ({ ...rolagem, id: String(rolagem.id || gerarId(`rolagem${ri}`)), nome: String(rolagem.nome || "Rolagem"), dado: String(rolagem.dado || ""), tipoDano: String(rolagem.tipoDano || habilidade.tipoDano || ""), custoPA: rolagem.custoPA === "" || rolagem.custoPA == null ? null : Math.max(0, numeroSeguro(rolagem.custoPA, 0)) }));
       const custosBrutos = Array.isArray(habilidade.custos) ? habilidade.custos : (habilidade.custo != null && habilidade.custo !== "" ? [habilidade.custo] : []);
       const categoria = CATEGORIAS_HABILIDADE.includes(habilidade.categoria) ? habilidade.categoria : (habilidade.passiva || habilidade.tipo === "Passiva" ? "Passiva" : "Especial");
+      const descNormalizada = normalizarDescricaoHabilidade(habilidade.desc, habilidade);
+      const energiaLegada = String(habilidade.energia || habilidade.energias || "").toUpperCase();
+      const energias = ["CHI", "MANA"].filter(tag =>
+        (Array.isArray(habilidade.energias) && habilidade.energias.some(item => String(item).toUpperCase() === tag)) ||
+        energiaLegada.includes(tag) || new RegExp(`\\b${tag}\\b`, "i").test(descNormalizada)
+      );
       const usosMax = Math.max(0, Math.floor(numeroSeguro(habilidade.usosMax, 0)));
       const usos = usosMax > 0 ? Math.min(usosMax, Math.max(0, Math.floor(numeroSeguro(habilidade.usos, usosMax)))) : 0;
       return {
         ...habilidade,
         id: String(habilidade.id || gerarId(`habilidade${indice}`)),
         nome: String(habilidade.nome || "Habilidade sem nome"),
-        desc: String(habilidade.desc || ""),
+        desc: descNormalizada,
         img: String(habilidade.img || ""),
+        energias,
+        energia: energias.join(" · "),
         rolagens,
         config: normalizarConfigAtaque(habilidade.config, tinhaConfigLegada || !!habilidade.dado),
         tipo: String(habilidade.tipo || (categoria === "Passiva" ? "Passiva" : "Ativa")),
@@ -2071,6 +2121,13 @@
         desc: String(item.desc || ""),
         equipavel: !!item.equipavel,
         equipado: !!item.equipavel && !!item.equipado,
+        rolagens: (Array.isArray(item.rolagens) ? item.rolagens : []).map((rolagem, ri) => ({
+          ...rolagem,
+          id: String(rolagem.id || gerarId(`itemRolagem${ri}`)),
+          nome: String(rolagem.nome || rolagem.name || `Ataque ${ri + 1}`),
+          dado: String(rolagem.dado || rolagem.formula || rolagem.dano || ""),
+          tipoDano: String(rolagem.tipoDano || "Impacto")
+        })),
         efeitos: (Array.isArray(item.efeitos) ? item.efeitos : []).map(normalizarEfeito)
       };
     }
@@ -2547,11 +2604,122 @@
       return dados;
     }
 
+    // Arquivos de mídia ficam fora do localStorage/Realtime Database.
+    // IndexedDB guarda o cache local; Firebase Storage guarda a cópia da conta.
+    const DSAC_MEDIA_PREFIX = "dsac-media://";
+    let dsacMediaDBPromise = null;
+    function abrirBancoMidias() {
+      if (!window.indexedDB) return Promise.reject(new Error("IndexedDB não está disponível neste navegador."));
+      if (dsacMediaDBPromise) return dsacMediaDBPromise;
+      dsacMediaDBPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open("dsac-media-v1", 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains("midias")) db.createObjectStore("midias", { keyPath: "id" });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Falha ao abrir o armazenamento local de imagens."));
+        request.onblocked = () => reject(new Error("O armazenamento de imagens está bloqueado por outra aba."));
+      });
+      return dsacMediaDBPromise;
+    }
+    function hashMidia(texto) {
+      let h1 = 0x811c9dc5, h2 = 0x01000193;
+      for (let i = 0; i < texto.length; i++) { h1 = Math.imul(h1 ^ texto.charCodeAt(i), 0x01000193); h2 = Math.imul(h2 ^ (texto.charCodeAt(i) + i), 0x85ebca6b); }
+      return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + texto.length.toString(36);
+    }
+    async function guardarMidiaLocal(id, dataUrl, tipo) {
+      const db = await abrirBancoMidias();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("midias", "readwrite");
+        tx.objectStore("midias").put({ id, dataUrl, tipo: tipo || "image", atualizadoEm: Date.now() });
+        tx.oncomplete = () => resolve(id);
+        tx.onerror = () => reject(tx.error || new Error("Falha ao gravar mídia no IndexedDB."));
+        tx.onabort = () => reject(tx.error || new Error("Gravação local de mídia cancelada."));
+      });
+    }
+    async function lerMidiaLocal(id) {
+      const db = await abrirBancoMidias();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("midias", "readonly"), req = tx.objectStore("midias").get(id);
+        req.onsuccess = () => resolve(req.result?.dataUrl || "");
+        req.onerror = () => reject(req.error || new Error("Falha ao ler mídia local."));
+      });
+    }
+    function dataUrlParaBlob(dataUrl) {
+      const match = String(dataUrl).match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+      if (!match) throw new Error("Formato de mídia inválido.");
+      const mime = match[1] || "application/octet-stream";
+      const bytes = match[2] ? Uint8Array.from(atob(match[3]), c => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(match[3]));
+      return new Blob([bytes], { type: mime });
+    }
+    async function externalizarMidiasFicha(dados, modo, uid, slot) {
+      const copia = clonarDados(dados || {});
+      const campos = ["imagem", "avatarMiniatura"];
+      if (copia.somCritico && typeof copia.somCritico.dados === "string") campos.push("somCritico.dados");
+      for (const campo of campos) {
+        const partes = campo.split(".");
+        let atual = copia;
+        for (let i = 0; i < partes.length - 1; i++) atual = atual?.[partes[i]];
+        const chave = partes[partes.length - 1];
+        let valor = atual?.[chave];
+        if (typeof valor !== "string" || !valor) continue;
+        if (valor.startsWith(DSAC_MEDIA_PREFIX)) {
+          if (modo !== "cloud") continue;
+          valor = await lerMidiaLocal(valor.slice(DSAC_MEDIA_PREFIX.length));
+          if (!valor) throw new Error(`A mídia local de ${campo} não foi encontrada no IndexedDB.`);
+        }
+        if (!/^data:(?:image|audio)\//i.test(valor)) continue;
+        const id = "m_" + hashMidia(valor);
+        const tipo = (valor.match(/^data:([^;,]+)/i) || [])[1] || "application/octet-stream";
+        await guardarMidiaLocal(id, valor, tipo);
+        if (modo === "cloud") {
+          if (!storage || !uid) throw new Error("O Firebase Storage não está disponível para enviar imagens. Ative o Storage no projeto Firebase e confira as regras de acesso.");
+          const extensao = (tipo.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "bin";
+          const ref = storage.ref(`fichas/${uid}/slots/${slot}/midias/${id}.${extensao}`);
+          const snapshot = await ref.put(dataUrlParaBlob(valor), { contentType: tipo });
+          atual[chave] = await snapshot.ref.getDownloadURL();
+        } else {
+          atual[chave] = DSAC_MEDIA_PREFIX + id;
+        }
+      }
+      return copia;
+    }
+
+    const sequenciaSalvamentoLocal = new Map();
+    async function hidratarMidiasFicha(dados) {
+      const copia = clonarDados(dados || {});
+      const campos = ["imagem", "avatarMiniatura", "somCritico.dados"];
+      for (const campo of campos) {
+        const partes = campo.split(".");
+        let atual = copia;
+        for (let i = 0; i < partes.length - 1; i++) atual = atual?.[partes[i]];
+        const chave = partes[partes.length - 1], valor = atual?.[chave];
+        if (typeof valor !== "string" || !valor.startsWith(DSAC_MEDIA_PREFIX)) continue;
+        try {
+          const recuperada = await lerMidiaLocal(valor.slice(DSAC_MEDIA_PREFIX.length));
+          if (recuperada) atual[chave] = recuperada;
+          else console.warn("Mídia local não encontrada no IndexedDB:", valor);
+        } catch (erro) { console.warn("Não foi possível recuperar uma mídia local:", erro); }
+      }
+      return copia;
+    }
+
     function salvarDadosLocalmente(slot, dados) {
       if(dsNpcId(slot)) return;
-      localStorage.setItem(getChaveSlot(slot), JSON.stringify(dados));
-      fichasSlots[slot] = JSON.parse(JSON.stringify(dados));
-      atualizarNomeSlotEspecifico(slot, dados.nome || "");
+      const copiaMemoria = clonarDados(dados || {});
+      fichasSlots[slot] = copiaMemoria;
+      atualizarNomeSlotEspecifico(slot, copiaMemoria.nome || "");
+      const sequencia = (sequenciaSalvamentoLocal.get(String(slot)) || 0) + 1;
+      sequenciaSalvamentoLocal.set(String(slot), sequencia);
+      externalizarMidiasFicha(copiaMemoria, "local", usuarioAtual?.uid || "", slot).then(copiaCompacta => {
+        if (sequenciaSalvamentoLocal.get(String(slot)) !== sequencia) return;
+        localStorage.setItem(getChaveSlot(slot), JSON.stringify(copiaCompacta));
+      }).catch(erro => {
+        console.error("Falha ao salvar mídia local no IndexedDB:", erro);
+        atualizarStatusSync("Falha ao guardar mídia local", "error");
+        if (/QuotaExceededError/i.test(String(erro?.name || erro))) mostrarAlerta("O navegador não conseguiu reservar espaço para a mídia. Libere espaço no armazenamento do site.", "erro");
+      });
     }
 
     async function salvarFichaNaNuvem(slot, dados, exibirConfirmacao = false) {
@@ -2563,7 +2731,8 @@
       }
       atualizarStatusSync("Sincronizando…", "syncing");
       try {
-        const dadosNuvem = { ...dados, uid: usuarioAtual.uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+        const fichaSemMidiasEmBase64 = await externalizarMidiasFicha(dados, "cloud", usuarioAtual.uid, slot);
+        const dadosNuvem = { ...fichaSemMidiasEmBase64, uid: usuarioAtual.uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
         await getRefFicha(usuarioAtual.uid, slot).set(dadosNuvem);
         await sincronizarPerfilPublico(slot, dadosNuvem).catch(erro => console.warn("Perfil público do log não pôde ser atualizado:", erro));
         atualizarStatusSync("Sincronizado com sua conta", "synced");
@@ -2798,6 +2967,8 @@
 
       if (meuToken !== tokenCarregamento) return;
       if (dados) {
+        dados = await hidratarMidiasFicha(dados);
+        if (meuToken !== tokenCarregamento) return;
         aplicarDadosNaFicha(dados);
         salvarDadosLocalmente(slot, montarDadosFicha());
         if (usuarioAtual) atualizarStatusSync("Sincronizado com sua conta", "synced");
@@ -2896,8 +3067,8 @@
         input.value = "";
         return;
       }
-      if (file.size > 25 * 1024 * 1024) {
-        mostrarAlerta("A imagem excede 25 MB. Reduza o arquivo antes de enviá-lo.", "erro");
+      if (file.size > 40 * 1024 * 1024) {
+        mostrarAlerta("A imagem excede 40 MB. Reduza o arquivo antes de enviá-lo.", "erro");
         input.value = "";
         return;
       }
@@ -2944,8 +3115,8 @@
           decoded = await decodeFile();
           if (!decoded.width || !decoded.height) throw new Error("A imagem não possui dimensões válidas.");
 
-          let maxSide = 1600;
-          let quality = 0.88;
+          let maxSide = 2560;
+          let quality = 0.94;
           let blob = null;
           let outputType = "image/webp";
           for (let attempt = 0; attempt < 7; attempt++) {
@@ -2976,12 +3147,12 @@
               outputType = "image/webp";
             }
 
-            if (blob && blob.size <= 700 * 1024) break;
-            quality = Math.max(0.58, quality - 0.06);
-            maxSide = Math.max(720, Math.round(maxSide * 0.88));
+            if (blob && blob.size <= 3 * 1024 * 1024) break;
+            quality = Math.max(0.72, quality - 0.035);
+            maxSide = Math.max(1200, Math.round(maxSide * 0.94));
           }
           if (!blob) throw new Error("Não foi possível converter a imagem.");
-          if (blob.size > 900 * 1024) throw new Error("Esta imagem ainda ficou muito grande após a compressão. Tente outra imagem ou reduza sua resolução.");
+          if (blob.size > 4 * 1024 * 1024) throw new Error("Esta imagem ainda ficou maior que 4 MB após a otimização. Tente reduzir a resolução do arquivo original.");
 
           const dataUrl = await readAsDataURL(blob);
           if (alvoImagem !== baseFichaCarregada) return;
@@ -3751,12 +3922,27 @@
       icon.classList.toggle("minimized", !hidden);
     }
 
-    function loginGoogle() {
-      if(!auth) return mostrarAlerta("Conexão indisponível. A mesa local funciona sem login.","erro");
+    async function loginGoogle() {
+      if (!auth) return mostrarAlerta("Conexão indisponível. A mesa local funciona sem login.", "erro");
       const provider = new firebase.auth.GoogleAuthProvider();
-      const mobile = window.matchMedia('(max-width: 900px)').matches;
-      const tentativa = mobile ? auth.signInWithRedirect(provider) : auth.signInWithPopup(provider);
-      tentativa.catch(error => mostrarAlerta("Erro ao entrar: " + error.message, "erro"));
+      provider.setCustomParameters({ prompt: "select_account" });
+      const mobile = window.matchMedia("(max-width: 900px)").matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        if (mobile) {
+          await auth.signInWithRedirect(provider);
+          return;
+        }
+        await auth.signInWithPopup(provider);
+      } catch (error) {
+        const bloqueioPopup = ["auth/popup-blocked", "auth/popup-closed-by-user", "auth/operation-not-supported-in-this-environment", "auth/web-storage-unsupported"].includes(error?.code);
+        if (bloqueioPopup) {
+          try { await auth.signInWithRedirect(provider); return; }
+          catch (redirectError) { console.error("Falha no redirecionamento Google:", redirectError); error = redirectError; }
+        }
+        console.error("Falha no login Google:", error);
+        mostrarAlerta("Não foi possível entrar com o Google: " + (error?.message || "erro desconhecido"), "erro");
+      }
     }
     function logoutGoogle() { auth.signOut(); }
 
@@ -3969,7 +4155,13 @@
             <input type="number" min="1" value="${Math.max(1, Math.floor(Number(item.quantidade) || 1))}" placeholder="Quantidade" data-item-field="quantidade" data-item-id="${escaparAtributo(item.id)}">
             <textarea placeholder="Descrição completa do item" data-item-field="desc" data-item-id="${escaparAtributo(item.id)}">${escaparHTML(item.desc || "")}</textarea>
             <div class="button-row"><button class="btn btn-primary" type="button" data-action="finish-item" data-item-id="${escaparAtributo(item.id)}">Concluir</button>${item._pendingNew ? `<button class="btn btn-ghost" type="button" data-action="cancel-new-item" data-item-id="${escaparAtributo(item.id)}">Cancelar criação</button>` : ""}</div>
-            <div class="item-extra-editor"><label class="field"><span>Uso opcional</span><select data-item-field="equipavel" data-item-id="${escaparAtributo(item.id)}"><option value="false" ${!item.equipavel ? "selected" : ""}>Item comum</option><option value="true" ${item.equipavel ? "selected" : ""}>Item equipável</option></select></label><div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Efeitos ao equipar</h3><button class="btn btn-small" type="button" data-action="add-effect" data-effect-owner="item" data-owner-id="${escaparAtributo(item.id)}">+ Adicionar efeito</button></div><div class="effect-editor">${renderEditorEfeitos(item.efeitos, "item", item.id)}</div></div></div>
+            <div class="item-extra-editor">
+              <label class="field"><span>Uso opcional</span><select data-item-field="equipavel" data-item-id="${escaparAtributo(item.id)}"><option value="false" ${!item.equipavel ? "selected" : ""}>Item comum</option><option value="true" ${item.equipavel ? "selected" : ""}>Item equipável</option></select></label>
+              <div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Rolagens do item</h3><button class="btn btn-small" type="button" data-action="add-item-roll" data-item-id="${escaparAtributo(item.id)}">+ Adicionar rolagem</button></div>
+                <div class="item-rolls-editor">${item.rolagens.map(rolagem => `<div class="item-roll-row"><input value="${escaparAtributo(rolagem.nome)}" placeholder="Nome da rolagem" data-item-roll-field="nome" data-item-id="${escaparAtributo(item.id)}" data-roll-id="${escaparAtributo(rolagem.id)}"><input value="${escaparAtributo(rolagem.dado)}" placeholder="Ex.: 2d8+3" data-item-roll-field="dado" data-item-id="${escaparAtributo(item.id)}" data-roll-id="${escaparAtributo(rolagem.id)}"><select aria-label="Tipo de dano" data-item-roll-field="tipoDano" data-item-id="${escaparAtributo(item.id)}" data-roll-id="${escaparAtributo(rolagem.id)}">${["Impacto","Corte","Perfurante","Fogo","Raio","Água","Terra","Vento","Gelo","Bioquímico","Sagrado","Profano","Mental","Espiritual","Verdadeiro"].map(tipo => `<option value="${tipo}" ${tipo===rolagem.tipoDano?"selected":""}>${tipo}</option>`).join("")}</select><button class="btn btn-small btn-danger" type="button" data-action="remove-item-roll" data-item-id="${escaparAtributo(item.id)}" data-roll-id="${escaparAtributo(rolagem.id)}" aria-label="Remover rolagem">×</button></div>`).join("") || '<span class="empty-inline">Nenhuma rolagem configurada.</span>'}</div>
+              </div>
+              <div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Efeitos ao equipar</h3><button class="btn btn-small" type="button" data-action="add-effect" data-effect-owner="item" data-owner-id="${escaparAtributo(item.id)}">+ Adicionar efeito</button></div><div class="effect-editor">${renderEditorEfeitos(item.efeitos, "item", item.id)}</div></div>
+            </div>
           </div>
         </article>`;
       }).join("")}`;
@@ -4028,15 +4220,17 @@
         const editando = habilidadesEmEdicao.has(h.id);
         const detalhes = habilidadesDetalhadas.has(h.id);
         const imagem = urlImagemSegura(h.img || "");
-        const rolagensLeitura = h.rolagens.map((r, ri) => `<button class="roll-chip" type="button" data-action="roll-ability" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">${icone("dice")}<strong>${escaparHTML(r.nome || "Rolagem")}</strong> ${escaparHTML(r.dado || "—")}</button>`).join("") || '<span class="empty-inline">Sem rolagens configuradas.</span>';
+        const rolagensLeitura = h.rolagens.map((r, ri) => `<button class="roll-chip" type="button" data-action="roll-ability" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">${icone("dice")}<strong>${escaparHTML(r.nome || "Rolagem")}</strong> ${escaparHTML(r.dado || "—")}${r.custoPA != null ? ` · ${r.custoPA} PA` : ""}</button>`).join("") || '<span class="empty-inline">Sem rolagens configuradas.</span>';
         const rolagensEdicao = h.rolagens.map((r, ri) => `<div class="rolagem-item">
           <input value="${escaparAtributo(r.nome || "")}" placeholder="Nome da rolagem" data-hab-field="roll-name" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">
           <input value="${escaparAtributo(r.dado || "")}" placeholder="Ex.: 2d6 + 4" data-hab-field="roll-dice" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">
+          <input type="number" min="0" step="1" value="${r.custoPA == null ? "" : r.custoPA}" placeholder="PA desta rolagem" title="Deixe vazio para usar o custo geral da habilidade" data-hab-field="roll-pa" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">
+          <select aria-label="Tipo de dano" data-hab-field="roll-damage-type" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">${["","Impacto","Corte","Perfurante","Fogo","Raio","Água","Terra","Vento","Gelo","Bioquímico","Sagrado","Profano","Mental","Espiritual","Verdadeiro"].map(tipo => `<option value="${tipo}" ${tipo===r.tipoDano?"selected":""}>${tipo||"Tipo de dano"}</option>`).join("")}</select>
           <button class="btn btn-small" type="button" data-action="roll-ability" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}">${icone("dice")}Testar</button>
           <button class="btn btn-small btn-danger" type="button" data-action="remove-roll" data-ability-id="${escaparAtributo(h.id)}" data-roll-id="${escaparAtributo(r.id)}" aria-label="Remover rolagem">${icone("trash")}</button>
         </div>`).join("");
         const custosTexto = h.custos.map(custo => `${custo.valor} ${ROTULOS_RECURSO[custo.recurso] || custo.recurso}`).join(" + ");
-        const tags = [h.grupo ? `<span class="ability-tag">${escaparHTML(h.grupo)}</span>` : "", `<span class="ability-tag">${escaparHTML(h.categoria)}</span>`, h.passiva ? '<span class="ability-tag">Passiva</span>' : "", h.ativa ? '<span class="ability-tag active">Ativa</span>' : "", h.usosMax > 0 ? `<span class="ability-tag">${h.usos}/${h.usosMax} usos</span>` : "", h.recargaAtual > 0 ? `<span class="ability-tag cooldown">Recarga ${h.recargaAtual}</span>` : "", custosTexto ? `<span class="ability-tag cost">Custo ${escaparHTML(custosTexto)}</span>` : ""].filter(Boolean).join("");
+        const tags = [ ...h.energias.map(tag => `<span class="ability-tag energy-tag ${tag.toLowerCase()}">${escaparHTML(tag)}</span>`), `<span class="ability-tag category-tag">${escaparHTML(h.categoria)}</span>`, h.passiva ? '<span class="ability-tag">Passiva</span>' : "", h.ativa ? '<span class="ability-tag active">Ativa</span>' : "", h.usosMax > 0 ? `<span class="ability-tag">${h.usos}/${h.usosMax} usos</span>` : "", h.recargaAtual > 0 ? `<span class="ability-tag cooldown">Recarga ${h.recargaAtual}</span>` : "", custosTexto ? `<span class="ability-tag cost">Custo ${escaparHTML(custosTexto)}</span>` : ""].filter(Boolean).join("");
         const indisponivel = h.recargaAtual > 0 || (h.usosMax > 0 && h.usos <= 0) || (h.passiva && h.habilitada === false);
         const efeitosResumo = h.efeitos.map(efeito => rotuloAlvoModificador(criarModificadorDeEfeito(efeito, h.nome, h.id, "habilidade", h.id))).join(" · ") || "Nenhum efeito configurado";
         return `<article class="habilidade-card ${editando ? "is-editing" : ""} ${detalhes ? "details-open" : ""}" data-search-name="${escaparAtributo(normalizarPesquisa(`${h.nome} ${h.desc} ${h.categoria} ${h.grupo||""}`))}" data-ability-id="${escaparAtributo(h.id)}" draggable="${editando ? "false" : "true"}">
@@ -4083,10 +4277,29 @@
     function encontrarHabilidade(id) { return habilidades.find(habilidade => habilidade.id === String(id)); }
 
     function adicionarItem() {
-      const item = normalizarItem({ nome: "", quantidade: 1, desc: "", equipavel: false, efeitos: [], _pendingNew: true });
+      const item = normalizarItem({ nome: "", quantidade: 1, desc: "", equipavel: false, rolagens: [], efeitos: [], _pendingNew: true });
       inventario.push(item);
       itensEmEdicao.add(item.id);
       renderInventario();
+      salvarFichaManual();
+    }
+
+    function adicionarRolagemItem(itemId) {
+      const item = encontrarItem(itemId);
+      if (!item) return;
+      item.rolagens.push({ id: gerarId("itemRolagem"), nome: "Novo ataque", dado: "", tipoDano: "Impacto" });
+      itensEmEdicao.add(item.id);
+      renderInventario();
+      window.dsacRefreshQuickAttacks?.();
+      salvarFichaManual();
+    }
+
+    function removerRolagemItem(itemId, rolagemId) {
+      const item = encontrarItem(itemId);
+      if (!item) return;
+      item.rolagens = item.rolagens.filter(rolagem => rolagem.id !== rolagemId);
+      renderInventario();
+      window.dsacRefreshQuickAttacks?.();
       salvarFichaManual();
     }
 
@@ -4324,6 +4537,7 @@
       document.getElementById("cfgPericiaAtaque").value = h.config.periciaAtaque || "Luta";
       document.getElementById("cfgBonusAtk").value = h.config.bonusAtk || 0;
       document.getElementById("cfgMargemAtk").value = h.config.criticoNatural || h.config.margemAtaque || 20;
+      document.getElementById("cfgCriticoDesativado").checked = !!h.config.criticoDesativado;
       document.getElementById("cfgMultiplicadorCritico").value = h.config.multiplicadorCritico || 2;
       abrirModalAcessivel(document.getElementById("modalConfigHab"), "cfgEnergiaDT");
     }
@@ -4339,6 +4553,7 @@
         bonusAtk: Number(document.getElementById("cfgBonusAtk").value) || 0,
         criticoNatural: Math.max(1,Math.min(20,Number(document.getElementById("cfgMargemAtk").value) || 20)),
         multiplicadorCritico: Math.max(1,Math.floor(Number(document.getElementById("cfgMultiplicadorCritico").value) || 2)),
+        criticoDesativado: !!document.getElementById("cfgCriticoDesativado").checked,
         margemAtaque: Number(document.getElementById("cfgMargemAtk").value) || 20
       };
       fecharModalConfig();
@@ -4348,7 +4563,74 @@
 
     function d20() { return Math.floor(Math.random()*20)+1; }
     function limparDepois(id,ms=8000){ setTimeout(()=>{ const el=document.getElementById(id); if(el) el.innerText=""; },ms); }
-    function mostrarPopup(titulo, detalhe, total){ const popup = document.getElementById("dicePopup"); document.getElementById("popupTitulo").innerText = titulo; document.getElementById("popupDetalhe").innerText = detalhe; document.getElementById("popupTotal").innerText = total; popup.hidden = false; popup.style.display = "block"; }
+    function mostrarPopup(titulo, detalhe, total){
+      const popup = document.getElementById("dicePopup");
+      const title = document.getElementById("popupTitulo");
+      const subtitle = document.getElementById("popupSubtitulo");
+      const detail = document.getElementById("popupDetalhe");
+      const totalEl = document.getElementById("popupTotal");
+      title.textContent = String(titulo || "Rolagem");
+      const lines = String(detalhe || "").split("\n").filter(Boolean);
+      const damageLines = lines.filter(line => /^\s*(?:tipo(?:s)?\s+de\s+dano|dano)\s*:/i.test(line));
+      subtitle.textContent = damageLines.length ? "Dano e resultado" : "Soma de dados";
+      detail.replaceChildren();
+      if (damageLines.length) {
+        const damageBlock = document.createElement("div");
+        damageBlock.className = "dice-popup-damage";
+        damageBlock.innerHTML = `<strong>Tipos de dano</strong><span>${damageLines.map(line => escaparHTML(line.replace(/^\s*(?:tipo(?:s)?\s+de\s+dano|dano)\s*:\s*/i, ""))).join(" · ")}</span>`;
+        detail.appendChild(damageBlock);
+      }
+      const diceLines = lines.filter(line => !damageLines.includes(line));
+      diceLines.forEach(line => {
+        const row = document.createElement("div");
+        row.className = "dice-popup-line";
+        let formula = line.trim(), diceValues = "", bonusText = "", extraText = "";
+        const dadosExplicitos = formula.match(/^Dados\s*:\s*\[([^\]]+)\](.*)$/i);
+        if (dadosExplicitos) {
+          formula = "Dados rolados";
+          diceValues = dadosExplicitos[1];
+          const restante = dadosExplicitos[2] || "";
+          const bonus = restante.match(/B[oô]nus\s*:\s*([^|·]+)/i);
+          if (bonus) bonusText = `Bônus: ${bonus[1].trim()}`;
+          extraText = restante.replace(/(?:\||·)?\s*B[oô]nus\s*:\s*[^|·]+/i, "").replace(/[|·]/g, " ").trim();
+        } else {
+          const comColchetes = formula.match(/^(.*?)\s*\[([^\]]+)\](.*)$/);
+          if (comColchetes) {
+            formula = comColchetes[1].trim() || "Dados rolados";
+            diceValues = comColchetes[2].replace(/^Dados\s*:\s*/i, "");
+            let restante = (comColchetes[3] || "").trim();
+            const bonus = restante.match(/(?:^|[|·])\s*(?:B[oô]nus|Ajuste)\s*:?\s*([^|·]+)/i);
+            if (bonus) {
+              bonusText = `Bônus: ${bonus[1].trim()}`;
+              restante = restante.replace(bonus[0], " ");
+            }
+            const resultado = restante.match(/(?:→|->|=)\s*(-?\d+(?:\.\d+)?)/);
+            if (resultado) {
+              extraText = `Resultado dos dados: ${resultado[1]}`;
+              restante = restante.replace(resultado[0], " ");
+            }
+            const complemento = restante.replace(/[|·]/g, " ").replace(/\s+/g, " ").trim();
+            if (complemento) extraText = [extraText, complemento].filter(Boolean).join(" · ");
+          } else {
+            const comParenteses = formula.match(/^(.*?)\s*\((\d+(?:\s*,\s*\d+)*)\)\s*(?:\+\s*(.*))?$/);
+            if (comParenteses) {
+              formula = comParenteses[1].trim() || "Dados rolados";
+              diceValues = comParenteses[2];
+              if (comParenteses[3]) bonusText = `Bônus: ${comParenteses[3].trim()}`;
+            } else if (/^[+-]\d+(?:\.\d+)?$/.test(formula)) {
+              bonusText = `Bônus fixo: ${formula}`;
+              formula = "Modificador";
+            }
+          }
+        }
+        const chips = diceValues.split(/[;,\s]+/).map(value => value.trim()).filter(value => /^-?\d+(?:\.\d+)?$/.test(value));
+        row.innerHTML = `<span class="dice-popup-formula">${escaparHTML(formula)}</span>${chips.length ? `<span class="dice-popup-dice">${chips.map(value => `<i>${escaparHTML(value)}</i>`).join("")}</span>` : ""}${bonusText ? `<span class="dice-popup-bonus">${escaparHTML(bonusText)}</span>` : ""}${extraText ? `<span class="dice-popup-bonus">${escaparHTML(extraText)}</span>` : ""}`;
+        detail.appendChild(row);
+      });
+      if (!detail.childElementCount) detail.textContent = String(detalhe || "");
+      totalEl.textContent = String(total ?? "—");
+      popup.hidden = false; popup.style.display = "block";
+    }
     function fecharPopup(){ const popup = document.getElementById("dicePopup"); popup.style.display = "none"; popup.hidden = true; }
 
     function aplicarDebuffsRolagem(nomeTeste, siglaAtributo, qtdDadosOriginais, modFixoOriginal) {
@@ -4376,7 +4658,9 @@
 
     async function tocarCriticoGlobal(perfilRef = "", usarSomLocal = false) {
       if (!audioLiberado) {
-        criticoPendente = { perfilRef, usarSomLocal };
+        // Não enfileira críticos remotos antes do primeiro gesto do usuário:
+        // isso poderia tocar o som ao lado de uma rolagem comum posterior.
+        if (usarSomLocal) criticoPendente = { perfilRef, usarSomLocal, criadoEm: Date.now() };
         return;
       }
       criticoPendente = false;
@@ -4393,7 +4677,8 @@
 
     function liberarAudio() {
       audioLiberado = true;
-      if (criticoPendente) tocarCriticoGlobal(criticoPendente.perfilRef, criticoPendente.usarSomLocal);
+      if (criticoPendente && Date.now() - Number(criticoPendente.criadoEm || 0) <= 8000) tocarCriticoGlobal(criticoPendente.perfilRef, criticoPendente.usarSomLocal);
+      criticoPendente = false;
     }
 
     async function obterSomCriticoRemoto(perfilRef) {
@@ -4428,7 +4713,7 @@
     async function sincronizarPerfilPublico(slot, dados) {
       if (!usuarioAtual) return;
       const chave = getIdMembro(usuarioAtual.uid, String(slot));
-      const perfil = { nome: dados.nome || "Anônimo", jogador: dados.jogador || "", avatar: dados.avatarMiniatura || "", atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+      const perfil = { nome: dados.nome || "Anônimo", jogador: dados.jogador || "", avatar: dados.imagem || dados.avatarMiniatura || "", atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
       const som = dados.somCritico || somCriticoSlot;
       const assinaturaSom = `${chave}:${som?.modo || "padrao"}:${som?.nome || ""}:${som?.tamanho || 0}:${String(som?.dados || "").length}`;
       const atualizacoes = {};
@@ -4652,8 +4937,7 @@
       if (log.perfilRef && !perfisPublicosCache.has(log.perfilRef)) carregarPerfilPublico(log.perfilRef).then(() => renderLogRolagens());
       if (permitirSom && log.critico && !criticosOuvidos.has(snapshot.key)) {
         criticosOuvidos.add(snapshot.key);
-        const quando = Number(log.timestamp) || 0;
-        if (quando >= inicioEscutaCriticos - 1500) tocarCriticoGlobal(log.perfilRef || "", false);
+        tocarCriticoGlobal(log.perfilRef || "", false);
       }
       renderLogRolagens();
     }
@@ -4662,16 +4946,36 @@
       if(!database || !usuarioAtual) return;
       if (consultaRolagens) consultaRolagens.off();
       if (consultaCriticos) consultaCriticos.off();
-
       inicioEscutaCriticos = Date.now();
-      consultaRolagens = database.ref('rolagens').limitToLast(100);
-      consultaRolagens.on('child_added', snapshot => incorporarLog(snapshot, true), erro => {
+      consultaRolagens = database.ref("rolagens").limitToLast(100);
+      const erroHistorico = erro => {
         console.error("Falha ao carregar histórico:", erro);
         const container = document.getElementById("logRolagens");
         if (container) container.innerHTML = '<div class="empty-state">Não foi possível abrir o histórico em tempo real.</div>';
-      });
-      consultaRolagens.on('child_changed', snapshot => incorporarLog(snapshot, false));
-      consultaRolagens.on('child_removed', snapshot => { logRolagens = logRolagens.filter(item => item.id !== snapshot.key); renderLogRolagens(); });
+      };
+      let carregandoHistorico = true;
+      const eventosPendentes = [];
+      consultaRolagens.on("child_added", child => {
+        if (carregandoHistorico) eventosPendentes.push(child);
+        else incorporarLog(child, true);
+      }, erroHistorico);
+      consultaRolagens.on("child_changed", child => incorporarLog(child, false), erroHistorico);
+      consultaRolagens.on("child_removed", child => {
+        logRolagens = logRolagens.filter(item => item.id !== child.key);
+        renderLogRolagens();
+      }, erroHistorico);
+      consultaRolagens.once("value").then(snapshot => {
+        const idsHistoricos = new Set();
+        snapshot.forEach(child => {
+          idsHistoricos.add(child.key);
+          incorporarLog(child, false);
+        });
+        carregandoHistorico = false;
+        eventosPendentes.forEach(child => {
+          if (!idsHistoricos.has(child.key)) incorporarLog(child, true);
+        });
+        eventosPendentes.length = 0;
+      }).catch(erroHistorico);
     }
 
     function rolarAtributo(sigla) {
@@ -5210,6 +5514,8 @@
           "remove-rd": () => removerRD(controle.dataset.rdId),
           "apply-damage": aplicarDanoRecebido,
           "add-item": adicionarItem,
+          "add-item-roll": () => adicionarRolagemItem(itemId),
+          "remove-item-roll": () => removerRolagemItem(itemId, controle.dataset.rollId),
           "edit-item": () => { itensEmEdicao.add(itemId); renderInventario(); },
           "finish-item": () => { const item = encontrarItem(itemId); if(item) delete item._pendingNew; itensEmEdicao.delete(itemId); reaplicarEfeitosDono("item", item); renderInventario(); salvarFichaManual(); },
           "cancel-new-item": () => cancelarCriacaoItem(itemId),
@@ -5307,6 +5613,16 @@
           return;
         }
 
+        if (alvo.dataset.itemRollField) {
+          const item = encontrarItem(alvo.dataset.itemId);
+          const rolagem = item?.rolagens?.find(entry => entry.id === alvo.dataset.rollId);
+          if (!rolagem) return;
+          const campo = alvo.dataset.itemRollField;
+          rolagem[campo] = campo === "tipoDano" ? alvo.value : alvo.value;
+          window.dsacRefreshQuickAttacks?.();
+          salvarFichaManual();
+          return;
+        }
         if (alvo.dataset.itemField) {
           const item = encontrarItem(alvo.dataset.itemId);
           if (!item) return;
@@ -5334,6 +5650,8 @@
           const rolagem = habilidade.rolagens.find(item => item.id === alvo.dataset.rollId);
           if (alvo.dataset.habField === "roll-name" && rolagem) rolagem.nome = alvo.value;
           else if (alvo.dataset.habField === "roll-dice" && rolagem) rolagem.dado = alvo.value;
+          else if (alvo.dataset.habField === "roll-pa" && rolagem) rolagem.custoPA = alvo.value === "" ? null : Math.max(0, numeroSeguro(alvo.value, 0));
+          else if (alvo.dataset.habField === "roll-damage-type" && rolagem) rolagem.tipoDano = alvo.value;
           else if (["usosMax", "usos", "recarga", "rolagemAutomatica"].includes(alvo.dataset.habField)) {
             habilidade[alvo.dataset.habField] = Math.max(alvo.dataset.habField === "rolagemAutomatica" ? -1 : 0, Math.floor(numeroSeguro(alvo.value, 0)));
             if (alvo.dataset.habField === "usosMax" && habilidade.usos > habilidade.usosMax) habilidade.usos = habilidade.usosMax;
@@ -5427,6 +5745,7 @@
         aura: Number(ficha.aura) || 0,
         auraMax,
         avatarMiniatura: ficha.avatarMiniatura || "",
+        imagem: ficha.imagem || "",
         efeitosAtivos: (ficha.modificadoresAtivos || []).length,
         ultimaRolagem: ultimaRolagemLocal || null
       };
@@ -5465,11 +5784,19 @@
         if (campanha.combate?.participantes?.[membroId] && ehMestreDSAC(campanha)) destinos.add(id);
       });
       if (!destinos.size) return;
-      const resumo = montarResumoFichaCampanha({ ...ficha, uid: usuarioAtual.uid, slot: String(slot) });
+      let fichaNuvem;
+      try {
+        fichaNuvem = await externalizarMidiasFicha({ ...ficha, uid: usuarioAtual.uid, slot: String(slot), schemaVersion: 8 }, "cloud", usuarioAtual.uid, slot);
+      } catch (erro) {
+        console.error("Falha ao preparar as mídias da ficha para a campanha:", erro);
+        atualizarStatusSync("Falha ao sincronizar mídias da campanha", "error");
+        return;
+      }
+      const resumo = montarResumoFichaCampanha(fichaNuvem);
       const atualizacoes = {};
       destinos.forEach(campanhaId => {
         const campanha = campanhasAcessiveis.get(campanhaId);
-        atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`] = { ...resumo, ficha: { ...ficha, uid: usuarioAtual.uid, slot: String(slot), schemaVersion: 8 }, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+        atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`] = { ...resumo, ficha: fichaNuvem, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
         if (campanha?.membros?.[membroId]) {
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/nome`] = resumo.nome;
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/jogador`] = resumo.jogador;
@@ -5480,11 +5807,12 @@
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/aura`] = resumo.aura;
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/auraMax`] = resumo.auraMax;
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/avatarMiniatura`] = resumo.avatarMiniatura || "";
+          atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/imagem`] = resumo.imagem || "";
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/efeitosAtivos`] = resumo.efeitosAtivos || 0;
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/atualizadoEm`] = firebase.database.ServerValue.TIMESTAMP;
         }
         if (campanha?.combate?.participantes?.[membroId]) {
-          ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","efeitosAtivos"].forEach(chave => {
+          ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","imagem","efeitosAtivos"].forEach(chave => {
             atualizacoes[`campanhas_v2/${campanhaId}/combate/participantes/${membroId}/${chave}`] = resumo[chave];
           });
         }
@@ -5556,6 +5884,7 @@
           if (campanhaSelecionadaId === campanhaId) campanhaSelecionadaId = null;
         } else {
           campanhasAcessiveis.set(campanhaId, { id: campanhaId, ...snapshot.val() });
+          imagensOriginaisCampanhaCache.delete(campanhaId);
         }
         if(mesaDS?.escopo===campanhaId) {
           if(!dsCamp(campanhaId)||(mesaDS.mestre&&!dsGM(campanhaId))) dsFechar(true);
@@ -5690,7 +6019,7 @@
         const inimigo = participante.tipo === "inimigo";
         const proprio = participante.uid === usuarioAtual?.uid && String(participante.slot) === String(getSlotAtual());
         const mostrarStatus = ehMestre || inimigo || proprio;
-        const avatar = urlImagemSegura(participante.avatarMiniatura || "");
+        const avatar = urlImagemSegura(participante.imagem || participante.avatarMiniatura || "");
         return `<article class="combatant-card"><div class="combatant-head"><div class="master-member-portrait"><span class="master-member-avatar">${avatar ? `<img src="${escaparAtributo(avatar)}" alt="">` : escaparHTML((participante.nome || "?").charAt(0).toUpperCase())}</span><div><strong>${escaparHTML(participante.nome || "Combatente")}</strong><div class="muted">${participante.tipo==="npc"?"NPC do mestre":(inimigo ? "Personagem do mestre" : escaparHTML(participante.jogador || "Jogador"))+" · Slot "+escaparHTML(participante.slot||"?")}${participante.efeitosAtivos ? ` · ${participante.efeitosAtivos} efeito(s)` : ""}</div></div></div><span class="initiative-value">${participante.iniciativa == null ? "—" : escaparHTML(participante.iniciativa)}</span></div>${mostrarStatus ? `<div class="combatant-stats"><span>Vida ${Number(participante.vida) || 0}/${Number(participante.vidaMax) || 0}</span><span>San. ${Number(participante.sanidade) || 0}/${Number(participante.sanidadeMax) || 0}</span><span>Aura ${Number(participante.aura) || 0}/${Number(participante.auraMax) || 0}</span></div>` : ""}${ehMestre ? `<div class="button-row"><button class="btn btn-small" type="button" data-action="open-campaign-sheet" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Abrir ficha</button><button class="btn btn-small btn-danger" type="button" data-action="remove-combatant" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Retirar</button></div>` : ""}</article>`;
       }).join("") || '<div class="empty-state">Nenhum participante no combate.</div>';
       const historico = Object.values(combate.historicoIniciativa || {}).sort((a,b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0)).slice(0, 20);
@@ -5700,6 +6029,26 @@
         return `<option value="${slot}">${escaparHTML(nome)}</option>`;
       }).join("");
       return `<section class="campaign-panel"><div class="member-card-head"><div><h3>${escaparHTML(combate.nome || "Combate em andamento")}</h3><p class="muted">Role Iniciativa na ficha para atualizar a ordem automaticamente.</p></div><div class="button-row"><span class="round-badge">Rodada ${Math.max(1, Number(combate.rodada) || 1)}</span>${ehMestre ? `<button class="btn btn-small btn-primary" type="button" data-action="advance-campaign-round" data-campaign-id="${escaparAtributo(campanha.id)}">Avançar rodada</button><button class="btn btn-small btn-danger" type="button" data-action="end-campaign-combat" data-campaign-id="${escaparAtributo(campanha.id)}">Encerrar combate</button>` : ""}</div></div>${ehMestre ? `<div class="inline-control"><label for="slotMestreCombate">Adicionar slot do mestre</label><select id="slotMestreCombate">${seletorSlots}</select><button class="btn btn-small" type="button" data-action="add-master-slot-combat" data-campaign-id="${escaparAtributo(campanha.id)}">Adicionar</button></div>` : ""}<h3>Ordem de iniciativa</h3><div class="combat-participants">${cards}</div><h3>Registro de iniciativas</h3><div class="initiative-history">${historico.map(item => `<div class="summary-list-item"><strong>${escaparHTML(item.nome || "Combatente")}</strong><span>${escaparHTML(item.valor ?? "—")} · ${item.timestamp ? new Date(item.timestamp).toLocaleTimeString("pt-BR", {hour:"2-digit",minute:"2-digit"}) : ""}</span></div>`).join("") || '<p class="muted">Nenhuma iniciativa foi rolada neste combate.</p>'}</div></section>`;
+    }
+
+    function carregarImagensOriginaisCampanha(campanhaId) {
+      if (imagensOriginaisCampanhaCache.has(campanhaId)) return imagensOriginaisCampanhaCache.get(campanhaId);
+      const consulta = refFichasCampanha.child(campanhaId).once("value").then(snapshot => {
+        const resultado = {};
+        snapshot.forEach(child => {
+          const registro = child.val() || {};
+          const ficha = registro.ficha || {};
+          const imagem = ficha.imagem || registro.imagem || ficha.avatarMiniatura || registro.avatarMiniatura || "";
+          if (imagem) resultado[child.key] = imagem;
+        });
+        return resultado;
+      }).catch(erro => {
+        console.warn("Não foi possível recuperar os retratos originais da campanha:", erro);
+        imagensOriginaisCampanhaCache.delete(campanhaId);
+        return {};
+      });
+      imagensOriginaisCampanhaCache.set(campanhaId, consulta);
+      return consulta;
     }
 
     function renderizarDetalhesCampanha() {
@@ -5718,10 +6067,10 @@
       const membros = Object.entries(campanha.membros || {});
       const membrosHTML = membros.map(([id, membro]) => {
         const proprio = membro.uid === usuarioAtual?.uid;
-        const avatar = urlImagemSegura(membro.avatarMiniatura || membro.imagem || "");
+        const avatar = urlImagemSegura(membro.imagem || membro.avatarMiniatura || "");
         const nome = membro.nome || "Personagem";
         const jogador = membro.jogador || membro.displayName || membro.email || "Jogador";
-        return `<article class="member-card campaign-character-card"><div class="campaign-character-art">${avatar ? `<img src="${escaparAtributo(avatar)}" alt="Retrato de ${escaparAtributo(nome)}">` : `<span>${escaparHTML(nome.charAt(0).toUpperCase())}</span>`}<div class="campaign-character-caption"><strong>${escaparHTML(nome)}</strong><small>${escaparHTML(jogador)} · Slot ${escaparHTML(membro.slot || "?")}</small></div></div><div class="campaign-character-actions">${ehMestre ? `<button class="btn btn-small btn-primary" type="button" data-action="open-campaign-sheet" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Abrir ficha</button>` : ""}${ehMestre && !proprio ? `<button class="btn btn-small btn-danger" type="button" data-action="kick-member" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Expulsar</button>` : ""}${proprio ? `<button class="btn btn-small btn-danger" type="button" data-action="leave-campaign" data-campaign-id="${escaparAtributo(campanha.id)}" data-slot="${escaparAtributo(membro.slot)}">Sair</button>` : ""}</div>${ehMestre || proprio ? `<div class="master-status-grid"><span>PV ${Number(membro.vida) || 0}/${Number(membro.vidaMax) || 0}</span><span>PS ${Number(membro.sanidade) || 0}/${Number(membro.sanidadeMax) || 0}</span><span>PA ${Number(membro.aura) || 0}/${Number(membro.auraMax) || 0}</span></div>` : ""}</article>`;
+        return `<article class="member-card campaign-character-card" data-campaign-member-id="${escaparAtributo(id)}"><div class="campaign-character-art">${avatar ? `<img src="${escaparAtributo(avatar)}" alt="Retrato de ${escaparAtributo(nome)}">` : `<span>${escaparHTML(nome.charAt(0).toUpperCase())}</span>`}<div class="campaign-character-caption"><strong>${escaparHTML(nome)}</strong><small>${escaparHTML(jogador)} · Slot ${escaparHTML(membro.slot || "?")}</small></div></div><div class="campaign-character-actions">${ehMestre ? `<button class="btn btn-small btn-primary" type="button" data-action="open-campaign-sheet" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Abrir ficha</button>` : ""}${ehMestre && !proprio ? `<button class="btn btn-small btn-danger" type="button" data-action="kick-member" data-campaign-id="${escaparAtributo(campanha.id)}" data-member-id="${escaparAtributo(id)}">Expulsar</button>` : ""}${proprio ? `<button class="btn btn-small btn-danger" type="button" data-action="leave-campaign" data-campaign-id="${escaparAtributo(campanha.id)}" data-slot="${escaparAtributo(membro.slot)}">Sair</button>` : ""}</div>${ehMestre || proprio ? `<div class="master-status-grid"><span>PV ${Number(membro.vida) || 0}/${Number(membro.vidaMax) || 0}</span><span>PS ${Number(membro.sanidade) || 0}/${Number(membro.sanidadeMax) || 0}</span><span>PA ${Number(membro.aura) || 0}/${Number(membro.auraMax) || 0}</span></div>` : ""}</article>`;
       }).join("") || '<div class="empty-state">Ainda não há personagens vinculados.</div>';
 
       // Uma pessoa pode possuir mais de um personagem na mesma campanha.
@@ -5748,6 +6097,23 @@
 
       container.innerHTML = `<div id="campanhaBannerDetalhe" class="campaign-detail-banner"><div class="campaign-banner-topline"><button class="campaign-back-link" type="button" data-action="back-campaign-list">← Minhas campanhas</button><span>${ehMestre ? "MESA DO MESTRE" : "CAMPANHA"}</span><button class="campaign-code" type="button" data-action="copy-campaign-code" data-code="${escaparAtributo(campanha.codigo || "")}">Código ${escaparHTML(campanha.codigo || "—")} · copiar</button></div><h3>${escaparHTML(campanha.nome || "Campanha")}</h3><span>${ehMestre ? "Você é o mestre desta campanha" : `Mestre: ${escaparHTML(campanha.mestreNome || campanha.mestreEmail || "—")}`}</span></div>${dsMenuMesa(campanha)}<section class="campaign-detail-section"><div class="campaign-detail-section-head"><div><h3>Personagens da campanha</h3><p>${membros.length} personagem(ns) vinculado(s)</p></div>${ehMestre ? `<button class="btn btn-small btn-danger" type="button" data-action="delete-campaign" data-campaign-id="${escaparAtributo(campanha.id)}">Apagar campanha</button>` : ""}</div><div class="member-list campaign-characters-grid">${membrosHTML}</div></section><section class="campaign-detail-section"><div class="campaign-detail-section-head"><div><h3>Jogadores</h3><p>${jogadores.size} jogador(es) na mesa</p></div></div><div class="campaign-players-grid">${jogadoresHTML}</div></section>${renderizarCombateCampanha(campanha, ehMestre)}`;
       aplicarBannerEmElemento(document.getElementById("campanhaBannerDetalhe"), campanha.banner, false);
+      const campanhaIdRenderizada = campanha.id;
+      carregarImagensOriginaisCampanha(campanhaIdRenderizada).then(imagens => {
+        if (campanhaSelecionadaId !== campanhaIdRenderizada || !container.isConnected) return;
+        Object.entries(imagens).forEach(([membroId, src]) => {
+          const card = [...container.querySelectorAll(".campaign-character-card")].find(item => item.dataset.campaignMemberId === membroId);
+          const art = card?.querySelector(".campaign-character-art");
+          if (!art || !src) return;
+          let imagem = art.querySelector("img");
+          if (!imagem) {
+            art.querySelector("span")?.remove();
+            imagem = document.createElement("img");
+            imagem.alt = "Retrato do personagem";
+            art.prepend(imagem);
+          }
+          if (imagem.src !== src) imagem.src = src;
+        });
+      });
     }
 
     function carregarBannerCampanha(event) {
@@ -5855,7 +6221,7 @@
         const ficha = await carregarDadosSlotProprio(slot);
         if (!ficha || !String(ficha.nome || "").trim()) return mostrarAlerta(`O Slot ${slot} está vazio. Crie ou salve um personagem antes de entrar.`, "erro");
         const membroId = getIdMembro(usuarioAtual.uid, slot);
-        const fichaCompleta = { ...normalizarFicha(ficha), uid: usuarioAtual.uid, slot, schemaVersion: 8 };
+        const fichaCompleta = await externalizarMidiasFicha({ ...normalizarFicha(ficha), uid: usuarioAtual.uid, slot, schemaVersion: 8 }, "cloud", usuarioAtual.uid, slot);
         const resumo = montarResumoFichaCampanha(fichaCompleta);
         const membro = {
           ...resumo,
@@ -6000,6 +6366,7 @@
             aura: Number(resumo.aura) || 0,
             auraMax: Number(resumo.auraMax) || 0,
             avatarMiniatura: resumo.avatarMiniatura || "",
+            imagem: resumo.imagem || "",
             efeitosAtivos: Number(resumo.efeitosAtivos) || 0,
             tipo: "jogador",
             iniciativa: null
@@ -6026,26 +6393,28 @@
       const registros = snapshot.val() || {};
       const atualizacoes = {};
       const fichasProprias = [];
-      Object.entries(registros).forEach(([membroId, registro]) => {
-        if (!registro?.ficha) return;
+      for (const [membroId, registro] of Object.entries(registros)) {
+        if (!registro?.ficha) continue;
+        const fichaOriginal = normalizarFicha(transformador(normalizarFicha(registro.ficha)) || registro.ficha);
+        const uidMidia = fichaOriginal.uid || registro.ficha.uid || usuarioAtual?.uid || "";
+        const slotMidia = String(fichaOriginal.slot || registro.ficha.slot || membroId);
+        const ficha = uidMidia ? await externalizarMidiasFicha(fichaOriginal, "cloud", uidMidia, slotMidia) : fichaOriginal;
         if(dsNpcId(membroId)) {
           if(registro.tipo==="npc" && campanha.combate?.participantes?.[membroId]) {
-            const f=normalizarFicha(transformador(normalizarFicha(registro.ficha)));
-            const r=dsResumoNPC(f);
-            atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`]={...r,ficha:f,atualizadoEm:firebase.database.ServerValue.TIMESTAMP};
+            const r=dsResumoNPC(ficha);
+            atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`]={...r,ficha,atualizadoEm:firebase.database.ServerValue.TIMESTAMP};
             for(const [k,v] of Object.entries(r)) atualizacoes[`campanhas_v2/${campanhaId}/combate/participantes/${membroId}/${k}`]=v;
           }
-          return;
+          continue;
         }
-        const ficha = normalizarFicha(transformador(normalizarFicha(registro.ficha)) || registro.ficha);
         ficha.schemaVersion = 8;
         const resumo = montarResumoFichaCampanha(ficha);
         atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`] = { ...resumo, ficha, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
         atualizacoes[`campanhas_edicoes_v2/${campanhaId}/${membroId}`] = { ficha, editadoPorUid: usuarioAtual.uid, editadoPorEmail: usuarioAtual.email || "", motivo, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
-        if (campanha.membros?.[membroId]) ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","efeitosAtivos"].forEach(chave => atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/${chave}`] = resumo[chave] ?? 0);
-        if (campanha.combate?.participantes?.[membroId]) ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","efeitosAtivos"].forEach(chave => atualizacoes[`campanhas_v2/${campanhaId}/combate/participantes/${membroId}/${chave}`] = resumo[chave] ?? 0);
+        if (campanha.membros?.[membroId]) ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","imagem","efeitosAtivos"].forEach(chave => atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/${chave}`] = resumo[chave] ?? 0);
+        if (campanha.combate?.participantes?.[membroId]) ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","imagem","efeitosAtivos"].forEach(chave => atualizacoes[`campanhas_v2/${campanhaId}/combate/participantes/${membroId}/${chave}`] = resumo[chave] ?? 0);
         if (ficha.uid === usuarioAtual.uid && ficha.slot) fichasProprias.push(ficha);
-      });
+      }
       if (Object.keys(atualizacoes).length) await database.ref().update(atualizacoes);
       for (const ficha of fichasProprias) {
         await getRefFicha(ficha.uid, String(ficha.slot)).set({ ...ficha, atualizadoEm: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
@@ -6089,7 +6458,7 @@
       const ficha = await carregarDadosSlotProprio(slot);
       if (!ficha || !String(ficha.nome || "").trim()) return mostrarAlerta(`O Slot ${slot} do mestre está vazio.`, "erro");
       const membroId = getIdMembro(usuarioAtual.uid, slot);
-      const fichaCompleta = { ...normalizarFicha(ficha), uid: usuarioAtual.uid, slot, schemaVersion: 8 };
+      const fichaCompleta = await externalizarMidiasFicha({ ...normalizarFicha(ficha), uid: usuarioAtual.uid, slot, schemaVersion: 8 }, "cloud", usuarioAtual.uid, slot);
       const resumo = montarResumoFichaCampanha(fichaCompleta);
       const participante = { ...resumo, tipo: "inimigo", iniciativa: null };
       delete participante.ultimaRolagem;
@@ -6186,7 +6555,7 @@
       const ficha = normalizarFicha(dados.ficha);
       dados.ficha = ficha;
       const resumo = montarResumoFichaCampanha(ficha);
-      const avatar = urlImagemSegura(ficha.avatarMiniatura || ficha.imagem || "");
+      const avatar = urlImagemSegura(ficha.imagem || ficha.avatarMiniatura || "");
       const iniciais = (ficha.nome || "?").split(/\s+/).slice(0,2).map(parte => parte[0] || "").join("").toUpperCase() || "?";
       const atributosHTML = atributos.map(a => campoRemoto(a.sigla, `atributos.${a.sigla}`, ficha.atributos?.[a.sigla] ?? 0, "number")).join("");
       const periciasHTML = pericias.map((pericia, indice) => {
@@ -6343,26 +6712,27 @@
       ficha.slot = String(dados.slot || ficha.slot);
       ficha.schemaVersion = 8;
       dados.ficha = ficha;
-      const resumo = montarResumoFichaCampanha(ficha);
+      const fichaNuvem = await externalizarMidiasFicha(ficha, "cloud", ficha.uid || usuarioAtual.uid, ficha.slot || "campanha");
+      const resumo = montarResumoFichaCampanha(fichaNuvem);
       const membroExiste = !!campanha.membros?.[membroId];
       const participanteExiste = !!campanha.combate?.participantes?.[membroId];
       const atualizacoes = {};
-      atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`] = { ...resumo, ficha, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
-      atualizacoes[`campanhas_edicoes_v2/${campanhaId}/${membroId}`] = { ficha, editadoPorUid: usuarioAtual.uid, editadoPorEmail: usuarioAtual.email || "", atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+      atualizacoes[`campanhas_fichas_v2/${campanhaId}/${membroId}`] = { ...resumo, ficha: fichaNuvem, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+      atualizacoes[`campanhas_edicoes_v2/${campanhaId}/${membroId}`] = { ficha: fichaNuvem, editadoPorUid: usuarioAtual.uid, editadoPorEmail: usuarioAtual.email || "", atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
       if (membroExiste) {
-        ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","efeitosAtivos"].forEach(chave => {
+        ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","imagem","efeitosAtivos"].forEach(chave => {
           atualizacoes[`campanhas_v2/${campanhaId}/membros/${membroId}/${chave}`] = resumo[chave];
         });
       }
       if (participanteExiste) {
-        ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","efeitosAtivos"].forEach(chave => {
+        ["nome","jogador","vida","vidaMax","sanidade","sanidadeMax","aura","auraMax","avatarMiniatura","imagem","efeitosAtivos"].forEach(chave => {
           atualizacoes[`campanhas_v2/${campanhaId}/combate/participantes/${membroId}/${chave}`] = resumo[chave];
         });
       }
       try {
         await database.ref().update(atualizacoes);
         if (ficha.uid && ficha.slot) {
-          await getRefFicha(ficha.uid, ficha.slot).set({ ...ficha, atualizadoEm: firebase.database.ServerValue.TIMESTAMP }).catch(erro => console.warn("A gravação direta foi recusada; a edição será aplicada pela fila da campanha.", erro));
+          await getRefFicha(ficha.uid, ficha.slot).set({ ...fichaNuvem, atualizadoEm: firebase.database.ServerValue.TIMESTAMP }).catch(erro => console.warn("A gravação direta foi recusada; a edição será aplicada pela fila da campanha.", erro));
         }
         if (ficha.uid === usuarioAtual.uid && String(ficha.slot) === String(getSlotAtual())) aplicarDadosNaFicha(ficha);
         mostrarAlerta("Alterações enviadas para a ficha do jogador.");
@@ -6403,13 +6773,18 @@
           }
         }
 
+        for (const [slot, dados] of Object.entries(atualizacoes)) {
+          atualizacoes[slot] = await externalizarMidiasFicha(dados, "cloud", user.uid, slot);
+        }
         if (Object.keys(atualizacoes).length) await raizRef.child("slots").update(atualizacoes);
         const slotsFinais = { ...slotsNuvem, ...atualizacoes };
-        Object.entries(slotsFinais).forEach(([slot, dados]) => {
-          if (!dados || typeof dados !== "object") return;
-          localStorage.setItem(getChaveSlot(slot, user.uid), JSON.stringify(dados));
+        for (const [slot, dados] of Object.entries(slotsFinais)) {
+          if (!dados || typeof dados !== "object") continue;
+          const cacheLocal = await hidratarMidiasFicha(dados);
+          const cacheCompacto = await externalizarMidiasFicha(cacheLocal, "local", user.uid, slot);
+          localStorage.setItem(getChaveSlot(slot, user.uid), JSON.stringify(cacheCompacto));
           atualizarNomeSlotEspecifico(slot, dados.nome || "");
-        });
+        }
         atualizarStatusSync("Sincronizado com sua conta", "synced");
       } catch (erro) {
         console.error("Falha na migração de slots:", erro);
@@ -6524,7 +6899,10 @@
         atualizarStatusSync("Modo local");
         return;
       }
-      auth.getRedirectResult().catch(erro => console.error("Falha no retorno do login:", erro));
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(erro => console.warn("Não foi possível ativar persistência local da sessão:", erro));
+      auth.getRedirectResult().then(resultado => {
+        if (resultado?.user) console.info("Login Google concluído após retorno do redirecionamento.");
+      }).catch(erro => console.error("Falha no retorno do login:", erro));
       auth.onAuthStateChanged(aoAlterarAutenticacao);
     }
 
@@ -6599,7 +6977,7 @@
       const dados = Array.from({ length: quantidade }, () => rolar());
       const escolhido = desvantagem ? Math.min(...dados) : Math.max(...dados);
       const margem = Math.max(1, 20 + somarModificadoresFicha(ctx, "combate", "margemCritico", "valor"));
-      const critico = escolhido >= margem;
+      const critico = opcoes.ataque === true && opcoes.podeCritar !== false && escolhido >= Math.max(1, numeroSeguro(opcoes.criticoMinimo, margem));
       const total = escolhido + modificador;
       const dt = opcoes.dt == null || String(opcoes.dt).trim() === "" ? null : numeroSeguro(opcoes.dt, null);
       const sucesso = dt == null ? null : total >= dt;
@@ -6699,7 +7077,7 @@
     let mesaDS = null, npcDS = null;
     const dsGrupos = {
       "Traço de alma":"Traços de alma","Talento":"Talentos","Habilidade":"Habilidades","Bênção":"Bênçãos","Especialidade":"Especialidades",
-      "Item":"Itens","Investigação":"Investigação"
+      "Item":"Itens"
     };
     function dsAviso(texto="") {
       const el=dsEl("dsWarning");
@@ -6782,7 +7160,16 @@
       const dados=m.escopo===DS_LOCAL?dsRead(dsKey("livro",DS_LOCAL),{}):dsCamp(m.escopo)?.repertorio || {};
       const extras=Object.entries(dados || {}).filter(([id,r])=>/^rep_[a-z0-9_-]+$/i.test(id)&&r&&Object.hasOwn(dsGrupos,r.grupo)&&typeof r.nome==="string"&&typeof r.desc==="string")
         .map(([id,r])=>({...r,id,custom:true,fonte:m.escopo===DS_LOCAL?"Mesa local":"Campanha"}));
-      return [...extras,...LIVRO_DSAC];
+      const preparar = entrada => {
+        if (entrada.grupo !== "Habilidade") return entrada;
+        const descricaoOriginal = String(entrada.desc || "");
+        const legadas = String(entrada.energia || entrada.energias || "");
+        const energias = ["CHI", "MANA"].filter(tag => (Array.isArray(entrada.energias) && entrada.energias.some(item => String(item).toUpperCase() === tag)) || legadas.toUpperCase().includes(tag) || new RegExp(`\\b${tag}\\b`, "i").test(descricaoOriginal));
+        const categoria = CATEGORIAS_HABILIDADE.includes(entrada.categoria) ? entrada.categoria : "Especial";
+        const desc = normalizarDescricaoHabilidade(descricaoOriginal, entrada) || descricaoOriginal;
+        return { ...entrada, desc, categoria, energias, energia: energias.join(" · ") };
+      };
+      return [...extras.filter(entry => entry.grupo !== "Investigação"),...LIVRO_DSAC.filter(entry => entry.grupo !== "Investigação")].map(preparar);
     }
     function dsAtualizarLivro() {
       const m=mesaDS;
@@ -6892,7 +7279,7 @@
       } else {
         const descricao=[["Energia",e.energia],["Classificação",e.classe],["Execução",e.execucao],["Alcance",e.alcance],["Alvo",e.alvo],["Área",e.area],["Duração",e.duracao],["Resistência",e.resistencia],["DT de Energia",e.dtEnergia]]
           .filter(([,v])=>v).map(([k,v])=>k+": "+v).join(" · ");
-        const h=normalizarHabilidade({...base,desc:[descricao,e.desc].filter(Boolean).join("\n\n"),categoria:e.categoria||"Especial",
+        const h=normalizarHabilidade({...base,desc:normalizarDescricaoHabilidade(e.desc||"",e)||descricao,categoria:e.categoria||"Especial",
           energia:e.energia||((e.energias||[]).join(" · ")),energias:Array.isArray(e.energias)?[...e.energias]:[],bonusRecursosMaximos:e.bonusRecursosMaximos?{...e.bonusRecursosMaximos}:null,classe:e.classe||"",execucao:e.execucao||"",alcance:e.alcance||"",alvo:e.alvo||"",area:e.area||"",
           duracaoTecnica:e.duracao||"",resistencia:e.resistencia||"",dtEnergia:e.dtEnergia==null?null:Number(e.dtEnergia),
           custos:e.pa?[{recurso:"aura",valor:e.pa}]:[],rolagens:e.dado?[{nome:"Efeito",dado:e.dado}]:[],
@@ -7030,7 +7417,7 @@
       return !!(combate?.ativo && combate.participantes?.[id]);
     }
     function dsAvatar(f) {
-      const img=urlImagemSegura(f.avatarMiniatura||f.imagem||"");
+      const img=urlImagemSegura(f.imagem||f.avatarMiniatura||"");
       const iniciais=String(f.nome||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
       return `<span class="master-member-avatar">${img?`<img src="${dsA(img)}" alt="">`:dsH(iniciais)}</span>`;
     }
@@ -7503,8 +7890,9 @@
           }
           ficha=ficha&&typeof ficha==="object"?ficha:{};
           if(Object.keys(ficha).length){
+            try { ficha=await hidratarMidiasFicha(ficha); } catch(err) { console.warn("Não foi possível recuperar as imagens da ficha",err); }
             fichasSlots[slot]=ficha;
-            if(uid){try{localStorage.setItem(getChaveSlot(slot,uid),JSON.stringify(ficha));}catch(err){console.warn("Não foi possível atualizar o cache local do slot "+slot,err);}}
+            if(uid){try{const compacta=await externalizarMidiasFicha(ficha,"local",uid,slot);localStorage.setItem(getChaveSlot(slot,uid),JSON.stringify(compacta));}catch(err){console.warn("Não foi possível atualizar o cache local do slot "+slot,err);}}
           }
           const nome=String(ficha.nome||"").trim(),avatar=ficha.imagem||ficha.avatarMiniatura||"";
           const hasData=!!(nome||ficha.jogador||avatar||ficha.historia||ficha.descricao||(Array.isArray(ficha.habilidades)&&ficha.habilidades.length)||(Array.isArray(ficha.inventario)&&ficha.inventario.length));
@@ -8109,7 +8497,8 @@
     const modifier=attr+training+extra+situational;
     const total=chosen+modifier;
     const margin=Math.max(1,safeNumber(opcoes.criticoMinimo,20)+(sumFichaModifier(normalized,"combate","margemCritico","valor")));
-    const critical=dice.some(value=>value>=margin);
+    const naturalForCritical = (effectiveMode === "menor" || effectiveMode === "desvantagem") ? chosen : Math.max(...dice);
+    const critical=opcoes.podeCritar!==false && opcoes.ataque===true && naturalForCritical>=margin;
     const dt=opcoes.dt==null||opcoes.dt===""?null:safeNumber(opcoes.dt,null);
     const success=dt===null?null:total>=dt;
     const modeLabel={somar:"soma",maior:"maior resultado",menor:"menor resultado",vantagem:"vantagem",desvantagem:"desvantagem"}[effectiveMode]||"soma";
@@ -8180,7 +8569,7 @@
     const vidaMax=10+cor+(level-1)*(5+cor)+safeNumber(f.bonusVidaMax)+sumFichaModifier(f,"recurso","vida","max")+autoMax.vida;
     const sanidadeMax=10+men+(level-1)*(5+men)+safeNumber(f.bonusSanidadeMax)+sumFichaModifier(f,"recurso","sanidade","max")+autoMax.sanidade;
     const auraMax=5+alma+(level-1)*(2+alma)+safeNumber(f.bonusAuraMax)+sumFichaModifier(f,"recurso","aura","max")+autoMax.aura;
-    return {nome:f.nome||"Sem nome",jogador:f.jogador||"Jogador",uid:f.uid||"",slot:String(f.slot||""),vida:safeNumber(f.vida),vidaMax,sanidade:safeNumber(f.sanidade),sanidadeMax,aura:safeNumber(f.aura),auraMax,avatarMiniatura:f.avatarMiniatura||"",efeitosAtivos:(f.modificadoresAtivos||[]).length,ultimaRolagem:null};
+    return {nome:f.nome||"Sem nome",jogador:f.jogador||"Jogador",uid:f.uid||"",slot:String(f.slot||""),vida:safeNumber(f.vida),vidaMax,sanidade:safeNumber(f.sanidade),sanidadeMax,aura:safeNumber(f.aura),auraMax,avatarMiniatura:f.avatarMiniatura||"",imagem:f.imagem||"",efeitosAtivos:(f.modificadoresAtivos||[]).length,ultimaRolagem:null};
   };
 
   // Save/load the extended character fields while preserving the existing repository schema.
@@ -8786,6 +9175,9 @@
     if(!String(r.dado||"").trim())return window.mostrarAlerta?.("Esta rolagem não possui uma fórmula de dano/efeito.","erro");
 
     const cfg=h.config||{};
+    const paToken=window.__dsacRollCostToken;
+    const skipPA=paToken?.abilityId===h.id && paToken?.rollId===r.id;
+    if (skipPA) window.__dsacRollCostToken=null;
     const token=window.__dsacEnergyToken;
     const skipEnergy=token?.abilityId===h.id;
     if(skipEnergy)window.__dsacEnergyToken=null;
@@ -8799,17 +9191,26 @@
       if(!energy.sucesso){window.mostrarAlerta?.(`${h.nome}: falha no teste de Energia (${energy.total}/${dtEnergy}). A técnica não produz efeito.`,"erro");return null;}
     }
 
+    const custoPA = r.custoPA == null ? null : Math.max(0, safeNumber(r.custoPA, 0));
+    if (custoPA != null && !skipPA) {
+      const auraAtual = safeNumber($("aura")?.value, 0);
+      if (auraAtual < custoPA) return window.mostrarAlerta?.(`PA insuficiente: esta rolagem custa ${custoPA} PA e você possui ${auraAtual}.`, "erro");
+    }
+
     let attack=null;
     if(cfg.ataqueAtivo){
       const attackSkill=cfg.periciaAtaque||"Luta",id=skillId(attackSkill);
       if(id.endsWith("_-1"))return window.mostrarAlerta?.("Selecione uma perícia válida para o ataque.","erro");
-      attack=window.calcularTesteDSAC(window.montarDadosFicha(),id,{bonus:safeNumber(cfg.bonusAtk,0),ataque:true,criticoMinimo:safeNumber(cfg.criticoNatural,20)});
+      attack=window.calcularTesteDSAC(window.montarDadosFicha(),id,{bonus:safeNumber(cfg.bonusAtk,0),ataque:true,criticoMinimo:safeNumber(cfg.criticoNatural,20),podeCritar:!cfg.criticoDesativado});
       logRoll(`${h.nome.toUpperCase()} · ATAQUE (${attackSkill})`,attack);
     }
+    if (custoPA != null && !skipPA && custoPA > 0) window.aplicarDeltaRecurso?.("aura", -custoPA, `${h.nome} · ${r.nome}`, false);
     const damage=rollDamageDSAC(r.dado,!!attack?.critico,safeNumber(cfg.multiplicadorCritico,2));
     const bonusDamage=typeof window.somarModificadores==="function"?window.somarModificadores("combate","dano","valor"):0;
     const total=damage.total+safeNumber(bonusDamage,0);
     const lines=[];
+    if (r.tipoDano || h.tipoDano) lines.push(`Tipo de dano: ${r.tipoDano || h.tipoDano}`);
+    if (custoPA != null) lines.push(`Custo desta rolagem: ${custoPA} PA`);
     if(attack)lines.push(`Ataque (${cfg.periciaAtaque||"Luta"}): ${attack.total} · d20 natural ${attack.escolhido}${attack.critico?" · CRÍTICO":""}`);
     lines.push(...damage.details);
     if(bonusDamage)lines.push(`Modificador de dano: ${bonusDamage>=0?"+":""}${bonusDamage}`);
@@ -8828,29 +9229,46 @@
   window.dsacUsarHabilidade = async function(habilidadeId){
     const h=window.encontrarHabilidade?.(habilidadeId)||(habilidades||[]).find(x=>x.id===String(habilidadeId));
     if(!h)return;
-    // Passive toggles and active renew/deactivation retain their original behavior.
     if(h.passiva||h.ativa||h.recargaAtual>0||(h.usosMax>0&&h.usos<=0))return legacy.useAbility?.(habilidadeId);
-    if(typeof window.validarCustosHabilidade==="function"){
-      const costs=window.validarCustosHabilidade(h);if(!costs.ok)return window.mostrarAlerta?.(costs.mensagem,"erro");
-    }
-    const cfg=h.config||{};
-    const isTechnique=!!(h.energia||h.classe||h.execucao||h.dtEnergia!=null||h.config?.energiaDT!=null);
-    if(isTechnique){
-      const dt=h.dtEnergia ?? h.config?.energiaDT ?? null;
-      const bonusEnergiaAtaque=cfg.ataqueAtivo && String(cfg.periciaAtaque||"").toLowerCase()==="energia" ? safeNumber(cfg.bonusAtk,0) : 0;
-      if(dt==null||dt==="")return window.mostrarAlerta?.("Esta técnica precisa ter uma DT de Energia configurada.","erro");
-      const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dt),resistencia:true,bonus:bonusEnergiaAtaque});
-      logRoll(`${h.nome.toUpperCase()} · TESTE DE ENERGIA`,energy);
-      if(!energy.sucesso)return window.mostrarAlerta?.(`Falha no teste de Energia: ${energy.total} (DT ${dt}). A técnica não foi executada.`,"erro");
-    }
-    if(!chargeTechniqueAction(h.execucao))return;
-    // The legacy executor is replaced; this token prevents a duplicated Energy check on its internal call.
-    if(isTechnique)window.__dsacEnergyToken={abilityId:h.id};
-    try{
+    const originalCosts = h.custos;
+    const autoRoll = h.rolagemAutomatica >= 0 ? h.rolagens?.[h.rolagemAutomatica] : null;
+    const possuiOverride = !!(autoRoll && autoRoll.custoPA != null);
+    try {
+      if (possuiOverride) {
+        const outrosCustos = (h.custos || []).filter(custo => custo.recurso !== "aura").map(custo => ({ ...custo }));
+        const custoPA = Math.max(0, safeNumber(autoRoll.custoPA, 0));
+        if (custoPA > 0) outrosCustos.push({ id: gerarId("custoPArolagem"), recurso: "aura", valor: custoPA });
+        h.custos = outrosCustos;
+      }
+      if(typeof window.validarCustosHabilidade==="function"){
+        const costs=window.validarCustosHabilidade(h);
+        if(!costs.ok)return window.mostrarAlerta?.(costs.mensagem,"erro");
+      }
+      const cfg=h.config||{};
+      const isTechnique=!!(h.energia||h.energias?.length||h.classe||h.execucao||h.dtEnergia!=null||h.config?.energiaDT!=null);
+      if(isTechnique){
+        const dt=h.dtEnergia ?? h.config?.energiaDT ?? null;
+        const bonusEnergiaAtaque=cfg.ataqueAtivo && String(cfg.periciaAtaque||"").toLowerCase()==="energia" ? safeNumber(cfg.bonusAtk,0) : 0;
+        if(dt==null||dt==="")return window.mostrarAlerta?.("Esta técnica precisa ter uma DT de Energia configurada.","erro");
+        const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dt),resistencia:true,bonus:bonusEnergiaAtaque});
+        logRoll(`${h.nome.toUpperCase()} · TESTE DE ENERGIA`,energy);
+        if(!energy.sucesso)return window.mostrarAlerta?.(`Falha no teste de Energia: ${energy.total} (DT ${dt}). A técnica não foi executada.`,"erro");
+      }
+      if(!chargeTechniqueAction(h.execucao))return;
+      if(isTechnique)window.__dsacEnergyToken={abilityId:h.id};
+      if (possuiOverride) window.__dsacRollCostToken={abilityId:h.id,rollId:autoRoll.id};
       window.__dsacLegacyActivationInProgress=true;
       return await legacy.useAbility?.(habilidadeId);
-    }catch(error){window.__dsacEnergyToken=null;throw error;}
-    finally{window.__dsacLegacyActivationInProgress=false;}
+    } catch(error) {
+      window.__dsacEnergyToken=null;
+      window.__dsacRollCostToken=null;
+      throw error;
+    } finally {
+      window.__dsacLegacyActivationInProgress=false;
+      if (possuiOverride) h.custos=originalCosts;
+      if (window.__dsacEnergyToken?.abilityId===h.id) window.__dsacEnergyToken=null;
+      if (window.__dsacRollCostToken?.abilityId===h.id) window.__dsacRollCostToken=null;
+    }
   };
 
   window.usarHabilidade = window.dsacUsarHabilidade;
@@ -9035,7 +9453,7 @@
   }
   function campaignCard(campaign){
     const banner=safeImage(campaign.banner||"");
-    const members=(campaign.membros||[]).slice(0,5).map(m=>{const img=safeImage(m.avatarMiniatura||"");return img?`<img src="${escapeHTML(img)}" alt="">`:`<span>${escapeHTML((m.nome||"?").slice(0,1).toUpperCase())}</span>`;}).join("");
+    const members=(campaign.membros||[]).slice(0,5).map(m=>{const img=safeImage(m.imagem||m.avatarMiniatura||"");return img?`<img src="${escapeHTML(img)}" alt="">`:`<span>${escapeHTML((m.nome||"?").slice(0,1).toUpperCase())}</span>`;}).join("");
     const count=(campaign.membros||[]).length;
     return `<button type="button" class="collections-card collections-campaign" data-home-action="open-campaign" data-campaign-id="${escapeHTML(campaign.id)}" style="${banner?`background-image:url('${banner.replace(/'/g,"%27")}')`:""}"><span class="collection-card-icon">✦</span><strong>${escapeHTML(campaign.nome||"Campanha sem nome")}</strong><small>${campaign.ehMestre?"Você é o mestre":"Campanha compartilhada"} · ${count} jogador(es)</small><span class="collections-card-members">${members}</span></button>`;
   }
@@ -9246,15 +9664,40 @@
   const finalStyle=document.createElement("style");
   finalStyle.id="dsac-final-layout-overrides";
   finalStyle.textContent=`
-    .dsac-investigation-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important}
+    .dsac-investigation-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;min-width:0}
+    .dsac-investigation-grid>*{min-width:0;max-width:100%}
     .dsac-investigation-grid .dsac-points-panel{grid-column:1!important;grid-row:1!important}
     .dsac-investigation-grid .investigation-notes-card{grid-column:2!important;grid-row:1!important;display:flex;flex-direction:column;min-width:0}
-    .dsac-investigation-grid .investigation-notes-card .notes-preview{flex:1;min-height:120px}
+    .dsac-investigation-grid .investigation-notes-card .notes-preview{flex:1;min-height:120px;min-width:0;overflow-wrap:anywhere}
     .dsac-investigation-grid .dsac-balance-panel{grid-column:1/-1!important;grid-row:2!important}
-    @media(max-width:680px){
-      .dsac-investigation-grid{grid-template-columns:1fr!important}
+    .dsac-investigation-grid .field-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+    .dsac-investigation-grid input,.dsac-investigation-grid textarea,.dsac-investigation-grid select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+    .item-rolls-editor{display:grid;gap:8px;min-width:0}.item-roll-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(110px,.8fr) auto;gap:8px;align-items:center;min-width:0}.item-roll-row>*{min-width:0;max-width:100%}
+    .rolagem-item{display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,1fr) minmax(90px,.65fr) minmax(120px,.8fr) auto auto;gap:8px;align-items:center;min-width:0}
+    .energy-tag{border-color:rgba(74,180,255,.4);color:#9cdcff}.energy-tag.mana{border-color:rgba(95,134,255,.45);color:#b1c4ff}.category-tag{border-color:rgba(255,255,255,.3);color:#f1f3f7}
+    .dice-popup{z-index:1500;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:min(82vh,660px);overflow:auto;padding:16px 18px 18px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:linear-gradient(155deg,#171923,#090b11);color:#f6f7fa;box-shadow:0 28px 90px rgba(0,0,0,.72)}
+    .dice-popup-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.17)}.dice-popup-heading{display:grid;gap:3px;min-width:0}.dice-popup-heading strong{font-weight:750;font-size:1rem}.dice-popup-heading small{color:#aab1c0;font-size:.8rem}.dice-popup-total{padding:14px 0 12px;font-size:clamp(3rem,18vw,4rem);font-weight:900;line-height:1;letter-spacing:-.045em}.dice-popup-detail{display:grid;gap:10px}.dice-popup-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}.dice-popup-formula{font-weight:650;color:#e7ebf4}.dice-popup-dice{display:flex;gap:5px;flex-wrap:wrap}.dice-popup-dice i{display:grid;place-items:center;min-width:25px;height:25px;padding:0 5px;border:1px solid rgba(66,210,147,.3);border-radius:999px;background:rgba(22,128,88,.13);color:#92efc5;font-style:normal;font-size:.78rem;font-weight:800}.dice-popup-bonus{color:#aeb6c6;font-size:.84rem}.dice-popup-damage{display:grid;gap:4px;margin-top:2px;padding:11px 12px;border-left:3px solid #e5c84b;background:rgba(224,193,57,.07)}.dice-popup-damage strong{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#e9d36b}.dice-popup-damage span{font-weight:700;color:#f6f1d9}
+    .dsac-investigation-grid .section-card,.dsac-investigation-grid .field,.dsac-investigation-grid .form-group{min-width:0;max-width:100%}
+    .dsac-investigation-grid .dsac-point-form,.dsac-investigation-grid .investigation-point-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+    .collections-brand-copy small b,.collections-brand-copy small em{-webkit-text-stroke:1px #05070b;paint-order:stroke fill;text-shadow:1px 1px 0 #05070b,-1px -1px 0 #05070b}
+    @media(max-width:860px){
+      .dsac-investigation-grid{grid-template-columns:1fr!important;}
       .dsac-investigation-grid .dsac-points-panel,.dsac-investigation-grid .investigation-notes-card,.dsac-investigation-grid .dsac-balance-panel{grid-column:1!important;grid-row:auto!important}
+      .dsac-investigation-grid .field-grid,.dsac-investigation-grid .dsac-point-form,.dsac-investigation-grid .investigation-point-form{grid-template-columns:1fr!important}
+      .item-roll-row{grid-template-columns:repeat(2,minmax(0,1fr))}.rolagem-item{grid-template-columns:repeat(2,minmax(0,1fr))}
+      body.left-open .main-content,body.right-open .main-content{padding-left:16px;padding-right:16px}
     }
+    @media(max-width:560px){
+      .dsac-investigation-grid{gap:12px!important}.dsac-investigation-grid .section-card{padding:14px!important}.item-roll-row,.rolagem-item{grid-template-columns:1fr}.dice-popup{padding:13px}.dice-popup-total{font-size:3.25rem}
+    }
+    .collections-dashboard{background-color:#080b11!important;background-image:radial-gradient(circle at 12% 0%,rgba(24,75,151,.22),transparent 34rem),radial-gradient(circle at 92% 20%,rgba(180,35,48,.16),transparent 34rem),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px)!important;color:#f5f7fb!important}
+    .collections-topbar{border-color:rgba(104,153,225,.38)!important;background:linear-gradient(100deg,#101620,#182b48 52%,#271b22)!important}
+    .collections-brand{gap:11px!important}.collections-brand-symbol{background:linear-gradient(145deg,#f4f6fa,#6f91c7 58%,#b83643)!important;color:#080b11!important;text-shadow:0 1px 0 #fff;box-shadow:0 0 0 2px #080b11 inset}
+    .collections-brand-copy{display:grid;gap:1px;text-align:left;line-height:1}.collections-brand-copy strong{font-size:.9rem;letter-spacing:.16em;color:#fff;-webkit-text-stroke:1px #05070a;text-shadow:1px 1px 0 #05070a,-1px -1px 0 #05070a}.collections-brand-copy small{font-size:.48rem;letter-spacing:.07em;font-weight:900;white-space:nowrap}.collections-brand-copy i{font-style:normal;color:#fff}.collections-brand-copy b{color:#ef4d56}.collections-brand-copy em{font-style:normal;color:#6eabff}
+    .collections-nav button,.collections-section-actions button{color:#d9e5f8!important}.collections-nav button:hover,.collections-nav button.active{background:rgba(85,139,220,.18)!important;color:#fff!important}
+    .collections-login,.collections-primary{background:linear-gradient(135deg,#eef3fa,#9db9e6 55%,#df737b)!important;color:#09101b!important;border:1px solid rgba(255,255,255,.5)!important}
+    .collections-eyebrow{color:#8cb8ff!important}.collections-subtitle,.collections-section-head p{color:#a9b8ce!important}.collections-card{border-color:rgba(169,192,224,.26)!important;background-color:#131924!important}.collections-card:hover{border-color:#e05d67!important}.collections-card.empty{color:#b8c7df!important}.collections-cards{scrollbar-color:#466a9d transparent!important}
+    .dsac-home-return{border-color:rgba(106,157,234,.42)!important;background:linear-gradient(135deg,#1b3457,#711f2a)!important;color:#f4f6fb!important}
   `;
   document.head.appendChild(finalStyle);
 
@@ -9298,7 +9741,8 @@
     const rolls = raw.map((roll,index)=>({
       id:String(roll.id || `item-roll-${index}`),
       nome:String(roll.nome || roll.name || `Ataque ${index+1}`),
-      dado:String(roll.dado || roll.formula || roll.dano || "")
+      dado:String(roll.dado || roll.formula || roll.dano || ""),
+      tipoDano:String(roll.tipoDano || "Impacto")
     })).filter(roll=>roll.dado.trim());
     if (!rolls.length) {
       const formula = item?.dado || item?.dano || item?.formula || item?.danoFormula || "";
@@ -9320,7 +9764,7 @@
     listItems().forEach(item=>{
       getItemRolls(item).forEach(roll=>{
         const key = `item|${item.id}|${roll.id}`;
-        const entry = {key,kind:"item",itemId:String(item.id),rollId:String(roll.id),name:`${item.nome||"Item"} · ${roll.nome}`,formula:roll.dado||""};
+        const entry = {key,kind:"item",itemId:String(item.id),rollId:String(roll.id),name:`${item.nome||"Item"} · ${roll.nome}`,formula:roll.dado||"",config:{...(item.configAtaque||item.config||{}),tipoDano:roll.tipoDano}};
         sourceCache.set(key,entry);
         options.push(entry);
       });
@@ -9380,6 +9824,7 @@
       </article>`;
     }).join("");
   }
+  window.dsacRefreshQuickAttacks=()=>{collectSources();renderQuickAttacks();};
   function openEditor(quick=null, source=null){
     editorId=quick?.id||null;
     editorSource=source || (quick?.kind==="item"?{kind:"item",itemId:quick.itemId}:null);
@@ -9391,6 +9836,7 @@
     $("dsacQuickAttackBonus").value=num(quick?.config?.bonusAtk,0);
     $("dsacQuickAttackEnergyDT").value=quick?.config?.energiaDT ?? "";
     $("dsacQuickAttackCrit").value=num(quick?.config?.criticoNatural,20);
+    $("dsacQuickAttackCritDisabled").checked=!!quick?.config?.criticoDesativado;
     $("dsacQuickAttackMultiplier").value=num(quick?.config?.multiplicadorCritico,2);
     $("dsacQuickAttackDamageType").value=quick?.config?.tipoDano || "Impacto";
     $("dsacQuickAttackEditor").hidden=false;
@@ -9413,6 +9859,7 @@
       bonusAtk:num($("dsacQuickAttackBonus").value,0),
       energiaDT:$("dsacQuickAttackEnergyDT").value===""?null:num($("dsacQuickAttackEnergyDT").value,0),
       criticoNatural:Math.max(1,Math.min(20,num($("dsacQuickAttackCrit").value,20))),
+      criticoDesativado:!!$("dsacQuickAttackCritDisabled").checked,
       multiplicadorCritico:Math.max(1,Math.min(5,num($("dsacQuickAttackMultiplier").value,2))),
       tipoDano:damageTypes.includes($("dsacQuickAttackDamageType").value)?$("dsacQuickAttackDamageType").value:"Impacto"
     };
@@ -9441,7 +9888,7 @@
     quickAttacks.push({
       id:makeId(),kind:source.kind,abilityId:source.abilityId||"",itemId:source.itemId||"",
       rollId:source.rollId||"",name:source.name,formula:source.formula,
-      config:source.kind==="item"?(getItemById(source.itemId)?.configAtaque||getItemById(source.itemId)?.config||{ataqueAtivo:true,periciaAtaque:"Luta",bonusAtk:0,criticoNatural:20,multiplicadorCritico:2}):{}
+      config:source.kind==="item"?(source.config||getItemById(source.itemId)?.configAtaque||getItemById(source.itemId)?.config||{ataqueAtivo:true,periciaAtaque:"Luta",bonusAtk:0,criticoNatural:20,multiplicadorCritico:2}):{}
     });
     renderQuickAttacks();
     window.salvarFichaManual?.();
@@ -9471,7 +9918,7 @@
         if(!skillId || String(skillId).endsWith("_-1"))return window.mostrarAlerta?.("Perícia de ataque inválida.","erro");
         const energyAlreadyTested=config.periciaAtaque==="Energia" && config.energiaDT!=null && config.energiaDT!=="";
         attack=window.calcularTesteDSAC?.(window.montarDadosFicha?.(),skillId,{
-          bonus:num(config.bonusAtk,0),ataque:true,criticoMinimo:num(config.criticoNatural,20)
+          bonus:num(config.bonusAtk,0),ataque:true,criticoMinimo:num(config.criticoNatural,20),podeCritar:!config.criticoDesativado
         });
         if(!attack)return window.mostrarAlerta?.("Não foi possível realizar o teste de ataque.","erro");
         window.registrarLog?.(`${source.name} · ATAQUE (${config.periciaAtaque})`,attack.detalhe,attack.total,attack.critico);
