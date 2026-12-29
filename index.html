@@ -1115,6 +1115,43 @@
     }
 
   </style>
+
+<style id="dsac-user-enhancements-style">
+  .dsac-quick-attacks-card{grid-column:1/-1;min-width:0}
+  .quick-attack-source-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:end}
+  .quick-attack-source-row .field{min-width:0}
+  .quick-attack-editor{margin:14px 0;padding:14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-2);display:grid;gap:12px}
+  .quick-attack-editor[hidden]{display:none!important}
+  .quick-attack-editor-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .quick-attack-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .quick-attack-form .field{min-width:0}
+  .quick-attacks-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .quick-attack-entry{display:grid;gap:9px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);min-width:0}
+  .quick-attack-entry h4{margin:0;font-size:.9rem}
+  .quick-attack-entry p{margin:0;color:var(--text-soft);font-size:.75rem;overflow-wrap:anywhere}
+  .quick-attack-entry .button-row{display:flex;flex-wrap:wrap;gap:6px}
+  .quick-attack-entry .button-row button{flex:1}
+  .dsac-investigation-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  .dsac-points-panel{grid-column:1;grid-row:1}
+  .dsac-investigation-grid .investigation-notes-card{grid-column:2!important;grid-row:1;min-width:0;display:flex;flex-direction:column}
+  .dsac-investigation-grid .investigation-notes-card .notes-preview{flex:1;min-height:120px}
+  .dsac-balance-panel{grid-column:1/-1;grid-row:2}
+  .collections-card{image-rendering:auto;background-repeat:no-repeat}
+  .collections-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.12))}
+  @media(max-width:900px){
+    .quick-attack-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .quick-attacks-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:680px){
+    .quick-attack-source-row{grid-template-columns:1fr}
+    .quick-attack-source-row button{width:100%}
+    .quick-attack-form,.quick-attacks-list{grid-template-columns:1fr}
+    .dsac-investigation-grid{grid-template-columns:1fr}
+    .dsac-investigation-grid .dsac-points-panel,
+    .dsac-investigation-grid .investigation-notes-card,
+    .dsac-investigation-grid .dsac-balance-panel{grid-column:1;grid-row:auto}
+  }
+</style>
 </head>
 <body class="dsac-dashboard-mode">
   <svg class="sr-only" aria-hidden="true">
@@ -1440,6 +1477,29 @@
           <article class="combat-card"><div class="combat-card-header"><h3>Bloqueio e RDs</h3><svg class="icon"><use href="#i-shield"/></svg></div><div class="block-values"><div class="block-value"><span>Bloqueio menor</span><strong id="bloqueioMenor">0</strong></div><div class="block-value"><span>Bloqueio maior</span><strong id="bloqueioMaior">0</strong></div></div><div class="inline-control"><label for="rdAtiva">RD ativa</label><select id="rdAtiva"><option value="">Nenhuma RD</option></select></div><div id="listaRDs" class="rd-list"></div><button class="btn btn-small full-width" type="button" data-action="add-rd"><svg class="icon icon-sm"><use href="#i-plus"/></svg>Adicionar tipo de RD</button></article>
           <article class="combat-card wide"><div class="combat-card-header"><h3>Receber dano</h3><svg class="icon"><use href="#i-heart"/></svg></div><div class="damage-fields"><label class="field"><span>Valor do ataque</span><input id="danoRecebido" type="number" min="0" value="0" inputmode="numeric"></label><label class="field"><span>Tipo de dano</span><select id="tipoDanoRecebido"><option value="Impacto">Impacto</option><option value="Corte">Corte</option><option value="Perfurante">Perfurante</option><option value="Fogo">Fogo</option><option value="Raio">Raio</option><option value="Água">Água</option><option value="Terra">Terra</option><option value="Vento">Vento</option><option value="Gelo">Gelo</option><option value="Bioquímico">Bioquímico</option><option value="Sagrado">Sagrado</option><option value="Profano">Profano</option><option value="Mental">Mental</option><option value="Espiritual">Espiritual</option><option value="Verdadeiro">Verdadeiro</option></select></label><label id="defesaDanoField" class="field"><span>Defesa usada</span><select id="defesaDano"><option value="menor">Bloqueio menor</option><option value="maior">Bloqueio maior</option><option value="nenhuma">Sem bloqueio</option></select></label><label id="rdDanoField" class="field"><span>Redução de dano correspondente</span><select id="rdDanoAplicada"><option value="">Nenhuma RD aplicável</option></select></label></div><div id="resultadoDanoRecebido" class="damage-result" aria-live="polite">Informe o dano e escolha como ele será recebido.</div><button class="btn btn-danger full-width" type="button" data-action="apply-damage">Aplicar dano</button></article>
           <article class="combat-card"><div class="combat-card-header"><h3>Última iniciativa</h3><svg class="icon"><use href="#i-dice"/></svg></div><div class="initiative-box"><input id="ultimoTesteIniciativa" class="metric-large" type="number" value="0" aria-label="Último teste de iniciativa"><button class="btn btn-primary" type="button" data-action="roll-initiative">Rolar</button></div><p class="form-hint">Atualizada automaticamente ao rolar a perícia Agilidade e registrada no combate da campanha.</p></article>
+          <article class="combat-card dsac-quick-attacks-card">
+            <div class="combat-card-header"><div><h3>Ataques rápidos</h3><p class="form-hint">Acesse ataques de habilidades, itens, armas e ataques desarmados sem procurar em outras seções.</p></div><svg class="icon"><use href="#i-sword"/></svg></div>
+            <div class="quick-attack-source-row">
+              <label class="field"><span>Adicionar ataque de habilidade ou inventário</span><select id="dsacQuickAttackSource"><option value="">Carregando ataques…</option></select></label>
+              <button class="btn" type="button" id="dsacQuickAttackAddExisting">Adicionar selecionado</button>
+              <button class="btn btn-primary" type="button" id="dsacQuickAttackNew">＋ Nova rolagem</button>
+            </div>
+            <div id="dsacQuickAttackEditor" class="quick-attack-editor" hidden>
+              <div class="quick-attack-editor-title"><strong id="dsacQuickAttackEditorTitle">Nova rolagem</strong><span class="muted" id="dsacQuickAttackSourceHint">Arma, ataque desarmado ou técnica personalizada</span></div>
+              <div class="quick-attack-form">
+                <label class="field"><span>Nome do ataque</span><input id="dsacQuickAttackName" type="text" maxlength="90" placeholder="Ex.: Espada longa"></label>
+                <label class="field"><span>Fórmula de dano</span><input id="dsacQuickAttackFormula" type="text" placeholder="Ex.: 2d8+3"></label>
+                <label class="field"><span>Perícia de ataque</span><select id="dsacQuickAttackSkill"><option value="Nenhuma">Sem teste de ataque</option><option value="Luta">Luta</option><option value="Pontaria">Pontaria</option><option value="Agilidade">Agilidade</option><option value="Energia">Energia</option></select></label>
+                <label class="field"><span>Bônus adicional</span><input id="dsacQuickAttackBonus" type="number" value="0"></label>
+                <label class="field"><span>DT de Energia (opcional)</span><input id="dsacQuickAttackEnergyDT" type="number" min="1" placeholder="—"></label>
+                <label class="field"><span>Crítico a partir do d20</span><input id="dsacQuickAttackCrit" type="number" min="1" max="20" value="20"></label>
+                <label class="field"><span>Multiplicador de dano crítico</span><input id="dsacQuickAttackMultiplier" type="number" min="1" max="5" value="2"></label>
+                <label class="field"><span>Tipo de dano</span><select id="dsacQuickAttackDamageType"><option>Impacto</option><option>Corte</option><option>Perfurante</option><option>Fogo</option><option>Raio</option><option>Água</option><option>Terra</option><option>Vento</option><option>Gelo</option><option>Bioquímico</option><option>Sagrado</option><option>Profano</option><option>Mental</option><option>Espiritual</option><option>Verdadeiro</option></select></label>
+              </div>
+              <div class="button-row"><button class="btn btn-primary" type="button" id="dsacQuickAttackSave">Salvar ataque</button><button class="btn btn-ghost" type="button" id="dsacQuickAttackCancel">Cancelar</button></div>
+            </div>
+            <div id="dsacQuickAttackList" class="quick-attacks-list"><div class="empty-inline">Nenhum ataque rápido configurado. Adicione uma rolagem de habilidade/inventário ou crie um ataque.</div></div>
+          </article>
 
 
         </div>
@@ -1457,7 +1517,7 @@
       <section id="investigacao-tab" class="tab-content" aria-labelledby="investigationTitle">
         <div class="section-heading"><div><p class="eyebrow">Cenas de investigação</p><h2 id="investigationTitle">Investigação</h2><p>Cadastre e consulte pontos de interesse e utilize o teste especial de equilíbrio.</p></div></div>
         <div class="dsac-investigation-grid">
-          <article class="surface section-card">
+          <article class="surface section-card dsac-points-panel">
             <div class="section-heading"><div><h3>Pontos de interesse</h3><p>Cadastre lugares, pessoas e objetos relevantes à cena.</p></div></div>
             <div class="field-grid">
               <label class="field"><span>Nome do ponto</span><input id="dsacPointName" type="text" placeholder="Ex.: Escritório abandonado"></label>
@@ -1468,7 +1528,7 @@
           </article>
           
           
-          <article class="surface section-card">
+          <article class="surface section-card dsac-balance-panel">
             <div class="section-heading"><div><h3>Teste de equilíbrio</h3><p>Role dois dados conforme seu treinamento em Agilidade. Se houver diferença de 2 ou mais, gaste dados de equilíbrio (d4) para corrigir a diferença.</p></div></div>
             <div id="dsacBalanceStatus" class="dsac-balance-status">Treinamento atual em Agilidade: Destreinado. Reserva: 1d4.</div>
             <div class="dsac-actions-grid">
@@ -2398,7 +2458,7 @@
     function urlImagemSegura(valor) {
       const url = String(valor || "").trim();
       if (!url) return "";
-      if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(url)) return url;
+      if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(url)) return url;
       try {
         const analisada = new URL(url, window.location.href);
         return ["http:", "https:"].includes(analisada.protocol) ? analisada.href : "";
@@ -2827,25 +2887,122 @@
     }
 
     function carregarImagem(event) {
-      const file = event.target.files[0];
+      const file = event?.target?.files?.[0];
       if (!file) return;
-      if (!file.type.startsWith("image/")) return mostrarAlerta("Selecione um arquivo de imagem válido.", "erro");
-      if (file.size > 1024 * 1024) return mostrarAlerta("Use uma imagem menor que 1 MB.", "erro");
-      const alvoImagem=baseFichaCarregada;
-      const reader = new FileReader();
-      reader.onload = async e => {
-        if(alvoImagem!==baseFichaCarregada) return;
-        const img = document.getElementById("previewImg");
-        img.src = e.target.result;
-        img.hidden = false;
-        img.dataset.base64 = e.target.result;
-        document.getElementById("portraitFrame")?.classList.add("has-image");
-        const miniatura=await criarMiniaturaImagem(e.target.result);
-        if(alvoImagem!==baseFichaCarregada||img.dataset.base64!==e.target.result) return;
-        avatarMiniatura=miniatura;
-        salvarFichaManual();
+      const input = event.target;
+      const isImage = String(file.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|avif|svg|heic|heif)$/i.test(file.name || "");
+      if (!isImage) {
+        mostrarAlerta("Selecione um arquivo de imagem válido.", "erro");
+        input.value = "";
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        mostrarAlerta("A imagem excede 25 MB. Reduza o arquivo antes de enviá-lo.", "erro");
+        input.value = "";
+        return;
+      }
+
+      const alvoImagem = baseFichaCarregada;
+      const frame = document.getElementById("portraitFrame");
+      const img = document.getElementById("previewImg");
+      const decodeFile = async () => {
+        let bitmap = null;
+        if (typeof createImageBitmap === "function") {
+          try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+          catch (_) { try { bitmap = await createImageBitmap(file); } catch (_) {} }
+        }
+        if (bitmap) return { source: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close?.() };
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const image = await new Promise((resolve, reject) => {
+            const node = new Image();
+            node.onload = () => resolve(node);
+            node.onerror = () => reject(new Error("O navegador não conseguiu decodificar este formato de imagem."));
+            node.src = objectUrl;
+          });
+          return { source: image, width: image.naturalWidth || image.width, height: image.naturalHeight || image.height, close: () => URL.revokeObjectURL(objectUrl) };
+        } catch (error) {
+          URL.revokeObjectURL(objectUrl);
+          throw error;
+        }
       };
-      reader.readAsDataURL(file);
+      const canvasBlob = (canvas, type, quality) => new Promise(resolve => {
+        canvas.toBlob(blob => resolve(blob), type, quality);
+      });
+      const readAsDataURL = blob => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("Não foi possível ler a imagem."));
+        reader.readAsDataURL(blob);
+      });
+
+      (async () => {
+        let decoded;
+        try {
+          mostrarAlerta("Preparando imagem…");
+          decoded = await decodeFile();
+          if (!decoded.width || !decoded.height) throw new Error("A imagem não possui dimensões válidas.");
+
+          let maxSide = 1600;
+          let quality = 0.88;
+          let blob = null;
+          let outputType = "image/webp";
+          for (let attempt = 0; attempt < 7; attempt++) {
+            const scale = Math.min(1, maxSide / Math.max(decoded.width, decoded.height));
+            const width = Math.max(1, Math.round(decoded.width * scale));
+            const height = Math.max(1, Math.round(decoded.height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d", { alpha: true });
+            if (!ctx) throw new Error("Não foi possível preparar a imagem neste navegador.");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(decoded.source, 0, 0, width, height);
+
+            blob = await canvasBlob(canvas, "image/webp", quality);
+            if (!blob || !String(blob.type || "").includes("webp")) {
+              outputType = "image/jpeg";
+              const jpegCanvas = document.createElement("canvas");
+              jpegCanvas.width = width;
+              jpegCanvas.height = height;
+              const jpegCtx = jpegCanvas.getContext("2d");
+              jpegCtx.fillStyle = "#ffffff";
+              jpegCtx.fillRect(0, 0, width, height);
+              jpegCtx.drawImage(decoded.source, 0, 0, width, height);
+              blob = await canvasBlob(jpegCanvas, "image/jpeg", quality);
+            } else {
+              outputType = "image/webp";
+            }
+
+            if (blob && blob.size <= 700 * 1024) break;
+            quality = Math.max(0.58, quality - 0.06);
+            maxSide = Math.max(720, Math.round(maxSide * 0.88));
+          }
+          if (!blob) throw new Error("Não foi possível converter a imagem.");
+          if (blob.size > 900 * 1024) throw new Error("Esta imagem ainda ficou muito grande após a compressão. Tente outra imagem ou reduza sua resolução.");
+
+          const dataUrl = await readAsDataURL(blob);
+          if (alvoImagem !== baseFichaCarregada) return;
+          img.src = dataUrl;
+          img.hidden = false;
+          img.dataset.base64 = dataUrl;
+          frame?.classList.add("has-image");
+
+          const miniatura = await criarMiniaturaImagem(dataUrl);
+          if (alvoImagem !== baseFichaCarregada || img.dataset.base64 !== dataUrl) return;
+          avatarMiniatura = miniatura || dataUrl;
+          salvarFichaManual();
+          mostrarAlerta("Imagem salva na ficha.");
+        } catch (error) {
+          console.error("Falha ao processar imagem do personagem:", error);
+          mostrarAlerta(error?.message || "Não foi possível carregar esta imagem. Tente PNG, JPG ou WebP.", "erro");
+        } finally {
+          decoded?.close?.();
+          input.value = "";
+        }
+      })();
     }
 
     function atualizarNomeSlotEspecifico(slot, nomePersonagem) {
@@ -3811,7 +3968,7 @@
             <input value="${escaparAtributo(item.nome || "")}" placeholder="Nome do item" data-item-field="nome" data-item-id="${escaparAtributo(item.id)}">
             <input type="number" min="1" value="${Math.max(1, Math.floor(Number(item.quantidade) || 1))}" placeholder="Quantidade" data-item-field="quantidade" data-item-id="${escaparAtributo(item.id)}">
             <textarea placeholder="Descrição completa do item" data-item-field="desc" data-item-id="${escaparAtributo(item.id)}">${escaparHTML(item.desc || "")}</textarea>
-            <button class="btn btn-primary" type="button" data-action="finish-item" data-item-id="${escaparAtributo(item.id)}">Concluir</button>
+            <div class="button-row"><button class="btn btn-primary" type="button" data-action="finish-item" data-item-id="${escaparAtributo(item.id)}">Concluir</button>${item._pendingNew ? `<button class="btn btn-ghost" type="button" data-action="cancel-new-item" data-item-id="${escaparAtributo(item.id)}">Cancelar criação</button>` : ""}</div>
             <div class="item-extra-editor"><label class="field"><span>Uso opcional</span><select data-item-field="equipavel" data-item-id="${escaparAtributo(item.id)}"><option value="false" ${!item.equipavel ? "selected" : ""}>Item comum</option><option value="true" ${item.equipavel ? "selected" : ""}>Item equipável</option></select></label><div class="hab-edit-section"><div class="hab-edit-section-head"><h3>Efeitos ao equipar</h3><button class="btn btn-small" type="button" data-action="add-effect" data-effect-owner="item" data-owner-id="${escaparAtributo(item.id)}">+ Adicionar efeito</button></div><div class="effect-editor">${renderEditorEfeitos(item.efeitos, "item", item.id)}</div></div></div>
           </div>
         </article>`;
@@ -3884,7 +4041,7 @@
         const efeitosResumo = h.efeitos.map(efeito => rotuloAlvoModificador(criarModificadorDeEfeito(efeito, h.nome, h.id, "habilidade", h.id))).join(" · ") || "Nenhum efeito configurado";
         return `<article class="habilidade-card ${editando ? "is-editing" : ""} ${detalhes ? "details-open" : ""}" data-search-name="${escaparAtributo(normalizarPesquisa(`${h.nome} ${h.desc} ${h.categoria} ${h.grupo||""}`))}" data-ability-id="${escaparAtributo(h.id)}" draggable="${editando ? "false" : "true"}">
           <div class="hab-view">
-            <header class="hab-header"><button class="btn btn-small btn-ghost favorite-button" type="button" data-action="favorite-ability" data-ability-id="${escaparAtributo(h.id)}" aria-label="${h.favorita ? "Remover dos" : "Adicionar aos"} favoritos">${h.favorita ? "★" : "☆"}</button><div class="hab-title"><h3>${escaparHTML(h.nome || "Habilidade sem nome")}</h3><p>${h.rolagens.length} ${h.rolagens.length === 1 ? "rolagem configurada" : "rolagens configuradas"}</p><div class="ability-tags">${tags}</div></div><div class="hab-actions"><span class="order-controls"><button class="btn btn-small btn-ghost drag-handle" type="button" aria-label="Arraste para reordenar" title="Arraste para reordenar">↕</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-up" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para cima">↑</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-down" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para baixo">↓</button></span><button class="btn btn-small btn-primary" type="button" data-action="activate-ability" data-ability-id="${escaparAtributo(h.id)}" ${indisponivel && !h.ativa ? "disabled" : ""}>${h.ativa && !h.passiva ? "Desativar" : h.passiva ? (h.habilitada ? "Desabilitar" : "Habilitar") : "Usar"}</button><button class="btn btn-small" type="button" data-action="toggle-ability-details" data-ability-id="${escaparAtributo(h.id)}">${icone("eye")}Detalhes</button><button class="btn btn-small btn-ghost" type="button" data-action="edit-ability" data-ability-id="${escaparAtributo(h.id)}">${icone("edit")}Editar</button></div></header>
+            <header class="hab-header"><button class="btn btn-small btn-ghost favorite-button" type="button" data-action="favorite-ability" data-ability-id="${escaparAtributo(h.id)}" aria-label="${h.favorita ? "Remover dos" : "Adicionar aos"} favoritos">${h.favorita ? "★" : "☆"}</button><div class="hab-title"><h3>${escaparHTML(h.nome || "Habilidade sem nome")}</h3><p>${h.rolagens.length} ${h.rolagens.length === 1 ? "rolagem configurada" : "rolagens configuradas"}</p><div class="ability-tags">${tags}</div></div><div class="hab-actions"><span class="order-controls"><button class="btn btn-small btn-ghost drag-handle" type="button" aria-label="Arraste para reordenar" title="Arraste para reordenar">↕</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-up" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para cima">↑</button><button class="btn btn-small btn-ghost" type="button" data-action="move-ability-down" data-ability-id="${escaparAtributo(h.id)}" aria-label="Mover habilidade para baixo">↓</button></span><button class="btn btn-small btn-primary" type="button" data-action="activate-ability" data-ability-id="${escaparAtributo(h.id)}" ${indisponivel && !h.ativa ? "disabled" : ""}>${h.ativa && !h.passiva ? "Desativar" : h.passiva ? (h.habilitada ? "Desabilitar" : "Habilitar") : "Usar"}</button><button class="btn btn-small" type="button" data-action="toggle-ability-details" data-ability-id="${escaparAtributo(h.id)}">${icone("eye")}Detalhes</button><button class="btn btn-small btn-ghost" type="button" data-action="edit-ability" data-ability-id="${escaparAtributo(h.id)}">${icone("edit")}Editar</button><button class="btn btn-small btn-ghost" type="button" data-action="remove-ability" data-ability-id="${escaparAtributo(h.id)}" title="Excluir habilidade" aria-label="Excluir ${escaparAtributo(h.nome || "habilidade")}">${icone("trash")}Excluir</button></div></header>
             <div class="hab-body"><div><div class="hab-copy">${escaparHTML(h.desc || "Sem descrição.")}</div><div class="hab-rolls">${cfg.energiaDT&&!cfg.ataqueAtivo?dsBtn("energia","Energia · DT "+cfg.energiaDT,"dice",h.id,"roll-chip"):""}${rolagensLeitura}</div><div id="resHab_${i}" class="resultado" aria-live="polite"></div></div>${imagem ? `<img class="hab-image" src="${escaparAtributo(imagem)}" alt="Imagem de ${escaparAtributo(h.nome || "habilidade")}" loading="lazy">` : ""}</div>
             <div class="hab-details"><div class="config-summary"><div><span>Ataque</span><strong>${cfg.ataqueAtivo ? `${cfg.qtdD20}d20 ${formatarValorAssinado(cfg.bonusAtk)}` : "Não configurado"}</strong></div><div><span>Margem</span><strong>${cfg.ataqueAtivo ? cfg.margemAtaque : "—"}</strong></div><div><span>Crítico extra</span><strong>${escaparHTML(cfg.dadosCritico || "—")}</strong></div><div><span>Efeitos</span><strong>${h.efeitos.length}</strong></div></div><p class="form-hint">${escaparHTML(efeitosResumo)}</p></div>
           </div>
@@ -3926,11 +4083,23 @@
     function encontrarHabilidade(id) { return habilidades.find(habilidade => habilidade.id === String(id)); }
 
     function adicionarItem() {
-      const item = normalizarItem({ nome: "", quantidade: 1, desc: "", equipavel: false, efeitos: [] });
+      const item = normalizarItem({ nome: "", quantidade: 1, desc: "", equipavel: false, efeitos: [], _pendingNew: true });
       inventario.push(item);
       itensEmEdicao.add(item.id);
       renderInventario();
       salvarFichaManual();
+    }
+
+    function cancelarCriacaoItem(id) {
+      const item = encontrarItem(id);
+      if (!item || !item._pendingNew) return;
+      removerModificadoresPorOrigem("item", item.id, true);
+      inventario = inventario.filter(atual => atual.id !== item.id);
+      itensEmEdicao.delete(item.id);
+      renderInventario();
+      recalcularTudoDerivado(false);
+      salvarFichaManual();
+      mostrarAlerta("Criação do item cancelada.");
     }
 
     function removerItem(id) {
@@ -4323,15 +4492,20 @@
         const imagem = new Image();
         imagem.onload = () => {
           try {
+            const lado = 512;
             const canvas = document.createElement("canvas");
-            canvas.width = 64;
-            canvas.height = 64;
-            const ctx = canvas.getContext("2d");
-            const escala = Math.max(64 / imagem.width, 64 / imagem.height);
+            canvas.width = lado;
+            canvas.height = lado;
+            const ctx = canvas.getContext("2d", { alpha: true });
+            if (!ctx) return resolve("");
+            const escala = Math.max(lado / imagem.width, lado / imagem.height);
             const largura = imagem.width * escala;
             const altura = imagem.height * escala;
-            ctx.drawImage(imagem, (64 - largura) / 2, (64 - altura) / 2, largura, altura);
-            resolve(canvas.toDataURL("image/jpeg", .72));
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(imagem, (lado - largura) / 2, (lado - altura) / 2, largura, altura);
+            const webp = canvas.toDataURL("image/webp", .9);
+            resolve(webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", .9));
           } catch (erro) { resolve(""); }
         };
         imagem.onerror = () => resolve("");
@@ -5037,7 +5211,8 @@
           "apply-damage": aplicarDanoRecebido,
           "add-item": adicionarItem,
           "edit-item": () => { itensEmEdicao.add(itemId); renderInventario(); },
-          "finish-item": () => { itensEmEdicao.delete(itemId); reaplicarEfeitosDono("item", encontrarItem(itemId)); renderInventario(); salvarFichaManual(); },
+          "finish-item": () => { const item = encontrarItem(itemId); if(item) delete item._pendingNew; itensEmEdicao.delete(itemId); reaplicarEfeitosDono("item", item); renderInventario(); salvarFichaManual(); },
+          "cancel-new-item": () => cancelarCriacaoItem(itemId),
           "remove-item": () => removerItem(itemId),
           "duplicate-item": () => duplicarItem(itemId),
           "export-item": () => exportarItem(itemId),
@@ -7331,7 +7506,7 @@
             fichasSlots[slot]=ficha;
             if(uid){try{localStorage.setItem(getChaveSlot(slot,uid),JSON.stringify(ficha));}catch(err){console.warn("Não foi possível atualizar o cache local do slot "+slot,err);}}
           }
-          const nome=String(ficha.nome||"").trim(),avatar=ficha.avatarMiniatura||ficha.imagem||"";
+          const nome=String(ficha.nome||"").trim(),avatar=ficha.imagem||ficha.avatarMiniatura||"";
           const hasData=!!(nome||ficha.jogador||avatar||ficha.historia||ficha.descricao||(Array.isArray(ficha.habilidades)&&ficha.habilidades.length)||(Array.isArray(ficha.inventario)&&ficha.inventario.length));
           return {slot,nome,jogador:String(ficha.jogador||""),avatar:urlImagemSegura(avatar),level:ficha.nivel||1,hasData};
         }));
@@ -8610,19 +8785,20 @@
     if(!h||!r)return window.mostrarAlerta?.("A rolagem desta habilidade não foi encontrada.","erro");
     if(!String(r.dado||"").trim())return window.mostrarAlerta?.("Esta rolagem não possui uma fórmula de dano/efeito.","erro");
 
+    const cfg=h.config||{};
     const token=window.__dsacEnergyToken;
     const skipEnergy=token?.abilityId===h.id;
     if(skipEnergy)window.__dsacEnergyToken=null;
     const dtEnergy=h.dtEnergia ?? h.config?.energiaDT ?? null;
     const isTechnique=!!(h.energia||h.classe||h.execucao||dtEnergy!=null);
+    const bonusEnergiaAtaque=cfg.ataqueAtivo && String(cfg.periciaAtaque||"").toLowerCase()==="energia" ? safeNumber(cfg.bonusAtk,0) : 0;
     if(isTechnique&&!skipEnergy){
       if(dtEnergy==null||dtEnergy==="")return window.mostrarAlerta?.("Defina a DT de Energia desta técnica antes de executá-la.","erro");
-      const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dtEnergy),resistencia:true});
+      const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dtEnergy),resistencia:true,bonus:bonusEnergiaAtaque});
       logRoll(`${h.nome.toUpperCase()} · TESTE DE ENERGIA`,energy);
       if(!energy.sucesso){window.mostrarAlerta?.(`${h.nome}: falha no teste de Energia (${energy.total}/${dtEnergy}). A técnica não produz efeito.`,"erro");return null;}
     }
 
-    const cfg=h.config||{};
     let attack=null;
     if(cfg.ataqueAtivo){
       const attackSkill=cfg.periciaAtaque||"Luta",id=skillId(attackSkill);
@@ -8657,11 +8833,13 @@
     if(typeof window.validarCustosHabilidade==="function"){
       const costs=window.validarCustosHabilidade(h);if(!costs.ok)return window.mostrarAlerta?.(costs.mensagem,"erro");
     }
+    const cfg=h.config||{};
     const isTechnique=!!(h.energia||h.classe||h.execucao||h.dtEnergia!=null||h.config?.energiaDT!=null);
     if(isTechnique){
       const dt=h.dtEnergia ?? h.config?.energiaDT ?? null;
+      const bonusEnergiaAtaque=cfg.ataqueAtivo && String(cfg.periciaAtaque||"").toLowerCase()==="energia" ? safeNumber(cfg.bonusAtk,0) : 0;
       if(dt==null||dt==="")return window.mostrarAlerta?.("Esta técnica precisa ter uma DT de Energia configurada.","erro");
-      const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dt),resistencia:true});
+      const energy=window.calcularTesteDSAC(window.montarDadosFicha(),skillId("Energia"),{dt:Number(dt),resistencia:true,bonus:bonusEnergiaAtaque});
       logRoll(`${h.nome.toUpperCase()} · TESTE DE ENERGIA`,energy);
       if(!energy.sucesso)return window.mostrarAlerta?.(`Falha no teste de Energia: ${energy.total} (DT ${dt}). A técnica não foi executada.`,"erro");
     }
@@ -8847,7 +9025,7 @@
   const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const safeImage=value=>{
     const raw=String(value||"").trim(); if(!raw)return "";
-    if(/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(raw))return raw;
+    if(/^data:image\/[a-z0-9.+-]+;base64,/i.test(raw))return raw;
     try{const u=new URL(raw,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"";}catch{return "";}
   };
   function getBridge(){return window.dsacDashboardBridge||null;}
@@ -9017,7 +9195,7 @@
   });
   document.addEventListener("change",ev=>{
     if(ev.target.matches("[data-affinity-level]")){const a=affinities.find(x=>x.elemento===ev.target.dataset.affinityLevel);if(a){a.nivel=ev.target.value;window.salvarFichaManual?.();}}
-    if(ev.target.id==="dsacNoteSelect"){syncFormToNote();activeNoteId=ev.target.value;fillNoteForm(getActiveNote());window.salvarFichaManual?.();}
+    if(ev.target.id==="dsacNoteSelect"){const selectedNoteId=ev.target.value;syncFormToNote();activeNoteId=selectedNoteId;fillNoteForm(getActiveNote());window.salvarFichaManual?.();}
     if(["categoriaNota","temaNota"].includes(ev.target.id)){syncFormToNote();if(ev.target.id==="temaNota"&&typeof window.mudarFundoNotas==="function")window.mudarFundoNotas(ev.target.value,false);scheduleNoteSave();}
   });
   document.addEventListener("input",ev=>{if(["tituloNota","textoAnotacao"].includes(ev.target.id))scheduleNoteSave();});
@@ -9059,6 +9237,314 @@
   window.dsacObterAfinidades=()=>affinities.map(a=>({...a}));
   window.dsacObterAnotacoes=()=>notes.map(n=>({...n}));
   document.addEventListener("DOMContentLoaded",()=>{renderAffinities();renderNotesPreview();});
+})();
+</script>
+<script id="dsac-final-enhancements">
+(function(){
+  "use strict";
+
+  const finalStyle=document.createElement("style");
+  finalStyle.id="dsac-final-layout-overrides";
+  finalStyle.textContent=`
+    .dsac-investigation-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important}
+    .dsac-investigation-grid .dsac-points-panel{grid-column:1!important;grid-row:1!important}
+    .dsac-investigation-grid .investigation-notes-card{grid-column:2!important;grid-row:1!important;display:flex;flex-direction:column;min-width:0}
+    .dsac-investigation-grid .investigation-notes-card .notes-preview{flex:1;min-height:120px}
+    .dsac-investigation-grid .dsac-balance-panel{grid-column:1/-1!important;grid-row:2!important}
+    @media(max-width:680px){
+      .dsac-investigation-grid{grid-template-columns:1fr!important}
+      .dsac-investigation-grid .dsac-points-panel,.dsac-investigation-grid .investigation-notes-card,.dsac-investigation-grid .dsac-balance-panel{grid-column:1!important;grid-row:auto!important}
+    }
+  `;
+  document.head.appendChild(finalStyle);
+
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = (value, fallback=0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const makeId = () => "quick_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+  const damageTypes = ["Impacto","Corte","Perfurante","Fogo","Raio","Água","Terra","Vento","Gelo","Bioquímico","Sagrado","Profano","Mental","Espiritual","Verdadeiro"];
+  let quickAttacks = [];
+  let sourceCache = new Map();
+  let editorId = null;
+  let editorSource = null;
+
+  // Official repertoire additions and revised soul-trait descriptions.
+  try {
+    if (typeof LIVRO_DSAC !== "undefined" && Array.isArray(LIVRO_DSAC)) {
+      const revisedTraits = {
+        "dsac-traco-alma-anulador": "Sua essência possui uma natureza antagônica a outras manifestações de energia. Se você passar em um teste de resistência, anula completamente o efeito. Adicionalmente, uma vez por rodada, quando você ou um aliado em alcance curto falhar em um teste de resistência contra uma habilidade, pode consumir 2 PA para realizar imediatamente um novo teste de resistência. O novo resultado substitui o anterior para determinar o efeito resistido.",
+        "dsac-traco-alma-refletor": "Por natureza, você não leva desaforo para casa. Uma vez por rodada, sempre que passar em um teste de resistência para resistir a um efeito negativo, pode gastar 2 PA para devolver a habilidade que lhe afetou, com a mesma DT usada contra você."
+      };
+      Object.entries(revisedTraits).forEach(([id, desc]) => {
+        const trait = LIVRO_DSAC.find(item => item.id === id);
+        if (trait) trait.desc = desc;
+      });
+      const additions = [{"id": "dsac-habilidade-manipulacao-v2", "grupo": "Habilidade", "nome": "Manipulação", "categoria": "Controle", "desc": "Execução: Padrão\nAlvo: 1 objeto ou 1 ser\nAlcance: Curto\nDuração: Sustentada\nResistência: Teste oposto de Agilidade ou Luta para alvos vivos ou objetos empunhados\nEnergia Base: Chi ou Mana\nDT Energia: 12\nCusto base: 2 PA\n\nVocê projeta sua energia sobre algo ao seu alcance, exercendo influência sobre sua posição e movimento. A técnica permite manipular objetos à distância e interferir diretamente nos movimentos de outros seres. Ações que precisariam de toque agora podem ser realizadas em alcance Curto.\n\nMANIPULAÇÃO TELECINÉTICA\nVocê pode controlar um objeto desimpedido de tamanho médio ou menor, movimentando-o em até 6 metros por rodada. É possível realizar ações simples com ele, como abrir portas, puxar alavancas, recolher objetos, mover obstáculos leves ou mantê-lo suspenso.\n\nVocê também pode tentar manipular um ser vivo ou um objeto que esteja sendo segurado por alguém. Nesse caso, o alvo pode resistir com um teste: role sua Energia contra a Agilidade ou Luta do alvo (ele escolhe). Se você vencer o teste oposto, escolha um dos efeitos:\n• Usurpar: o alvo deixa cair um objeto que esteja segurando. O objeto cai em um espaço adjacente ao alvo.\n• Deslocar: você empurra ou puxa o alvo em até 1 quadrado (1,5 m).\n\nEnquanto mantiver a técnica, você pode continuar manipulando o objeto com seu deslocamento. Para manter a habilidade ativa, gaste 1 PA como ação livre no início de cada turno.\n\n[CHI] PRESSÃO ESPIRITUAL\nA DT de Energia muda para 14. Quando vencer o teste oposto contra um ser vivo, considere os mesmos efeitos da manobra de combate Empurrar (para Deslocar) ou Desarmar (para Usurpar).\nClassificação: Adaptativo e Ofensivo.\n\n[MANA] MÃOS ESPECTRAIS\nAlém do normal, você pode controlar até dois objetos pequenos simultaneamente, ou um objeto de tamanho médio. Ao usar Usurpar, em vez de o item cair no chão, você pode segurar o item com suas Mãos Espectrais. A DT de Energia muda para 16.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-materializacao-v2", "grupo": "Habilidade", "nome": "Materialização", "categoria": "Criação", "desc": "Execução: Bônus\nAlvo: 1 espaço desocupado\nAlcance: Pessoal\nDuração: Cena\nÁrea: Variável, conforme o objeto detonado\nEnergia base: Chi ou Mana\nDT Energia: Varia\nCusto: Varia\n\nVocê molda sua energia e a transforma em matéria temporária, criando objetos que podem ser utilizados para diferentes finalidades. As criações permanecem até o final da cena, serem destruídas, detonadas, desfeitas por você ou até que fique inconsciente.\n\nMOLDAGEM\nVocê pode manter até 3 objetos materializados simultaneamente. Os objetos surgem em espaços adjacentes a você e precisam possuir uma estrutura que você consiga compreender. Eles podem ser utilizados como ferramentas, armas ou obstáculos comuns, mas não recebem propriedades especiais, efeitos sobrenaturais ou características de itens únicos. Você pode deslocar um objeto criado em até 6 metros utilizando seu deslocamento. Além disso, pode detoná-lo como ação livre, respeitando o limite de uma detonação por rodada. Quando um objeto explode, todos os seres na área podem realizar um teste de Reflexos contra sua DT de Habilidades para reduzir o dano à metade.\n\nPEQUENO\nPermite criar objetos pequenos e simples, como facas, soqueiras e ferramentas pequenas. Custa 1 PA, exige DT 12 de Energia e causa 2d6 de dano em uma explosão com raio de 1,5 m.\n\nMÉDIO\nPermite criar objetos de tamanho médio, como espadas, escudos, arcos e ferramentas maiores. Custa 2 PA, exige DT 16 de Energia e causa 3d6 de dano em uma explosão com raio de 1,5 m.\n\nGRANDE\nPermite criar objetos maiores e estruturas simples, como barricadas e mecanismos. Custa 3 PA, exige DT 20 de Energia e causa 4d6 de dano em uma explosão com raio de 3 m.\n\nENORME\nPermite criar objetos volumosos, estruturas de até 3 metros e objetos de grande porte. Custa 4 PA, exige DT 26 de Energia e causa 6d6 de dano em uma explosão com raio de 3 m.\n\n[CHI] ESCULTURA DE CHI\nVocê molda seu Chi de maneira instintiva, criando objetos densos e carregados de energia. O custo de cada categoria aumenta em +1 PA, mas as explosões causam +1d6 de dano. O objeto continua surgindo em um espaço adjacente a você.\nClassificação: Ofensivo, Defensivo e Adaptativo.\n\n[MANA] CONJURAÇÃO MATERIAL\nVocê utiliza fórmulas arcanas para estruturar a Mana e materializar objetos com maior precisão. O alcance de criação muda para Curto, permitindo que os objetos surjam em qualquer espaço desocupado. O custo de cada categoria diminui em 1 PA, mas a DT de Energia aumenta em +2 para cada objeto.\nClassificação: Alquimia."}, {"id": "dsac-habilidade-criacao-v2", "grupo": "Habilidade", "nome": "Criação", "categoria": "Invocação", "desc": "Execução: Padrão\nAlcance: Curto\nDuração: Sustentada\nEnergia base: Chi ou Mana\nDT Energia: 18\nCusto base: 4 PA\nPré-requisitos: Nível 2 e Materialização. O acesso concedido pelo traço Criador dispensa o pré-requisito de Materialização.\n\nVocê utiliza sua energia para criar uma forma de vida ou manifestação autônoma, capaz de obedecer a comandos e agir independentemente de você. A criação manifesta características relacionadas à natureza da energia utilizada e à personalidade de seu criador.\n\nCRIAÇÃO AUTÔNOMA\nVocê pode manter apenas uma criação ativa por vez. Ela possui as seguintes características:\n• PV: Alma + Energia + 3 × seu nível.\n• Deslocamento: 6 metros.\n• Dano: 2d6.\n• Ações: 1 ação por rodada.\n\nA criação age imediatamente após o seu turno. Para determinar seu comportamento, você pode utilizar uma ação bônus para emitir uma ordem. Ela é capaz de realizar as seguintes ações:\n• Atacar: a criação se desloca até seu alvo e realiza um ataque utilizando seu teste de Energia. Em caso de acerto, causa 2d6 de dano de energia. A cada 3 níveis acima do nível 2, o dano aumenta em +1d6.\n• Proteger: a criação se aproxima de um aliado e o protege. Até o início do seu próximo turno, o primeiro ataque direcionado àquele aliado pode ser interceptado pela criação, que recebe o dano em seu lugar.\n• Auxiliar: a criação realiza uma tarefa simples, como transportar objetos, abrir passagens desimpedidas ou ajudar em alguma atividade que não exija capacidades que ela não possua.\n\nCaso não consiga ou decida não pagar o custo da sustentação da habilidade, sua criação desaparece. A criatura precisa permanecer em alcance Curto para ser controlada.\n\n[CHI] MANIFESTAÇÃO VIVA\nMuda o custo para 4 PA. A criatura tem Alma + Energia + 5 × seu nível PV e dano inicial de 2d8. A cada 3 níveis acima do nível 2, o dano aumenta em +1d8. A DT de Energia permanece 18.\nClassificação: Ofensivo, Defensivo, Locomotivo e Adaptativo.\n\n[MANA] AUTÔMATO ARCANO\nVocê utiliza cálculos e estruturas mágicas para criar uma manifestação artificial. Muda o custo para 3 PA. Seu alcance de criação aumenta para Médio. A DT de Energia muda para 20.\nClassificação: Alquimia e Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-perturbacao-v2", "grupo": "Habilidade", "nome": "Perturbação", "categoria": "Mental", "desc": "Execução: Padrão\nAlvo: 1 ser\nAlcance: Curto\nDuração: Instantânea\nResistência: Vontade reduz o dano à metade\nEnergia base: Chi ou Mana\nDT Energia: 14\nCusto base: 3 PA\n\nVocê interfere no funcionamento mental de seu alvo, utilizando sua energia para provocar uma perturbação nos pensamentos, nas emoções e na percepção. A manifestação pode despertar lembranças dolorosas, induzir pensamentos negativos ou desestabilizar sua concentração.\n\nPERTURBAÇÃO MENTAL\nPor 3 PA, cause 1d6 de dano mental ao alvo, reduzindo seus Pontos de Sanidade. O alvo pode realizar um teste de Vontade contra sua DT de Habilidades para receber apenas metade do dano.\n\nA cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d6 de dano mental.\n\n[CHI] PRESSÃO PSÍQUICA\nVocê utiliza a densidade do Chi para provocar uma sobrecarga mental violenta, atingindo diretamente a estabilidade psíquica do alvo. Por 3 PA, o dano muda de 1d6 para 1d8. A cada 3 níveis acima do nível 1, você pode gastar +1 PA para acrescentar +1d8 de dano mental.\nClassificação: Ofensivo e Adaptativo.\n\n[MANA] DISSONÂNCIA ARCANA\nVocê utiliza a Mana para interferir na organização dos pensamentos do alvo, provocando uma desarmonia cognitiva. Por 2 PA, cause 1d6 de dano mental. A DT de Energia muda para 16. Caso o alvo falhe no teste de Vontade, além de receber o dano completo, fica Assustado até o início do seu próximo turno. Caso seja bem-sucedido, recebe metade do dano e não sofre a condição.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-mentalizar-ilusao-v2", "grupo": "Habilidade", "nome": "Mentalizar Ilusão", "categoria": "Controle", "desc": "Execução: Bônus\nAlvo: Até 3 seres na área\nÁrea: Círculo de raio 4,5 m\nAlcance: Curto\nDuração: Sustentada\nResistência: Vontade desacredita\nEnergia base: Chi ou Mana\nDT Energia: 16\nCusto base: 3 PA\n\nVocê utiliza sua energia para criar uma ilusão capaz de interferir na percepção dos seres ao seu redor. A manifestação pode assumir diferentes formas, incluindo imagens, sons e falsas presenças, confundindo aqueles que não conseguem identificar a natureza ilusória do fenômeno.\n\nILUSÃO SENSORIAL\nCrie uma ilusão dentro da área especificada. Os seres afetados precisam realizar um teste de Vontade contra sua DT de Habilidades. Os alvos que falharem ficam Ofuscados enquanto permanecerem sob o efeito da ilusão. Um alvo que obtiver sucesso consegue desacreditar da manifestação e não sofre seus efeitos durante aquela utilização. A ilusão pode apresentar elementos visuais e sonoros, mas não pode causar dano real, movimentar objetos físicos ou produzir efeitos que não sejam perceptivos. Enquanto mantiver a habilidade, gaste 1 PA como ação livre no início de cada turno. Caso o alvo consiga desacreditar da ilusão, ela deixa de afetá-lo, mas continua funcionando normalmente contra os demais.\n\n[CHI] MIRAGEM INSTINTIVA\nVocê utiliza o Chi para distorcer a percepção dos seres próximos, criando falsas imagens dos seus movimentos e da sua presença. Por 3 PA, a área passa a ser um círculo de raio 3 m centrado em você. A DT de Energia muda para 14. Os alvos que falharem no teste de Vontade ficam Ofuscados até o início do seu próximo turno, mesmo que deixem a área da ilusão. A técnica não cria imagens complexas de locais ou criaturas distantes; sua força está em confundir a percepção imediata dos adversários.\nClassificação: Adaptativo.\n\n[MANA] FANTASMAGORIA ARCANA\nVocê constrói uma ilusão por meio de uma estrutura mágica precisa, projetando-a em um espaço dentro do alcance. Por 2 PA, você pode criar uma manifestação visual e sonora mais elaborada, como uma criatura, uma pessoa, uma passagem ou uma alteração aparente no ambiente. A DT de Energia muda para 18. A ilusão pode ser criada em qualquer ponto dentro do alcance Curto, mantendo o raio de 4,5 m. Os alvos que falharem ficam Ofuscados enquanto permanecerem na área e a habilidade continuar sustentada.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-espaco-mental-v2", "grupo": "Habilidade", "nome": "Espaço Mental", "categoria": "Suporte", "desc": "Execução: Interlúdio (Treinamento)\nAlvo: Você\nAlcance: Pessoal\nDuração: Instantânea\nEnergia base: Chi ou Mana\nDT Energia: 18\n\nVocê mergulha em um espaço mental construído por sua própria energia, afastando-se momentaneamente da realidade e simulando experiências que fortalecem seu corpo, sua mente ou sua alma. Ao retornar, você carrega consigo os benefícios do treinamento realizado nesse espaço.\n\nTREINAMENTO MENTAL\nDurante uma ação de Treinamento em uma cena de Interlúdio, você pode tentar utilizar esta habilidade. Você precisa realizar um teste de Energia contra a DT indicada. É permitida apenas uma tentativa por ação de Treinamento. Caso obtenha sucesso, recebe o efeito correspondente à manifestação de sua energia. Caso falhe, você ainda recebe o benefício normal da ação de Treinamento, mas não recebe os benefícios adicionais desta habilidade.\n\n[CHI] SIMULAÇÃO DE COMBATE\nVocê utiliza seu Chi para construir uma representação de si mesmo ou de um inimigo em seu espaço mental, simulando um treinamento físico e estratégico. Ao obter sucesso no teste, recupere 2 PV e 2 PA para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Corpo à sua escolha antes da próxima cena de Interlúdio. Caso escolha simular um inimigo específico, você também recebe um bônus no próximo teste realizado contra ele:\n• Conhecimento superficial: conhece apenas o conceito das habilidades ou ouviu relatos sobre o alvo. Recebe +1 no teste.\n• Conhecimento prático: já enfrentou o inimigo e foi afetado por suas habilidades. Recebe +2 no teste.\n• Conhecimento aprofundado: conhece muito bem as capacidades do inimigo. Recebe +2 no teste e Vantagem na rolagem.\nEsses bônus são aplicados somente ao primeiro teste realizado contra o inimigo escolhido.\nClassificação: Adaptativo.\n\n[MANA] REFÚGIO MENTAL\nVocê utiliza a Mana para construir um ambiente mental organizado e tranquilo, permitindo que sua consciência processe experiências, elimine pensamentos conturbados e se fortaleça. Ao obter sucesso no teste, recupere 2 PV e 2 PS para cada nível que possuir. Além disso, recebe +1d4 para utilizar em um teste de Mente ou Alma à sua escolha antes da próxima cena de Interlúdio. Por fim, até o final da próxima cena, o primeiro dano mental que receber é reduzido à metade.\nClassificação: Magia Refinada (Bruxaria)."}, {"id": "dsac-habilidade-modificar-corpo-v2", "grupo": "Habilidade", "nome": "Modificar Corpo", "categoria": "Transformação", "desc": "Execução: Bônus\nAlvo: Você\nAlcance: Pessoal\nDuração: Variável\nClassificação: Adaptativa\nPré-requisito: Nível 2. Efeitos sustentados custam 1 PA por turno para manter.\n\nVocê altera seu corpo para desenvolver mutações temporárias, escolhendo uma por vez.\n\nCOMBATE PREDATÓRIO\nVocê recebe +2 em Luta.\nChi: custa 3 PA e causa +1d6 de dano no primeiro ataque corpo a corpo de cada rodada.\nMana: custa 1 PA, DT 16.\n\nARMAMENTO NATURAL\nCusta 3 PA, DT 16 e exige Corpo 5. Seus ataques desarmados causam +1d6 de dano e podem causar dano de Impacto, Corte ou Perfuração. Uma vez por rodada, ao usar Agredir, você pode realizar um ataque desarmado adicional com -2 em Luta, sem acumular com outros ataques adicionais.\nChi: custa 4 PA e aumenta o bônus de dano para +1d8.\nMana: custa 2 PA, DT 18; não concede ataque adicional, mas permite alterar o tipo de dano entre Impacto, Corte e Perfuração.\n\nMUTAÇÃO DEFENSIVA\nCusta 3 PA, DT 16 e exige Corpo 5. Você recebe RD 2 contra danos de Impacto, Corte e Perfuração.\nChi: custa 4 PA e aumenta a RD para 3.\nMana: custa 2 PA, DT 18; além da RD 2, reduz em 2 o primeiro dano físico recebido a cada rodada.\n\nADAPTAÇÃO LOCOMOTIVA\nCusta 2 PA, DT 12 e exige Corpo 3. Você recebe +1 quadrado de deslocamento e +2 em testes de Agilidade.\nChi: custa 3 PA e aumenta o deslocamento para +2 quadrados.\nMana: custa 1 PA, DT 16; mantém os bônus e ignora penalidades de deslocamento causadas por terrenos menores.\n\nMUDAR APARÊNCIA\nCusta 2 PA, DT 10 e exige Mente 3. Você altera sua aparência e recebe +2 em Enganação até o fim da cena, sem adquirir memórias ou conhecimentos da pessoa imitada. Continua o mesmo para Chi ou Mana."}];
+      const existing = new Set(LIVRO_DSAC.map(item => item.id));
+      additions.forEach(entry => { if (!existing.has(entry.id)) LIVRO_DSAC.push(entry); });
+    }
+  } catch (error) {
+    console.error("Não foi possível atualizar o repertório DSAC:", error);
+  }
+
+  function listSkills(){
+    try { return Array.isArray(habilidades) ? habilidades : []; } catch(_) { return []; }
+  }
+  function listItems(){
+    try { return Array.isArray(inventario) ? inventario : []; } catch(_) { return []; }
+  }
+  function getItemRolls(item){
+    const raw = Array.isArray(item?.rolagens) ? item.rolagens : (Array.isArray(item?.ataques) ? item.ataques : []);
+    const rolls = raw.map((roll,index)=>({
+      id:String(roll.id || `item-roll-${index}`),
+      nome:String(roll.nome || roll.name || `Ataque ${index+1}`),
+      dado:String(roll.dado || roll.formula || roll.dano || "")
+    })).filter(roll=>roll.dado.trim());
+    if (!rolls.length) {
+      const formula = item?.dado || item?.dano || item?.formula || item?.danoFormula || "";
+      if (String(formula).trim()) rolls.push({id:"item-single",nome:"Ataque",dado:String(formula)});
+    }
+    return rolls;
+  }
+  function collectSources(){
+    sourceCache = new Map();
+    const options = [];
+    listSkills().forEach(ability=>{
+      (Array.isArray(ability.rolagens)?ability.rolagens:[]).forEach(roll=>{
+        const key = `ability|${ability.id}|${roll.id}`;
+        const entry = {key,kind:"ability",abilityId:String(ability.id),rollId:String(roll.id),name:`${ability.nome} · ${roll.nome||"Rolagem"}`,formula:roll.dado||""};
+        sourceCache.set(key,entry);
+        options.push(entry);
+      });
+    });
+    listItems().forEach(item=>{
+      getItemRolls(item).forEach(roll=>{
+        const key = `item|${item.id}|${roll.id}`;
+        const entry = {key,kind:"item",itemId:String(item.id),rollId:String(roll.id),name:`${item.nome||"Item"} · ${roll.nome}`,formula:roll.dado||""};
+        sourceCache.set(key,entry);
+        options.push(entry);
+      });
+      const templateKey = `item-template|${item.id}`;
+      const template = {key:templateKey,kind:"item-template",itemId:String(item.id),name:`Configurar nova rolagem · ${item.nome||"Item"}`,formula:""};
+      sourceCache.set(templateKey,template);
+      options.push(template);
+    });
+    const select = $("dsacQuickAttackSource");
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = options.length
+      ? `<option value="">Selecione uma rolagem ou item…</option>${options.map(o=>`<option value="${esc(o.key)}">${esc(o.name)}${o.formula?` — ${esc(o.formula)}`:""}</option>`).join("")}`
+      : '<option value="">Nenhuma rolagem ou item encontrado</option>';
+    if (sourceCache.has(current)) select.value = current;
+  }
+  function getItemById(id){ return listItems().find(item=>String(item.id)===String(id)) || null; }
+  function getAbilityById(id){ return listSkills().find(item=>String(item.id)===String(id)) || null; }
+  function getSource(quick){
+    if (!quick) return null;
+    if (quick.kind === "ability") {
+      const ability=getAbilityById(quick.abilityId);
+      const roll=ability?.rolagens?.find(item=>String(item.id)===String(quick.rollId));
+      if(!ability||!roll)return null;
+      return {name:`${ability.nome} · ${roll.nome||"Rolagem"}`,formula:roll.dado||"",config:ability.config||{},ability,roll,kind:"ability"};
+    }
+    if (quick.kind === "item") {
+      const item=getItemById(quick.itemId);
+      if(!item)return null;
+      const roll=getItemRolls(item).find(itemRoll=>String(itemRoll.id)===String(quick.rollId));
+      return {name:`${item.nome||"Item"} · ${roll?.nome||"Ataque"}`,formula:roll?.dado||quick.formula||"",config:quick.config||item.configAtaque||item.config||{},item,kind:"item"};
+    }
+    if (quick.kind === "custom") return {name:quick.name||"Ataque personalizado",formula:quick.formula||"",config:quick.config||{},kind:"custom"};
+    return null;
+  }
+  function renderQuickAttacks(){
+    const list=$("dsacQuickAttackList");
+    if(!list)return;
+    collectSources();
+    if(!quickAttacks.length){
+      list.innerHTML='<div class="empty-inline">Nenhum ataque rápido configurado. Adicione uma rolagem de habilidade/inventário ou crie um ataque.</div>';
+      return;
+    }
+    list.innerHTML=quickAttacks.map(quick=>{
+      const source=getSource(quick);
+      const name=source?.name||quick.name||"Ataque não encontrado";
+      const formula=source?.formula||quick.formula||"Sem fórmula";
+      const skill=quick.kind==="ability"?"Configurado na habilidade":(quick.config?.periciaAtaque||"Luta");
+      const editable=quick.kind!=="ability";
+      return `<article class="quick-attack-entry" data-quick-attack-id="${esc(quick.id)}">
+        <div><h4>${esc(name)}</h4><p>${esc(formula)} · ${esc(quick.config?.tipoDano||"Dano")}: ${esc(quick.config?.tipoDano||"não definido")}</p><p>Teste: ${esc(skill)}</p></div>
+        <div class="button-row">
+          <button class="btn btn-small btn-primary" type="button" data-quick-roll="${esc(quick.id)}">🎲 Rolar</button>
+          ${editable?`<button class="btn btn-small" type="button" data-quick-edit="${esc(quick.id)}">Editar</button>`:""}
+          <button class="btn btn-small btn-ghost" type="button" data-quick-remove="${esc(quick.id)}" aria-label="Remover ataque rápido">Remover</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+  function openEditor(quick=null, source=null){
+    editorId=quick?.id||null;
+    editorSource=source || (quick?.kind==="item"?{kind:"item",itemId:quick.itemId}:null);
+    $("dsacQuickAttackEditorTitle").textContent=quick?"Editar rolagem":"Nova rolagem";
+    $("dsacQuickAttackSourceHint").textContent=editorSource?.itemId ? `Vinculado ao item: ${getItemById(editorSource.itemId)?.nome||"Item"}` : "Arma, ataque desarmado ou técnica personalizada";
+    $("dsacQuickAttackName").value=quick?.name || (source?.itemId ? getItemById(source.itemId)?.nome||"" : "");
+    $("dsacQuickAttackFormula").value=quick?.formula || source?.formula || "";
+    $("dsacQuickAttackSkill").value=quick?.config?.periciaAtaque || "Luta";
+    $("dsacQuickAttackBonus").value=num(quick?.config?.bonusAtk,0);
+    $("dsacQuickAttackEnergyDT").value=quick?.config?.energiaDT ?? "";
+    $("dsacQuickAttackCrit").value=num(quick?.config?.criticoNatural,20);
+    $("dsacQuickAttackMultiplier").value=num(quick?.config?.multiplicadorCritico,2);
+    $("dsacQuickAttackDamageType").value=quick?.config?.tipoDano || "Impacto";
+    $("dsacQuickAttackEditor").hidden=false;
+    $("dsacQuickAttackName").focus();
+  }
+  function closeEditor(){
+    $("dsacQuickAttackEditor").hidden=true;
+    editorId=null;editorSource=null;
+  }
+  function saveEditor(){
+    const name=$("dsacQuickAttackName").value.trim();
+    const formula=$("dsacQuickAttackFormula").value.trim();
+    if(!name)return window.mostrarAlerta?.("Dê um nome para o ataque.","erro");
+    if(!formula)return window.mostrarAlerta?.("Informe a fórmula de dano, por exemplo 2d8+3.","erro");
+    // Validate the expression without consuming a real roll.
+    if(!/^[+-]?(?:\d*d\d+|\d+)(?:[+-](?:\d*d\d+|\d+))*$/i.test(formula.replace(/\s+/g,"")))return window.mostrarAlerta?.("Fórmula inválida. Use formatos como 2d8+3.","erro");
+    const config={
+      ataqueAtivo:$("dsacQuickAttackSkill").value!=="Nenhuma",
+      periciaAtaque:$("dsacQuickAttackSkill").value,
+      bonusAtk:num($("dsacQuickAttackBonus").value,0),
+      energiaDT:$("dsacQuickAttackEnergyDT").value===""?null:num($("dsacQuickAttackEnergyDT").value,0),
+      criticoNatural:Math.max(1,Math.min(20,num($("dsacQuickAttackCrit").value,20))),
+      multiplicadorCritico:Math.max(1,Math.min(5,num($("dsacQuickAttackMultiplier").value,2))),
+      tipoDano:damageTypes.includes($("dsacQuickAttackDamageType").value)?$("dsacQuickAttackDamageType").value:"Impacto"
+    };
+    if(editorId){
+      const item=quickAttacks.find(entry=>entry.id===editorId);
+      if(item){item.name=name;item.formula=formula;item.config=config;}
+    }else{
+      quickAttacks.push({id:makeId(),kind:editorSource?.itemId?"item":"custom",itemId:editorSource?.itemId||"",name,formula,config});
+    }
+    closeEditor();
+    renderQuickAttacks();
+    window.salvarFichaManual?.();
+    window.mostrarAlerta?.("Ataque rápido salvo.");
+  }
+  function addSelectedSource(){
+    const key=$("dsacQuickAttackSource")?.value;
+    const source=sourceCache.get(key);
+    if(!source)return window.mostrarAlerta?.("Selecione uma rolagem ou item.","erro");
+    if(source.kind==="item-template"){
+      openEditor(null,{kind:"item",itemId:source.itemId});
+      return;
+    }
+    if(quickAttacks.some(item=>item.kind===source.kind && item.abilityId===source.abilityId && item.itemId===source.itemId && item.rollId===source.rollId)){
+      return window.mostrarAlerta?.("Esse ataque já está na lista.","erro");
+    }
+    quickAttacks.push({
+      id:makeId(),kind:source.kind,abilityId:source.abilityId||"",itemId:source.itemId||"",
+      rollId:source.rollId||"",name:source.name,formula:source.formula,
+      config:source.kind==="item"?(getItemById(source.itemId)?.configAtaque||getItemById(source.itemId)?.config||{ataqueAtivo:true,periciaAtaque:"Luta",bonusAtk:0,criticoNatural:20,multiplicadorCritico:2}):{}
+    });
+    renderQuickAttacks();
+    window.salvarFichaManual?.();
+  }
+  async function rollQuickAttack(id){
+    const quick=quickAttacks.find(item=>item.id===id);
+    const source=getSource(quick);
+    if(!quick||!source)return window.mostrarAlerta?.("A origem deste ataque não foi encontrada. Remova-o e adicione novamente.","erro");
+    if(source.kind==="ability"){
+      if(typeof window.dsacExecutarHabilidade==="function")return await window.dsacExecutarHabilidade(quick.abilityId,quick.rollId);
+      return window.mostrarAlerta?.("O motor de habilidades não está disponível.","erro");
+    }
+    const config={ataqueAtivo:true,periciaAtaque:"Luta",bonusAtk:0,criticoNatural:20,multiplicadorCritico:2,...source.config,...quick.config};
+    const formula=String(source.formula||quick.formula||"").trim();
+    if(!formula)return window.mostrarAlerta?.("Esta rolagem não possui uma fórmula de dano.","erro");
+    try{
+      if(config.energiaDT!=null && config.energiaDT!==""){
+        const energyBonus=config.ataqueAtivo&&config.periciaAtaque==="Energia"?num(config.bonusAtk,0):0;
+        const energy=window.calcularTesteDSAC?.(window.montarDadosFicha?.(),window.dsacSkillId?.("Energia"),{dt:num(config.energiaDT),resistencia:true,bonus:energyBonus});
+        if(!energy)return window.mostrarAlerta?.("Não foi possível realizar o teste de Energia.","erro");
+        window.registrarLog?.(`${source.name} · TESTE DE ENERGIA`,energy.detalhe,energy.total,false);
+        if(!energy.sucesso)return window.mostrarAlerta?.(`Falha no teste de Energia: ${energy.total}/${config.energiaDT}. O ataque não foi executado.`,"erro");
+      }
+      let attack=null;
+      if(config.ataqueAtivo && config.periciaAtaque!=="Nenhuma"){
+        const skillId=window.dsacSkillId?.(config.periciaAtaque);
+        if(!skillId || String(skillId).endsWith("_-1"))return window.mostrarAlerta?.("Perícia de ataque inválida.","erro");
+        const energyAlreadyTested=config.periciaAtaque==="Energia" && config.energiaDT!=null && config.energiaDT!=="";
+        attack=window.calcularTesteDSAC?.(window.montarDadosFicha?.(),skillId,{
+          bonus:num(config.bonusAtk,0),ataque:true,criticoMinimo:num(config.criticoNatural,20)
+        });
+        if(!attack)return window.mostrarAlerta?.("Não foi possível realizar o teste de ataque.","erro");
+        window.registrarLog?.(`${source.name} · ATAQUE (${config.periciaAtaque})`,attack.detalhe,attack.total,attack.critico);
+      }
+      const damage=window.dsacRollDamage?.(formula,!!attack?.critico,num(config.multiplicadorCritico,2));
+      if(!damage)return window.mostrarAlerta?.("O motor de dano não está disponível.","erro");
+      const modifier=num(window.somarModificadores?.("combate","dano","valor"),0);
+      const total=damage.total+modifier;
+      const details=[
+        attack?`Ataque (${config.periciaAtaque}): ${attack.total} · ${attack.detalhe}`:"Rolagem de dano sem teste de ataque",
+        ...damage.details,
+        `Tipo de dano: ${config.tipoDano||"Impacto"}`,
+        modifier?`Modificador de dano: ${modifier>=0?"+":""}${modifier}`:""
+      ].filter(Boolean).join("\n");
+      window.mostrarPopup?.(source.name,details,total);
+      window.registrarLog?.(source.name,details,total,!!attack?.critico);
+      window.salvarFichaManual?.();
+      return total;
+    }catch(error){
+      console.error("Falha ao rolar ataque rápido:",error);
+      window.mostrarAlerta?.(error?.message||"Não foi possível realizar o ataque.","erro");
+    }
+  }
+
+  // Persist quick attacks as part of the same character payload.
+  const oldMount=window.montarDadosFicha;
+  if(typeof oldMount==="function"){
+    window.montarDadosFicha=function(){
+      const data=oldMount();
+      data.ataquesRapidosDSAC=quickAttacks.map(item=>({...item,config:{...(item.config||{})}}));
+      return data;
+    };
+  }
+  const oldApply=window.aplicarDadosNaFicha;
+  if(typeof oldApply==="function"){
+    window.aplicarDadosNaFicha=function(ficha){
+      oldApply(ficha);
+      quickAttacks=Array.isArray(ficha?.ataquesRapidosDSAC)?ficha.ataquesRapidosDSAC.map(item=>({...item,config:{...(item.config||{})}})):[];
+      renderQuickAttacks();
+    };
+  }
+  const oldClear=window.limparFicha;
+  if(typeof oldClear==="function"){
+    window.limparFicha=function(){oldClear();quickAttacks=[];renderQuickAttacks();};
+  }
+
+  document.addEventListener("click",event=>{
+    const t=event.target;
+    const add=t.closest("#dsacQuickAttackAddExisting");
+    if(add){addSelectedSource();return;}
+    if(t.closest("#dsacQuickAttackNew")){openEditor();return;}
+    if(t.closest("#dsacQuickAttackSave")){saveEditor();return;}
+    if(t.closest("#dsacQuickAttackCancel")){closeEditor();return;}
+    const roll=t.closest("[data-quick-roll]");
+    if(roll){rollQuickAttack(roll.dataset.quickRoll);return;}
+    const edit=t.closest("[data-quick-edit]");
+    if(edit){const item=quickAttacks.find(entry=>entry.id===edit.dataset.quickEdit);if(item)openEditor(item);return;}
+    const remove=t.closest("[data-quick-remove]");
+    if(remove){
+      const item=quickAttacks.find(entry=>entry.id===remove.dataset.quickRemove);
+      if(item&&!confirm(`Remover o ataque rápido “${item.name||"sem nome"}”?`))return;
+      quickAttacks=quickAttacks.filter(entry=>entry.id!==remove.dataset.quickRemove);
+      renderQuickAttacks();window.salvarFichaManual?.();return;
+    }
+    if(t.closest('[data-action="add-ability"],[data-action="add-item"],[data-action="finish-ability"],[data-action="finish-item"],[data-action="remove-ability"],[data-action="remove-item"]')){
+      setTimeout(collectSources,80);
+    }
+  });
+  document.addEventListener("DOMContentLoaded",()=>{
+    collectSources();
+    renderQuickAttacks();
+  });
+  window.addEventListener("focus",collectSources);
 })();
 </script>
 </body>
