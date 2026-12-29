@@ -1665,7 +1665,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 
   <script>
     const firebaseConfig = {
@@ -1673,18 +1672,16 @@
       authDomain: "do-submundo-aos-ceus.firebaseapp.com",
       databaseURL: "https://do-submundo-aos-ceus-default-rtdb.firebaseio.com",
       projectId: "do-submundo-aos-ceus",
-      storageBucket: "do-submundo-aos-ceus.firebasestorage.app",
       messagingSenderId: "792746263716",
       appId: "1:792746263716:web:21c8ca497a838d874ed231",
       measurementId: "G-LNS0KVYKDE"
     };
-    let database = null, auth = null, storage = null;
+    let database = null, auth = null;
     try {
       if (window.firebase?.database && window.firebase?.auth) {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         database = firebase.database();
         auth = firebase.auth();
-        if (window.firebase?.storage) storage = firebase.storage();
       }
     } catch (erro) { console.warn("A mesa local continua disponível.",erro); }
 
@@ -2667,8 +2664,8 @@
       return dados;
     }
 
-    // Arquivos de mídia ficam fora do localStorage/Realtime Database.
-    // IndexedDB guarda o cache local; Firebase Storage guarda a cópia da conta.
+    // O cache local continua no IndexedDB para evitar ocupar o localStorage.
+    // Na nuvem, imagens e áudios são gravados como Data URLs diretamente no Realtime Database.
     const DSAC_MEDIA_PREFIX = "dsac-media://";
     let dsacMediaDBPromise = null;
     function abrirBancoMidias() {
@@ -2709,17 +2706,11 @@
         req.onerror = () => reject(req.error || new Error("Falha ao ler mídia local."));
       });
     }
-    function dataUrlParaBlob(dataUrl) {
-      const match = String(dataUrl).match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
-      if (!match) throw new Error("Formato de mídia inválido.");
-      const mime = match[1] || "application/octet-stream";
-      const bytes = match[2] ? Uint8Array.from(atob(match[3]), c => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(match[3]));
-      return new Blob([bytes], { type: mime });
-    }
     async function externalizarMidiasFicha(dados, modo, uid, slot) {
       const copia = clonarDados(dados || {});
       const campos = ["imagem", "avatarMiniatura"];
       if (copia.somCritico && typeof copia.somCritico.dados === "string") campos.push("somCritico.dados");
+
       for (const campo of campos) {
         const partes = campo.split(".");
         let atual = copia;
@@ -2727,24 +2718,28 @@
         const chave = partes[partes.length - 1];
         let valor = atual?.[chave];
         if (typeof valor !== "string" || !valor) continue;
+
+        // Fichas antigas/cache local podem conter apenas uma referência ao IndexedDB.
+        // Para enviar à nuvem, recuperamos o Data URL antes de gravar no Database.
         if (valor.startsWith(DSAC_MEDIA_PREFIX)) {
           if (modo !== "cloud") continue;
           valor = await lerMidiaLocal(valor.slice(DSAC_MEDIA_PREFIX.length));
-          if (!valor) throw new Error(`A mídia local de ${campo} não foi encontrada no IndexedDB.`);
+          if (!valor) throw new Error(`A mídia local de ${campo} não foi encontrada no IndexedDB. Abra a ficha no aparelho onde a mídia ainda está disponível e sincronize novamente.`);
         }
+
         if (!/^data:(?:image|audio)\//i.test(valor)) continue;
+
+        if (modo === "cloud") {
+          // Não utiliza Firebase Storage: o conteúdo Base64 é salvo dentro da própria ficha.
+          atual[chave] = valor;
+          continue;
+        }
+
+        // No cache local, mantém-se a otimização por IndexedDB para não inflar o localStorage.
         const id = "m_" + hashMidia(valor);
         const tipo = (valor.match(/^data:([^;,]+)/i) || [])[1] || "application/octet-stream";
         await guardarMidiaLocal(id, valor, tipo);
-        if (modo === "cloud") {
-          if (!storage || !uid) throw new Error("O Firebase Storage não está disponível para enviar imagens. Ative o Storage no projeto Firebase e confira as regras de acesso.");
-          const extensao = (tipo.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "bin";
-          const ref = storage.ref(`fichas/${uid}/slots/${slot}/midias/${id}.${extensao}`);
-          const snapshot = await ref.put(dataUrlParaBlob(valor), { contentType: tipo });
-          atual[chave] = await snapshot.ref.getDownloadURL();
-        } else {
-          atual[chave] = DSAC_MEDIA_PREFIX + id;
-        }
+        atual[chave] = DSAC_MEDIA_PREFIX + id;
       }
       return copia;
     }
@@ -2800,9 +2795,9 @@
         const chave = getChaveSlot(slot, uid);
         const revisao = revisoesLimpezaSlot.get(chave);
         const envioValido = () => usuarioAtual?.uid === uid && revisoesLimpezaSlot.get(chave) === revisao;
-        const fichaSemMidiasEmBase64 = await externalizarMidiasFicha(dados, "cloud", uid, slot);
+        const fichaComMidiasBase64 = await externalizarMidiasFicha(dados, "cloud", uid, slot);
         if (!envioValido()) return false;
-        const dadosNuvem = { ...fichaSemMidiasEmBase64, uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
+        const dadosNuvem = { ...fichaComMidiasBase64, uid, atualizadoEm: firebase.database.ServerValue.TIMESTAMP };
         await getRefFicha(uid, slot).set(dadosNuvem);
         if (!envioValido()) return false;
         await sincronizarPerfilPublico(slot, dadosNuvem).catch(erro => console.warn("Perfil público do log não pôde ser atualizado:", erro));
